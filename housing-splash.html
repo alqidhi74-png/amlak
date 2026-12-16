@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الخدمات الموحدة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+  :root{--navy:#0D2540;--gold:#C99A38;--ivory:#F8F5EF;--beige:#E5DBC7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;background:var(--ivory);
+    display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden}
+  .phone{position:relative;width:380px;height:780px;border:9px solid #101828;border-radius:44px;overflow:hidden;
+    background:radial-gradient(85% 55% at 50% 40%,#21456F 0%,#183558 40%,var(--navy) 100%);
+    box-shadow:0 18px 40px rgba(13,37,64,.3)}
+  @media (max-width:500px){body{background:var(--navy)}.phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}}
+
+  /* big faint watermark shapes */
+  .wm{position:absolute;stroke:#fff;fill:none;opacity:.04;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+  .wm.a{width:420px;top:-60px;right:-150px;animation:drift 18s ease-in-out infinite}
+  .wm.b{width:380px;bottom:-40px;left:-160px;animation:drift 22s ease-in-out infinite reverse}
+  @keyframes drift{50%{transform:translate(12px,-16px) rotate(3deg)}}
+
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  .center{position:absolute;left:0;right:0;top:60%;text-align:center;z-index:3}
+  .name{color:#fff;font-weight:700;font-size:33px;letter-spacing:-.5px;line-height:1.35;
+    opacity:0;transform:translateY(16px);filter:blur(8px);
+    transition:opacity 1.2s ease 1.6s,transform 1.2s cubic-bezier(.2,.8,.2,1) 1.6s,filter 1.2s ease 1.6s;
+    background:linear-gradient(100deg,#fff 0%,#fff 42%,#E9D3A3 50%,#fff 58%,#fff 100%);background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 5s ease-in-out 3.5s infinite}
+  .sub{margin-top:8px;color:#D9C08F;font-weight:300;font-size:14px;opacity:0;transform:translateY(10px);
+    transition:opacity 1.2s ease 2s,transform 1.2s ease 2s}
+  .ready .name,.ready .sub{opacity:1;transform:none;filter:none}
+  @keyframes sheen{0%{background-position:100% 0}40%,100%{background-position:0 0}}
+
+  .actions{position:absolute;left:44px;right:44px;bottom:64px;z-index:3;text-align:center;
+    opacity:0;transform:translateY(18px);transition:opacity 1s ease 2.6s,transform 1s ease 2.6s}
+  .ready .actions{opacity:1;transform:none}
+  .btn{width:100%;height:54px;border:0;border-radius:16px;background:#fff;color:var(--navy);
+    font:600 16px "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.18);transition:transform .15s}
+  .btn:active{transform:scale(.97)}
+  .link{display:inline-block;margin-top:18px;color:rgba(255,255,255,.85);font-size:14px;font-weight:300;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <svg class="wm a" viewBox="0 0 200 200"><path d="M20 95 100 30l80 65"/><path d="M40 80v95h120V80"/><path d="M82 175v-50h36v50"/></svg>
+  <svg class="wm b" viewBox="0 0 200 200"><path d="M40 180V90a60 60 0 0 1 120 0v90"/><path d="M70 180v-80a30 30 0 0 1 60 0v80"/><path d="M20 180h160"/></svg>
+
+  <canvas id="c"></canvas>
+
+  <div class="center">
+    <div class="name">الخدمات الموحدة</div>
+    <div class="sub">وزارة الإسكان والتخطيط العمراني</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="enterApp" type="button">استكشف الخدمات</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const phone=document.getElementById('phone');
+  document.getElementById('enterApp').addEventListener('click',()=>{
+    window.location.href='app.html?skipSplash=1';
+  });
+  requestAnimationFrame(()=>requestAnimationFrame(()=>phone.classList.add('ready')));
+  let px=0,py=0;
+  phone.addEventListener('pointermove',e=>{const r=phone.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5;});
+  phone.addEventListener('pointerleave',()=>{px=py=0});
+  addEventListener('deviceorientation',e=>{if(e.gamma!=null){px=e.gamma/60;py=(e.beta-45)/90;}});
+  if(typeof THREE==='undefined')return;
+
+  const canvas=document.getElementById('c');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(30,1,0.1,100);
+  const root=new THREE.Group();scene.add(root);
+  const ADD=THREE.AdditiveBlending;
+
+  const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+    const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,210,1)');r.addColorStop(.35,'rgba(217,192,143,.6)');r.addColorStop(1,'rgba(201,154,56,0)');
+    g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+
+  /* glass shader: navy→gold gradient, light sweep rising */
+  const glassUniforms=[];
+  function glassMat(h,mirror){
+    const u={time:{value:0},h:{value:h},op:{value:0},mirror:{value:mirror?1:0}};
+    glassUniforms.push(u);
+    return new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:ADD,
+      vertexShader:`uniform float h;varying float vY;varying vec3 vN;void main(){vY=position.y/h;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`uniform float time,op,mirror;varying float vY;varying vec3 vN;
+        void main(){
+          vec3 low=vec3(.10,.22,.38), high=vec3(.72,.58,.34);
+          vec3 c=mix(low,high,smoothstep(0.,1.,vY));
+          float side=.55+.45*abs(vN.x);
+          float sweep=smoothstep(.10,0.,abs(vY-fract(time*.16)*1.4+.2));
+          c=c*side+sweep*vec3(.55,.45,.28);
+          float a=op*(.22+.38*vY);
+          if(mirror>.5){a*=.5*smoothstep(.35,0.,vY);}
+          gl_FragColor=vec4(c*a,a);
+        }`});
+  }
+
+  // build a tower; slant: how much the roof slopes (sign = direction)
+  const towers=[];
+  function tower(x,z,w,d,h,slant,delay){
+    const g=new THREE.Group();g.position.set(x,0,z);root.add(g);
+    const geo=new THREE.BoxGeometry(w,h,d);geo.translate(0,h/2,0);
+    const p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){if(p.getY(i)>h-1e-4){const nx=p.getX(i)/(w/2);p.setY(i,h-slant*(1-nx)/2);}}
+    geo.computeVertexNormals();
+    const glass=new THREE.Mesh(geo,glassMat(h,false));g.add(glass);
+    const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0xE6CF9E,transparent:true,opacity:0,blending:ADD}));
+    g.add(edges);
+    // fine floor lines
+    const fl=[],step=.075;
+    for(let y=step;y<h-Math.abs(slant)-.02;y+=step){
+      const hw=w/2,hd=d/2;
+      const c=[[-hw,y,-hd],[hw,y,-hd],[hw,y,hd],[-hw,y,hd]];
+      for(let k=0;k<4;k++){fl.push(...c[k],...c[(k+1)%4]);}
+    }
+    const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fl,3));
+    const floors=new THREE.LineSegments(fg,new THREE.LineBasicMaterial({color:0xB9934C,transparent:true,opacity:0,blending:ADD}));
+    g.add(floors);
+    // mirror reflection (glass only)
+    const m=new THREE.Mesh(geo,glassMat(h,true));m.scale.y=-1;g.add(m);
+    g.scale.y=.001;
+    towers.push({g,glass,edges,floors,mirror:m,delay});
+    return g;
+  }
+  tower( 0.00, 0.00,.36,.36,1.85, .32,0.3);   // main tower
+  tower(-0.40, 0.22,.28,.30,1.25,-.22,0.55);  // left
+  tower( 0.40,-0.20,.28,.28,1.45, .2 ,0.75);  // right
+  // spire on main tower
+  const spire=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(.18,1.85,0),new THREE.Vector3(.18,2.15,0)]),
+    new THREE.LineBasicMaterial({color:0xF5F1E8,transparent:true,opacity:0,blending:ADD}));
+  root.add(spire);
+  const tip=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([.18,2.15,0],3)),
+    new THREE.PointsMaterial({size:.16,map:dot,transparent:true,depthWrite:false,blending:ADD,opacity:0}));
+  root.add(tip);
+
+  // base: fine rings + soft floor glow
+  const base=new THREE.Group();root.add(base);
+  [.78,.95].forEach((r,i)=>{
+    const g=new THREE.BufferGeometry().setFromPoints(new THREE.Path().absarc(0,0,r,0,Math.PI*2).getPoints(160));
+    const l=new THREE.LineLoop(g,new THREE.LineBasicMaterial({color:0xB9934C,transparent:true,opacity:.6-i*.3,blending:ADD}));
+    l.rotation.x=Math.PI/2;base.add(l);
+  });
+  const floorGlow=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({map:dot,transparent:true,opacity:.22,depthWrite:false,blending:ADD}));
+  floorGlow.rotation.x=-Math.PI/2;floorGlow.position.y=.001;base.add(floorGlow);
+  const orb=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(3),3)),
+    new THREE.PointsMaterial({size:.12,map:dot,transparent:true,depthWrite:false,blending:ADD}));
+  base.add(orb);
+
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshBasicMaterial({map:dot,transparent:true,opacity:0,depthWrite:false,blending:ADD}));
+  scene.add(glow);
+
+  // dust
+  const N=70,dp=new Float32Array(N*3),ds=new Float32Array(N);
+  for(let i=0;i<N;i++){dp[i*3]=(Math.random()-.5)*4.5;dp[i*3+1]=(Math.random()-.5)*7.5;dp[i*3+2]=(Math.random()-.5)*2;ds[i]=.001+Math.random()*.003;}
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+  scene.add(new THREE.Points(dg,new THREE.PointsMaterial({size:.04,map:dot,transparent:true,depthWrite:false,opacity:.55,blending:ADD})));
+
+  const BASEY=-.05;
+  function resize(){
+    const w=phone.clientWidth,h=phone.clientHeight;
+    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    camera.position.set(0,1.3,13.5);camera.lookAt(0,.15,0);
+  }
+  addEventListener('resize',resize);resize();
+  glow.position.set(0,BASEY+1,-1.2);
+
+  const ease=t=>1-Math.pow(1-t,3), clamp=v=>Math.min(1,Math.max(0,v));
+  const clock=new THREE.Clock();let cx=0,cy=0;
+  (function loop(){
+    const t=clock.getElapsedTime();
+    towers.forEach(o=>{
+      const p=ease(clamp((t-o.delay)/1.6));
+      o.g.scale.y=Math.max(.001,p);
+      o.edges.material.opacity=.95*clamp((t-o.delay)/.8);
+      o.floors.material.opacity=.32*clamp((t-o.delay-.8)/1);
+    });
+    glassUniforms.forEach(u=>{u.time.value=t;u.op.value=clamp((t-.9)/1.4);});
+    const sp=clamp((t-2)/.8);spire.material.opacity=sp*.9;tip.material.opacity=sp*(.75+.25*Math.sin(t*3));
+    base.scale.setScalar(Math.max(.001,ease(clamp(t/1.3))));
+    glow.material.opacity=.16*clamp(t/2.5);
+    cx+=(px-cx)*.04;cy+=(py-cy)*.04;
+    root.rotation.y=-.5+t*.14+cx*.8;root.rotation.x=cy*.15;
+    root.position.y=BASEY+Math.sin(t*.9)*.03;
+    const oa=t*.6;orb.geometry.attributes.position.array.set([Math.cos(oa)*.95,0,Math.sin(oa)*.95]);
+    orb.geometry.attributes.position.needsUpdate=true;orb.visible=t>1.3;
+    const a=dg.attributes.position.array;
+    for(let i=0;i<N;i++){a[i*3+1]+=ds[i];if(a[i*3+1]>3.8)a[i*3+1]=-3.8;}
+    dg.attributes.position.needsUpdate=true;
+    renderer.render(scene,camera);requestAnimationFrame(loop);
+  })();
+})();
+</script>
+</body>
+</html>

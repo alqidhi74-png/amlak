@@ -1,0 +1,65 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap");
+
+:root{
+  --amlak-navy:#0D2540;
+  --amlak-gold:#C99A38;
+  --amlak-ivory:#F8F5EF;
+  --amlak-beige:#E5DBC7;
+  --amlak-muted:#526173;
+  --amlak-card:#FCFBF7;
+}
+
+html,body,button,input,select,textarea{
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif!important;
+}
+
+html,body{min-height:100%;background:var(--amlak-ivory)!important}
+body{min-height:100vh;align-items:center!important;padding:0!important}
+
+.p{
+  width:380px!important;
+  height:780px!important;
+  border:9px solid #101828;
+  border-radius:44px;
+  background:var(--amlak-ivory)!important;
+  box-shadow:0 18px 40px rgba(13,37,64,.3);
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif!important;
+}
+
+.f input,.f select,.bd{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif!important}
+.t,.hero h1,.hero p,.c b,.ban b,.card b,.sum b{font-family:inherit}
+
+.c{background-color:var(--amlak-card)!important;border-color:var(--amlak-beige)!important;border-radius:18px!important}
+.ban,.al{border-radius:18px!important}
+.card,.sum{border-radius:20px!important}
+.btn{border-radius:14px!important;font-weight:700!important}
+.f{border-color:var(--amlak-beige)!important;border-radius:14px!important}
+.f:focus-within{border-color:var(--amlak-gold)!important;box-shadow:0 0 0 2px rgba(201,154,56,.16)}
+
+.nav{
+  left:12px!important;
+  right:12px!important;
+  bottom:10px!important;
+  height:64px!important;
+  padding:6px!important;
+  border-radius:22px!important;
+  box-shadow:0 10px 24px -12px rgba(13,37,64,.6);
+}
+.nav a{height:52px!important;border-radius:16px!important}
+.nav a.on{background:#fff!important;color:var(--amlak-gold)!important}
+
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--amlak-gold)!important;
+  outline-offset:2px;
+}
+
+@media (max-width:500px){
+  body{display:block!important;min-height:100dvh!important}
+  .p{
+    width:100vw!important;
+    height:100dvh!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+}
