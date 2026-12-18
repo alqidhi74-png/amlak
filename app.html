@@ -429,6 +429,7 @@ button{font-family:inherit;cursor:pointer}
 /* team palette: gold icons */
 .sc .i,.card .i,.svc .i,.tile .i,.unit .i,.asset .i,.sum .i,.hub-top .i,.cand .ch .i{color:var(--gold)}
 </style>
+<link rel="stylesheet" href="./oa-redesign.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -450,6 +451,8 @@ button{font-family:inherit;cursor:pointer}
 <symbol id="bld" viewBox="0 0 24 24"><path d="M4 21V5l9-2v18M13 8l7 2v11M3 21h18M8 8h1M8 12h1M8 16h1"/></symbol>
 <symbol id="back" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="oa-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="oa-fingerprint" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0M6 13a6 6 0 0 1 12 0c0 4-1 6-2 8M9 13a3 3 0 0 1 6 0c0 4-1 6-2 8M12 13c0 4-1 6-3 9M6 16c0 2-.5 3-1.5 4M21 15c0 2-.3 3-1 5"/></symbol>
 <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
 <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 0 5 1.5 5 4"/></symbol>
 <symbol id="card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 10h4M14 14h4"/></symbol>
@@ -820,7 +823,7 @@ function collectionOf(b){
 }
 const myUnits=()=>{const m=[];BUILDINGS.forEach(b=>b.units.forEach(u=>{if(isMine(u))m.push({b,u})}));return m};
 const escrowBadge=b=>`<span class="escrow">${icon('lock')}<span><b>حساب ضمان موثّق</b><small>${b.escrow}</small></span></span>`;
-const tile=(k,ic,t,sub,badge)=>`<button class="tile" data-hub="${k}">${badge?`<span class="bdg">${badge}</span>`:''}<span class="i">${icon(ic)}</span><b>${t}</b><small>${sub}</small></button>`;
+const tile=(k,ic,t,sub,badge)=>`<button class="tile" data-hub="${k}">${badge?`<span class="bdg">${badge}</span>`:''}<span class="i">${icon(ic)}</span><b>${t}</b><small>${sub}</small><span class="oa-tile-chevron">${icon('chev')}</span></button>`;
 const catOf=t=>t.type==='in'?INCAT:(CATS[t.cat]||CATS.other);
 const txRow=t=>{const c=catOf(t);return `<div class="txr"><span class="ti" style="background:${c.c}1f;color:${c.c}">${icon(c.icon)}</span>
   <span class="tt"><b>${esc(t.desc)}</b><small>${c.t} · <span dir="ltr">${dmy(t.date)}</span>${t.file?` · ${icon('clip','width:12px;height:12px;vertical-align:-2px')} ${esc(t.file)}`:''}</small></span>
@@ -1326,14 +1329,18 @@ const MOH_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkgAAAFwCAYAAABD34
 const LOGO=`<img class="moh" src="${MOH_LOGO}" alt="وزارة الإسكان والتخطيط العمراني">`;
 const LANG = ()=>`<button class="lang" data-lang><span class="${S.lang==='ar'?'on':''}">عربي</span><span class="${S.lang==='en'?'on':''}">EN</span></button>`;
 /* every screen has a back button; `act` overrides what it does (default: back()) */
-const BACK = (act='data-back')=>`<button class="bk" ${act} aria-label="رجوع">${icon('back')}</button>`;
+const BACK = (act='data-back')=>`<button class="bk" ${act} aria-label="رجوع">${icon(oaTheme()?'oa-back':'back')}</button>`;
 const unreadN = ()=>myNotifs().filter(n=>!n.read).length;
 /* bell for the owners-association bars: same look as the home bell, opens notifications (back returns here) */
 const BELL = ()=>{const u=unreadN();return `<button class="bell inbar" data-notifs aria-label="الإشعارات">${icon('bell')}${u?`<span>${u}</span>`:''}</button>`};
 /* owners-association screens: the bell is shown in every bar (any logged-in role) */
 const OA_SCR=new Set(['oa','detail','attach','pay','success','mgrLogin','mgrLocked','mgrDash','mgrUnits','ownerLogin','ownerDash','ownerUnits','fin','finAll','collect','myDues','unit','maintList','maintNew','maintDetail','votes','nominate','voteNew','voteRes','minutes','cert','mcard']);
 const inOA=()=>{const t=S.stack[S.stack.length-1];return S.root==='main'&&!!t&&OA_SCR.has(t.s)};
-const BAR = (title,act,right='')=>`<div class="bar">${BACK(act)}<span>${title}</span>${right}${S.user&&inOA()&&!right.includes('data-notifs')?BELL():''}</div>`;
+const oaTheme=()=>S.root==='verify'||(S.root==='login'&&S.core==='oa')||(S.root==='main'&&(S.core==='oa'||inOA()));
+const BAR = (title,act,right='')=>{
+  if(oaTheme()) return `<div class="bar">${BACK(act)}<span>${title}</span>${right||((S.user&&title!=='الإشعارات')?BELL():'<span aria-hidden="true"></span>')}</div>`;
+  return `<div class="bar">${BACK(act)}<span>${title}</span>${right}${S.user&&inOA()&&!right.includes('data-notifs')?BELL():''}</div>`;
+};
 const memberActive = ()=>!!(S.user && ((S.mgr&&S.mgr.uid===S.user.id)||(S.owner&&S.owner.uid===S.user.id)));
 
 /* ================= navigation ================= */
@@ -1345,7 +1352,11 @@ function back(){
   if(S.tab!=='home'){S.tab='home';return render()}            // 2) other tab → home
   S.root='landing';render();                                  // 3) home → landing page
 }
-function setTab(t){S.tab=t;S.stack=[];render()}
+function setTab(t){
+  S.tab=t;
+  S.stack=t==='home'&&S.core==='oa'&&S.user?[{s:'oa'}]:[];
+  render()
+}
 const oaHome=()=>{S.root='main';S.tab='home';S.modal=null;S.stack=[{s:'oa'}];render()};
 /* browser / Android back: step back inside the app instead of leaving the page */
 function armHist(){try{if(!(history.state&&history.state.amlak)) history.pushState({amlak:1},'')}catch(e){}}
@@ -1447,6 +1458,7 @@ const screens = {
       ${isStaff()?`<div class="note">${icon('shield','width:14px;height:14px;vertical-align:-2px')} حساب موظف وزارة الإسكان: يمكنك ترشيح مدير لأي جمعية من «جمعية الملاك ← طلب ترشيح لإدارة المبنى».</div>`:''}
       <button class="btn ghost" data-logout>${icon('logout')}تسجيل الخروج</button>`;
     }
+    if(oaTheme()) return {head:BAR('حسابي'), html:`<div class="oa-profile"><div class="av">${icon('user')}</div><div><h2>${name}</h2><small>جمعية الملاك</small></div></div>`+html};
     return {head, html, viewStyle:'padding-top:8px'};
   },
 
@@ -1466,13 +1478,19 @@ const screens = {
     };
   },
   oa(){
-    const members=`<button class="barAct" data-members aria-label="دخول الأعضاء">${icon('key')}دخول الأعضاء${memberActive()?'<span class="dot" title="جلسة عضو نشطة"></span>':''}</button>`;
-    return {head:BAR('جمعية الملاك',undefined,members), html:Object.entries(SERVICES).map(([k,s])=>`
-      <button class="svc" data-detail="${k}">
-        <span class="i">${icon(s.icon)}</span>
-        <div><b>${s.title}</b>${k==='reg'?`<small>${s.desc}</small>`:''}</div>${chev}
-      </button>`).join('')+(nomAssocs().length?`<button class="svc" data-nominate=""><span class="i">${icon('users')}</span>
-        <div><b>طلب ترشيح لإدارة المبنى</b><small>يفتح تصويتاً لملاك المبنى على مرشح واحد لإدارة الجمعية</small></div>${chev}</button>`:'')};
+    const role=(key,label,ic,active)=>`<button class="oa-role" data-oa-login="${key}">${icon(ic)}<span>${label}</span>${active?'<small class="oa-active">جلسة نشطة</small>':''}</button>`;
+    const reg=SERVICES.reg;
+    const others=Object.entries(SERVICES).filter(([k])=>k!=='reg');
+    return {head:BAR('جمعية الملاك'), cls:'oa-home', html:`
+      <div class="oa-intro"><h1>خدمات جمعيتك</h1><p>أدر شؤون جمعيتك من مكان واحد</p></div>
+      <button class="oa-feature" data-detail="reg"><b>${reg.title}</b><span class="oa-feat-arrow">${icon('chev','width:26px;height:26px')}</span></button>
+      <div class="oa-service-list">${others.map(([k,svc])=>`
+        <button class="svc" data-detail="${k}"><span class="i">${icon(svc.icon)}</span><div><b>${svc.title}</b></div>${chev}</button>`).join('')}
+        ${nomAssocs().length?`<button class="svc" data-nominate=""><span class="i">${icon('users')}</span><div><b>طلب ترشيح لإدارة المبنى</b></div>${chev}</button>`:''}</div>
+      <section class="oa-member-section"><h2>دخول الأعضاء</h2><div class="oa-members">
+        ${role('mgr','مدير الجمعية','user',S.user&&S.mgr&&S.mgr.uid===S.user.id)}
+        ${role('owner','مالك الوحدة','house',S.user&&S.owner&&S.owner.uid===S.user.id)}
+      </div></section>`};
   },
   detail(k){
     const s=SERVICES[k];
@@ -1604,7 +1622,7 @@ const screens = {
   mgrDash(){
     const b=bld(S.mgr.b), col=collectionOf(b), late=b.units.filter(u=>unitDue(b.id,u.no).st==='late').length, A=assocOf(b.id);
     const mand=inMandatory(A);
-    return {head:BAR('لوحة مدير الجمعية',undefined,BELL()), nonav:true, html:`
+    return {head:BAR('لوحة مدير الجمعية',undefined,BELL()), cls:'oa-dashboard', html:`
       ${expiryBanner(cardRec(S.mgr.card))}
       ${A?(mand?`<div class="mandbar">${icon('clock')}<span>فترة الإدارة الإلزامية للمطور حتى <span dir="ltr">${dmy(A.mandatoryUntil)}</span></span></div>
         <button class="demo-reset" style="margin-top:-6px" data-sim2y><span class="pill">تجريبي</span>محاكاة مرور سنتين</button>`
@@ -1658,16 +1676,17 @@ const screens = {
   /* ---- owner hub ---- */
   ownerDash(){
     const mine=myUnits(), nb=new Set(mine.map(x=>x.b.id)).size;
-    if(!mine.length) return {head:BAR('حساب المالك',undefined,BELL()), nonav:true, html:`<div class="empty2"><div class="circ">${icon('house')}</div><h3>لا توجد وحدات مسجلة باسمك</h3></div>
+    if(!mine.length) return {head:BAR('حساب المالك',undefined,BELL()), cls:'oa-dashboard', html:`<div class="empty2"><div class="circ">${icon('house')}</div><h3>لا توجد وحدات مسجلة باسمك</h3></div>
       <button class="btn ghost" data-owner-out>${icon('logout')}الخروج من حساب المالك</button>`};
     const due=money(mine.reduce((a,{b,u})=>a+(unitDue(b.id,u.no).amt||0),0));
     const now=new Date(), un=mine.flatMap(({b,u})=>unpaidOf(b.id,u.no));
     const lateAmt=money(un.filter(x=>new Date(x.due)<now).reduce((s,x)=>s+x.amount,0)), soonAmt=money(due-lateAmt);
-    return {head:BAR('حساب المالك',undefined,BELL()), nonav:true, html:`
-      <div class="hub">
-        <div class="hub-top"><span class="i">${icon('user')}</span><div><b>مرحباً ${esc(personName(meCiv())||'بك')}</b><small>الرقم المدني <span dir="ltr">${maskId(meCiv())}</span></small><small>لديك ${unitsTxt(mine.length)} في ${nb===1?'مبنى واحد':nb===2?'مبنيين':nb+' مبانٍ'}</small></div></div>
-        <div class="hub-row"><span>حالة المستحقات</span>${due?`<span class="duepills">${lateAmt?`<span class="duepill late">متأخرة: ${fmt(lateAmt)}</span>`:''}${soonAmt?`<span class="duepill">مستحقة قريباً: ${fmt(soonAmt)}</span>`:''}</span>`:'<span class="duepill ok">لا توجد مستحقات</span>'}</div>
-        <span class="escrow">${icon('lock')}<span><b>حساب ضمان موثّق</b><small>مدفوعاتك تُودَع في حساب ضمان باسم الجمعية</small></span></span>
+    return {head:BAR('حساب المالك',undefined,BELL()), cls:'oa-dashboard oa-owner', html:`
+      <div class="oa-profile"><div class="av">${icon('user')}</div><div><h2>مرحباً ${esc(personName(meCiv())||'بك')}</h2><small>لديك ${unitsTxt(mine.length)} في ${nb===1?'مبنى واحد':nb===2?'مبنيين':nb+' مبانٍ'} · <span dir="ltr">${maskId(meCiv())}</span></small></div></div>
+      <div class="oa-owner-due">
+        <div class="hub-row"><span>إجمالي المستحقات</span><b>${fmt(due)}</b></div>
+        ${due?`<div class="hub-row"><span class="duepills">${lateAmt?`<span class="duepill late">متأخرة: ${fmt(lateAmt)}</span>`:''}${soonAmt?`<span class="duepill">مستحقة قريباً: ${fmt(soonAmt)}</span>`:''}</span></div><button class="btn" data-hub="dues">عرض المستحقات</button>`:'<div class="duepill ok">لا توجد مستحقات</div>'}
+        <span class="oa-secondary">${icon('lock','width:14px;height:14px;vertical-align:middle')} المدفوعات لحساب الضمان باسم الجمعية</span>
       </div>
       <div class="h">الخدمات</div>
       <div class="tiles">
@@ -2005,8 +2024,7 @@ function verifyHTML(){
   const no=S.verifyNo||'', r=cardRec(no), s=cardState(r), b=r?bld(r.b||'b1'):null;
   const ST={valid:['سارية','dn','ok','#12805c'],soon:['سارية','dn','ok','#12805c'],expired:['منتهية','wn','xmark','#c0262d'],revoked:['منتهية – تم تغيير المدير','wn','xmark','#c0262d'],none:['غير موجودة','vc','search','#94a3b8']}[s.st];
   const row=(k,v)=>`<div class="fee">${k}<em dir="ltr">${v}</em></div>`;
-  return `<div class="land vfy"><div class="top">${LOGO}${LANG()}</div>
-    <button class="bk2" data-verify-back aria-label="رجوع">${icon('back')}</button>
+  return `<div class="land vfy"><div class="oa-welcome-head">${BACK('data-verify-back')}<strong>أملاك</strong><span></span></div>
     <div class="vbox">
       <div class="vic" style="--c:${ST[3]}">${icon(ST[2])}</div>
       <h3>التحقق من بطاقة مدير الجمعية</h3>
@@ -2022,6 +2040,12 @@ function verifyHTML(){
     </div></div>`;
 }
 function loginHTML(){
+  if(S.core==='oa') return `<section class="oa-welcome">
+    <header class="oa-welcome-head">${BACK('data-root-back')}<strong>أملاك</strong><span></span></header>
+    <div class="oa-hero"><img src="./assets/oa/digital-building.webp" alt="مبنى سكني حديث وهاتف يرمز إلى الخدمات الرقمية" decoding="async" width="860" height="860"></div>
+    <div class="oa-welcome-copy"><h1>جمعية الملاك</h1><p>إدارة عقارك وخدمات جمعيتك رقمياً</p></div>
+    <div class="oa-welcome-action"><button class="btn" data-do-login>${icon('oa-fingerprint')}الدخول بالهوية الرقمية</button><span class="oa-identity">${icon('shield')}الدخول عبر ثقة</span></div>
+  </section>`;
   const c=CORE.find(x=>x.k===S.core);
   return `<div class="land"><div class="top">${LOGO}${LANG()}</div>
     <button class="bk2" data-root-back aria-label="رجوع">${icon('back')}</button>
@@ -2037,7 +2061,11 @@ function loginHTML(){
 function render(){
   if(!S.user&&S.tab==='requests'){S.tab='home';S.stack=[]}   // visitors have no requests tab
   S.pendingSync=false; saveSession();
+  const isOA=oaTheme();
+  $('#app').classList.toggle('oa-theme',isOA);
   const head=$('#head'), v=$('#view'), c=$('#cta'), nav=$('#nav'), fab=$('#fab');
+  const accountTab=nav.querySelector('[data-tab="account"]');
+  if(accountTab&&accountTab.lastChild) accountTab.lastChild.textContent=isOA?'حسابي':'الحساب';
   if(S.root!=='main'){
     head.innerHTML=''; v.className=''; v.style.cssText='display:contents';
     v.innerHTML = S.root==='landing'?landingHTML():S.root==='devType'?devTypeHTML():S.root==='verify'?verifyHTML():loginHTML();
@@ -2049,7 +2077,8 @@ function render(){
   const top=S.stack[S.stack.length-1];
   const scr = top ? screens[top.s](top.a) : screens[S.tab]();
   head.innerHTML = scr.head||'';
-  v.className='view'+(scr.nonav?' nonav':'')+(scr.cls?' '+scr.cls:'');
+  const showNav=!scr.nonav&&!(isOA&&scr.cta);
+  v.className='view'+(showNav?'':' nonav')+(scr.cls?' '+scr.cls:'')+(isOA?(showNav?' oa-has-nav':'')+(scr.cta?' oa-has-cta':'')+(scr.fab?' oa-has-fab':''):'');
   if(scr.viewStyle) v.style.cssText=scr.viewStyle;
   v.innerHTML=scr.html;
   if(scr.after) scr.after();
@@ -2057,7 +2086,7 @@ function render(){
   S.noAnim=false;
   c.hidden=!scr.cta; c.innerHTML=scr.cta||'';
   fab.innerHTML=scr.fab||'';
-  nav.style.display = scr.nonav?'none':'flex';
+  nav.style.display = showNav?'flex':'none';
   document.querySelectorAll('.nav button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===S.tab); if(b.dataset.tab==='requests') b.hidden=!S.user});
   renderModal();
   if(S.stack.length) armHist();
