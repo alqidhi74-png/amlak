@@ -211,3 +211,22 @@ html body:has(#root) { background:#F8F5EF; }
 #root .th-licensed-manage{margin-top:18px}
 @media(min-width:501px){#root .th-project-list-screen .ls-status{display:flex;background:#142746}}
 @media(max-width:340px){#root .th-project-list-screen .th-scroll{padding-inline:14px}#root .th-licensed-list-card{grid-template-columns:76px minmax(0,1fr);gap:8px;padding:10px}#root .th-licensed-list-card>img{width:76px;height:68px}}
+
+
+/* Ministry wordmark: the same right-aligned, natural-proportion white logo used
+   by the brokerage and owners-association headers; arrow directly below. */
+#root .welcome-ministry-logo { width:auto; max-width:59%; height:40px; object-fit:contain; object-position:right center; }
+#root .ls-header .ls-brand { position:absolute; inset-inline-start:0; inset-inline-end:auto; top:0; margin:0; transform:none; text-align:right; }
+#root .ls-header .ls-brand img,
+#root .th-topbar .th-brand img { width:auto !important; max-width:100% !important; height:32px !important; object-fit:contain; object-position:right center; }
+#root .ls-header .ls-header-back { position:absolute; inset-inline-start:0; top:39px; margin:0; color:#132A46; filter:drop-shadow(0 0 2px rgba(255,255,255,.95)); }
+#root .ls-header .ls-headrow { justify-content:flex-end; align-items:flex-start; }
+#root .ls-header .ls-header-placeholder:first-child { display:none; }
+#root .ls-screen--compact-application .ls-header { height:94px; }
+#root .ls-screen--compact-application .ls-header-back { top:34px; }
+#root .th-topbar:has(.th-brand) { height:104px; padding:12px 18px 8px; }
+#root .th-topbar:has(.th-brand) .th-topbar-row { height:84px; }
+#root .th-topbar-row .th-brand { inset-inline-start:0; inset-inline-end:auto; top:0; left:auto; right:0; transform:none; min-width:0; max-width:65%; align-items:flex-start; text-align:right; }
+#root .th-topbar:has(.th-brand) .th-top-back { inset-inline-start:0; top:39px; transform:none; }
+#root .th-topbar:has(.th-brand) .th-top-actions { inset-inline-end:0; top:0; transform:none; }
+@media(max-height:700px){#root .welcome-ministry-logo{height:34px}#root .ls-header .ls-header-back{top:33px}#root .ls-screen--compact-application .ls-header{height:88px}}

@@ -97,6 +97,7 @@ button{font-family:inherit;cursor:pointer}
 .hm-sec b:before{content:"";width:4px;height:18px;border-radius:3px;background:#C99A38}
 .hm-sec small{font-size:12px;color:#526173}
 .hm-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:22px}
+.land.home .hm-grid > .hm-tile:last-child:nth-child(odd){grid-column:1/-1}
 .hm-tile{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;height:116px;padding:13px 14px;border:0;border-radius:22px;cursor:pointer;color:#fff;font:inherit;text-align:start;box-shadow:0 12px 22px -14px rgba(13,37,64,.7);transition:transform .15s}
 .hm-tile:active{transform:scale(.97)}
 .hm-tile:hover{transform:translateY(-2px)}
@@ -769,8 +770,7 @@ const ROUTES = {
   dev:           './Developer-Licensing-Auctions/artifacts/tatwir/dist/public/', // Real-estate development project
   devIndividual: '', // Real-estate development registration – individual (teammate's page)
   devCompany:    '', // Real-estate development registration – company (teammate's page)
-  broker:        './amlak-html/Main.html', // Real-estate brokerage page
-  offplan:       './البيع على الخارطة.html'  // Off-plan sales page
+  broker:        './amlak-html/Main.html' // Real-estate brokerage page
 };
 function goRoute(key){
   if(ROUTES[key]) window.location.href = ROUTES[key];
@@ -804,7 +804,7 @@ const companiesOf = civ=>Object.keys(COMPANIES).filter(cr=>COMPANIES[cr].members
 const personName = civ=>(DEMO_PEOPLE[civ]||COMPANIES[civ]||{}).name||'';
 const idLabel = id=>COMPANIES[id]?'السجل التجاري':'الرقم المدني';
 const LOGIN_VIA = 'الهوية الرقمية – ثقة';
-const CORE = [{k:'dev',t:'التطوير العقاري',icon:'dev'},{k:'broker',t:'الوساطة العقارية',icon:'key'},{k:'offplan',t:'البيع على الخارطة',icon:'plan'},{k:'oa',t:'جمعية الملاك',icon:'users'}];
+const CORE = [{k:'dev',t:'التطوير العقاري',icon:'dev'},{k:'broker',t:'الوساطة العقارية',icon:'key'},{k:'oa',t:'جمعية الملاك',icon:'users'}];
 const BASE = [
   {k:'deed', t:'الملكيات', auto:true},                 // auto-attached from the property system after picking the building
   {k:'survey', t:'الرسومات المساحية', auto:true},
@@ -2485,7 +2485,7 @@ function landingHTML(){
       <div class="hm-body">
         <h1>أهلاً بك</h1>
         <p>كل خدماتك العقارية في مكان واحد.</p>
-        <div class="hm-chips"><span>${icon('grid')}4 خدمات</span><span>${icon('bolt')}إلكترونية</span><span>${icon('shield')}موثوقة</span></div>
+        <div class="hm-chips"><span>${icon('grid')}${CORE.length} خدمات</span><span>${icon('bolt')}إلكترونية</span><span>${icon('shield')}موثوقة</span></div>
       </div>
     </div>
     <div class="hm-sec"><b>الخدمات</b><small>اختر الخدمة للمتابعة</small></div>
@@ -2704,7 +2704,6 @@ document.addEventListener('click',e=>{
     S.core=d.core;
     if(d.core==='dev') return goRoute('dev');                      // real-estate development project
     if(d.core==='broker') return goRoute('broker');                 // teammate's page
-    if(d.core==='offplan') return goRoute('offplan');               // teammate's page
     if(!S.user) return oaLoginFirst();                               // owners association: login first
     S.root='main';S.tab='home';S.stack=[{s:'oa'}];return render();
   }

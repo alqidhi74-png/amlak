@@ -43,6 +43,13 @@ const platformServices = [
     tone: "navy",
   },
   {
+    key: "offplan",
+    title: "البيع على الخارطة",
+    icon: ClipboardList,
+    destination: "offplan",
+    tone: "sage",
+  },
+  {
     key: "auctions",
     title: "المزادات (البيع وحق الانتفاع)",
     icon: Gavel,
