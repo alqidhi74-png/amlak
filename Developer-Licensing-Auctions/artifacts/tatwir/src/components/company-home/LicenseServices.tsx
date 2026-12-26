@@ -18,23 +18,23 @@ type ServiceId =
   | "advertising";
 type Screen = "hub" | "catalog" | "service" | "tracking" | "submitted";
 const servicePhotos: Record<ServiceId, { src: string; alt: string; position: string }> = {
-  "project-escrow": { src: "/images/tatwir-business-district.jpg", alt: "", position: "center 56%" },
-  practice: { src: "/images/tatwir-business-district.jpg", alt: "", position: "center 56%" },
-  project: { src: "/images/tatwir-oman-project.jpg", alt: "", position: "center 55%" },
-  "international-no-sale": { src: "/images/tatwir-muscat-residences.jpg", alt: "", position: "85% 70%" },
-  "international-project": { src: "/images/tatwir-investment-land.jpg", alt: "", position: "center 56%" },
-  "local-project": { src: "/images/tatwir-oman-project.jpg", alt: "", position: "center 55%" },
-  advertising: { src: "/images/tatwir-muscat-residences.jpg", alt: "", position: "85% 70%" },
+  "project-escrow": { src: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-business-district.jpg", alt: "", position: "center 56%" },
+  practice: { src: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-business-district.jpg", alt: "", position: "center 56%" },
+  project: { src: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-oman-project.jpg", alt: "", position: "center 55%" },
+  "international-no-sale": { src: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-muscat-residences.jpg", alt: "", position: "85% 70%" },
+  "international-project": { src: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-investment-land.jpg", alt: "", position: "center 56%" },
+  "local-project": { src: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-oman-project.jpg", alt: "", position: "center 55%" },
+  advertising: { src: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-muscat-residences.jpg", alt: "", position: "85% 70%" },
 };
 
 const serviceIcons: Record<ServiceId, string> = {
-  "project-escrow": "/assets/icons/escrow-license.svg",
-  practice: "/assets/icons/practice-license.svg",
-  project: "/assets/icons/building-permit.svg",
-  "international-no-sale": "/assets/icons/international-no-sale.svg",
-  "international-project": "/assets/icons/international-property-display.svg",
-  "local-project": "/assets/icons/local-property-display.svg",
-  advertising: "/assets/icons/advertising-permit.svg",
+  "project-escrow": "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/assets/icons/escrow-license.svg",
+  practice: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/assets/icons/practice-license.svg",
+  project: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/assets/icons/building-permit.svg",
+  "international-no-sale": "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/assets/icons/international-no-sale.svg",
+  "international-project": "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/assets/icons/international-property-display.svg",
+  "local-project": "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/assets/icons/local-property-display.svg",
+  advertising: "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/assets/icons/advertising-permit.svg",
 };
 
 const services: {
@@ -370,7 +370,7 @@ export function LicenseServices({ onBack, embedded = false, initialRequestId, in
         </div>
       </div>
       <header className="ls-header">
-        <img className="ls-header-photo" src="/images/tatwir-muscat-residences.jpg" alt="" />
+        <img className="ls-header-photo" src="/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-muscat-residences.jpg" alt="" />
         <span className="ls-header-scrim" aria-hidden="true"/>
         <span className="ls-ribbon" aria-hidden="true"/>
         <div className="ls-headrow">
@@ -389,7 +389,7 @@ export function LicenseServices({ onBack, embedded = false, initialRequestId, in
         {screen === "hub" && <>
           <div className="ls-heading"><div><div className="ls-eyebrow">خدمات الشركة</div><h1>التراخيص و الطلبات</h1><p>تابع حالة طلباتك الحالية أو قدّم طلب ترخيص جديد لنشاط آخر.</p></div><div className="ls-seal" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M5 22V11l9-6 9 6v11M3 22h22M9 22v-6h10v6M11 12h.01M17 12h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M14 5V2m-2 2h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></div></div>
           <div className="ls-alert"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.2" stroke="currentColor" strokeWidth="1.4"/><path d="M10 9v4M10 6.5h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><span>يمكنك متابعة طلباتك الحالية أو اختيار الخدمة المناسبة لطلب ترخيص جديد.</span></div>
-            <div className="ls-hero"><div className="ls-hero-row"><small>إدارة خدمات الشركة</small><small>بوابة أعمال إعمار</small></div><h2>طلب خدمة جديدة</h2><p>اختر نوع الترخيص أو التصريح، وراجع المتطلبات والشروط، ثم أرفق المستندات وأرسل الطلب.</p><figure className="ls-project-photo"><img src="/images/tatwir-business-district.jpg" alt="" /><figcaption aria-hidden="true" /></figure><button className="ls-primary" onClick={() => { setScreen("catalog"); setSelected("practice"); }}>طلب ترخيص جديد</button></div>
+            <div className="ls-hero"><div className="ls-hero-row"><small>إدارة خدمات الشركة</small><small>بوابة أعمال إعمار</small></div><h2>طلب خدمة جديدة</h2><p>اختر نوع الترخيص أو التصريح، وراجع المتطلبات والشروط، ثم أرفق المستندات وأرسل الطلب.</p><figure className="ls-project-photo"><img src="/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-business-district.jpg" alt="" /><figcaption aria-hidden="true" /></figure><button className="ls-primary" onClick={() => { setScreen("catalog"); setSelected("practice"); }}>طلب ترخيص جديد</button></div>
           <div className="ls-section-head"><div><h2>الطلبات الحالية</h2><p>متابعة الطلبات المسجلة للشركة</p></div><span className="ls-count">{flow.requests.length} طلبات</span></div>
           {flow.requests.map(request => <button key={request.id} className="ls-request" style={{marginBottom:10}} onClick={() => openRequest(request.id)}><div className="ls-request-top"><div><h3>{request.service}</h3><p>{request.project}</p></div><span className="ls-pill">{request.stage === 4 ? "مكتمل" : `المرحلة ${request.stage + 1} من ٥`}</span></div><div className="ls-request-foot"><span>{request.stage === 4 ? "تم إصدار الترخيص" : `القسم: ${["منصة إعمار","قسم التراخيص","قسم المراجعة الفنية","جهة الاعتماد","قسم إصدار التراخيص"][request.stage]}`}</span><strong className="ls-ref">{request.reference}</strong></div></button>)}
           <CompanyPortfolio variant="full" />
@@ -401,7 +401,7 @@ export function LicenseServices({ onBack, embedded = false, initialRequestId, in
 
         {screen === "catalog" && <>
           <div className="ls-heading"><div><div className="ls-eyebrow">خطوتك التالية مع إعمار</div><h1>طلب ترخيص جديد</h1><p>اختر الخدمة المناسبة لنشاطك أو مشروعك العقاري.</p></div></div>
-           <div className="ls-new-hero"><img src="/images/tatwir-investment-land.jpg" alt="" /><div className="ls-new-hero-copy"><span>خدمات التطوير العقاري</span><h2>ابدأ خطوتك القادمة</h2><p>من اختيار الخدمة إلى تجهيز المستندات، كل التفاصيل في مكان واحد.</p></div></div>
+           <div className="ls-new-hero"><img src="/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-investment-land.jpg" alt="" /><div className="ls-new-hero-copy"><span>خدمات التطوير العقاري</span><h2>ابدأ خطوتك القادمة</h2><p>من اختيار الخدمة إلى تجهيز المستندات، كل التفاصيل في مكان واحد.</p></div></div>
           <div className="ls-new-steps" aria-label="مراحل تقديم الطلب"><span className="active"><i>١</i>اختيار الخدمة</span><span><i>٢</i>المتطلبات والشروط</span><span><i>٣</i>إرسال الطلب</span></div>
            <div className="ls-section-head"><div><h2>اختر الخدمة</h2><p>تعرّف على المتطلبات قبل البدء</p></div><span className="ls-count">٨ خدمات</span></div>
           <div className="ls-catalog">{orderedServices.map((item) => <button key={item.id} className="ls-service ls-photo-service" onClick={() => { setSelected(item.id); setScreen("service"); }}><div className="ls-service-photo"><img src={servicePhotos[item.id].src} alt="" style={{objectPosition:servicePhotos[item.id].position}} /><span className="ls-kind">{item.kind}</span></div><div className="ls-service-body"><div className="ls-service-heading"><span className="ls-service-icon" aria-hidden="true"><img src={serviceIcons[item.id]} alt="" /></span><h3>{item.title}</h3></div><p>{item.description}</p><div className="ls-service-foot"><span>عرض المتطلبات والتفاصيل</span><span className="ls-arrow" aria-hidden="true">←</span></div></div></button>)}</div>
@@ -455,7 +455,7 @@ export function LicenseServices({ onBack, embedded = false, initialRequestId, in
             )}
         </>}
         {screen === "submitted" && <>
-          <figure className="ls-project-photo"><img src="/images/tatwir-business-district.jpg" alt="" /></figure>
+          <figure className="ls-project-photo"><img src="/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-business-district.jpg" alt="" /></figure>
           <section className="ls-card" role="status">
             <div style={{width:54,height:54,margin:"0 auto 14px",display:"grid",placeItems:"center",borderRadius:"50%",background:"#e8eedf",color:"#526e4b",fontSize:30}} aria-hidden="true">✓</div>
             <div className="ls-heading" style={{textAlign:"center",display:"block"}}><h1>تم إرسال الطلب</h1><p>تم تسجيل الطلب في قائمة طلباتك.</p></div>
