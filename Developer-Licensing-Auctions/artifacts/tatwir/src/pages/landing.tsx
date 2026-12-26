@@ -383,7 +383,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
   const [projectSlideIndex, setProjectSlideIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState<FeaturedProject | null>(null);
   const [guestTab, setGuestTab] = useState("home");
-  const [guestCategory, setGuestCategory] = useState<"home" | "licenses" | "auctions">("home");
+  const [guestCategory, setGuestCategory] = useState<"home" | "licenses" | "auctions" | "projects">("home");
   const [selectedLicenseServiceId, setSelectedLicenseServiceId] = useState<string | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [infoSheet, setInfoSheet] = useState<{
@@ -533,7 +533,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
     });
   }
 
-  function openCategory(category: "licenses" | "auctions") {
+  function openCategory(category: "licenses" | "auctions" | "projects") {
     setGuestCategory(category);
     setSelectedLicenseServiceId(null);
     scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
@@ -558,7 +558,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
 
   return (
     <PhoneStage>
-      <main className="ls-screen th-screen" dir="rtl" lang="ar">
+      <main className={`ls-screen th-screen${guestCategory === "projects" && guestTab === "home" ? " th-project-list-screen" : ""}`} dir="rtl" lang="ar">
         <div className="ls-status" aria-hidden="true">
           <span>٩:٤١</span>
           <div className="ls-status-icons">
@@ -577,6 +577,8 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
           <div className="th-topbar-row">
             {guestTab === "contact" ? (
               <strong className="th-contact-page-title">تواصل معنا</strong>
+            ) : guestCategory === "projects" ? (
+              <h1 className="th-project-list-title">المشاريع</h1>
             ) : (
               <Link href="/" className="th-brand" aria-label="التطوير العقاري" onClick={() => { setGuestCategory("home"); setSelectedLicenseServiceId(null); }}>
                 <img src="/assets/moh-logo-white.png" alt="وزارة الإسكان والتخطيط العمراني" style={{ width: 152, maxWidth: "100%", height: 38, objectFit: "contain", display: "block" }} />
@@ -610,7 +612,24 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
           {guestTab === "contact" ? <ContactPage /> : (
             <>
           {guestCategory !== "home" ? (
-            guestCategory === "licenses" ? (
+            guestCategory === "projects" ? (
+              <section className="th-licensed-list" aria-label="المشاريع المرخصة للبيع على الخارطة" data-testid="view-category-projects">
+                <p className="th-licensed-list-intro">المشاريع المرخّصة للبيع على الخارطة.</p>
+                <div className="th-licensed-list-cards">
+                  {featuredProjects.map((project) => (
+                    <button key={project.id} type="button" className="th-licensed-list-card" data-testid={`list-project-${project.id}`} aria-label={`تفاصيل مشروع ${project.title}`} onClick={() => setSelectedProject(project)}>
+                      <img src={project.images[0]} alt="" loading="lazy" />
+                      <span className="th-licensed-list-copy">
+                        <strong>{project.title}</strong>
+                        <span className="th-licensed-list-location"><MapPin size={13} aria-hidden="true" />{project.location}</span>
+                        <span className="th-licensed-list-summary">{project.summary}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {authenticated && <button type="button" className="ls-primary th-licensed-manage" onClick={() => setLocation("/projects")}>إدارة مشاريع المؤسسة</button>}
+              </section>
+            ) : guestCategory === "licenses" ? (
               <VisitorLicenseCatalog
                 selectedServiceId={selectedLicenseServiceId}
                 onSelectedServiceIdChange={setSelectedLicenseServiceId}
@@ -711,11 +730,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
                     onClick={() => {
                       if (unavailable) return;
                       if (service.destination === "projects") {
-                        if (authenticated) {
-                          setLocation("/projects");
-                        } else {
-                          openGate("إدارة مشاريع المؤسسة", "سجّل الدخول للوصول إلى أصول المؤسسة ومشاريعها.");
-                        }
+                        openCategory("projects");
                         return;
                       }
                       if (service.destination === "licenses" || service.destination === "auctions") {
