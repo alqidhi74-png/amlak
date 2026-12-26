@@ -12,7 +12,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 export function PhoneStage({ children }: { children: ReactNode }) {
   return (
     <div className="tw-stage">
-      <div className="tatwir-phone-shell" aria-label="بوابة تطوير">
+      <div className="tatwir-phone-shell" aria-label="بوابة إعمار">
         <span className="tatwir-phone-speaker" aria-hidden="true" />
         <div className="tatwir-phone-viewport">
           {children}
@@ -26,7 +26,7 @@ export function PhoneStage({ children }: { children: ReactNode }) {
 function StatusBar() {
   return (
     <div className="ls-status" aria-hidden="true">
-      <span>تطوير</span>
+      <span>إعمار</span>
       <div className="ls-status-icons">
         <svg viewBox="0 0 16 16" fill="none"><path d="M2 12V9m4 3V6m4 6V3m4 9V1.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
         <svg viewBox="0 0 22 14" fill="none"><rect x="1" y="2" width="17" height="10" rx="2" stroke="currentColor" strokeWidth="1.4" /><path d="M20 5v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><rect x="3" y="4" width="11" height="6" rx="1" fill="currentColor" /></svg>
@@ -36,7 +36,7 @@ function StatusBar() {
 }
 
 export function BrandMark() {
-  return <span className="ls-brandname">تطوير</span>;
+  return <span className="ls-brandname">إعمار</span>;
 }
 
 export function Screen({
@@ -45,6 +45,7 @@ export function Screen({
   const ref = useRef<HTMLElement>(null);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [location, setLocation] = useLocation();
+  const headerBack = back ?? (location !== "/" ? "/" : undefined);
   const session = useAuthSession();
   const prototypeSession = usePrototypeSession();
   const isPrototypeOnly = Boolean(!session.data?.user && prototypeSession);
@@ -59,12 +60,12 @@ export function Screen({
           <span className="ls-header-scrim" aria-hidden="true" />
           <span className="ls-ribbon" aria-hidden="true" />
           <div className="ls-headrow">
-            {back ? (
-              <Link href={back} className="ls-header-back" aria-label="العودة" data-testid="button-header-back">
+            {headerBack ? (
+              <Link href={headerBack} className="ls-header-back" aria-label="العودة" data-testid="button-header-back">
                 <ChevronRight aria-hidden="true" />
               </Link>
             ) : <span className="ls-header-placeholder" aria-hidden="true" />}
-            <Link href="/" className="ls-brand" aria-label="تطوير للتطوير والاستثمار العقاري" data-testid="link-brand">
+            <Link href="/" className="ls-brand" aria-label="إعمار للتطوير والاستثمار العقاري" data-testid="link-brand">
               <BrandMark />
               <span className="ls-sub">للتطوير والاستثمار العقاري</span>
             </Link>

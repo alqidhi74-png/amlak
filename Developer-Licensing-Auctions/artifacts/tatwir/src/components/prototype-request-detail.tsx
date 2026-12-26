@@ -28,13 +28,22 @@ import {
   buildProjectLicenseHtml,
   downloadHtmlFile,
 } from "@/lib/prototype-documents";
-import { formatDate, formatSize } from "@/lib/tatwir";
+import { formatDate, formatSize, img } from "@/lib/tatwir";
 
 function formatShortDate(iso?: string | null) {
   if (!iso) return "—";
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return iso;
   return new Intl.DateTimeFormat("ar-OM", { dateStyle: "long" }).format(parsed);
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Image read failed"));
+    reader.onerror = () => reject(new Error("Image read failed"));
+    reader.readAsDataURL(blob);
+  });
 }
 
 function getNextActionLabel(req: DeveloperPrototypeRequest): string {
@@ -51,7 +60,7 @@ function getNextActionLabel(req: DeveloperPrototypeRequest): string {
   if (req.status === "قيد الاعتماد النهائي") return "لا يوجد إجراء مطلوب منك حاليًا.";
   return req.serviceId === "practice"
     ? "تمت الموافقة وإصدار الشهادة. يمكنك عرض وتحميل شهادة الممارسة الآن."
-    : "تمت الموافقة النهائية. يمكنك عرض وتحميل ترخيص المشروع الآن.";
+    : "تمت الموافقة النهائية. يمكنك تحميل ترخيص المشروع والانتقال إلى تصريح الإعلان المحلي.";
 }
 
 export function PrototypeRequestDetail({ requestId }: { requestId: string }) {
@@ -62,6 +71,10 @@ export function PrototypeRequestDetail({ requestId }: { requestId: string }) {
   const [showPayment, setShowPayment] = useState(false);
   const [paymentSuccessBanner, setPaymentSuccessBanner] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<"certificate" | "letter" | null>(null);
+  const [downloadingCertificate, setDownloadingCertificate] = useState(false);
+  const [certificateDownloadError, setCertificateDownloadError] = useState("");
+  const [downloadingEscrowLetter, setDownloadingEscrowLetter] = useState(false);
+  const [escrowLetterDownloadError, setEscrowLetterDownloadError] = useState("");
 
   const [escrowBankName, setEscrowBankName] = useState(req?.projectData?.bankName ?? "");
   const [escrowAccountNumber, setEscrowAccountNumber] = useState(req?.escrowData?.accountNumber ?? "");
@@ -104,16 +117,44 @@ export function PrototypeRequestDetail({ requestId }: { requestId: string }) {
     && req.status === "بانتظار فتح حساب الضمان"
     && Boolean(req.escrowLetterDownloadedAt);
 
-  function handleDownloadBankLetter() {
+  async function handleDownloadBankLetter() {
     if (!req) return;
-    markEscrowLetterDownloaded(req.id);
-    downloadHtmlFile(`escrow-letter-${req.requestNumber}.html`, buildEscrowBankLetterHtml(req));
+    setDownloadingEscrowLetter(true);
+    setEscrowLetterDownloadError("");
+    try {
+      const response = await fetch(img("escrow-account-letter-mockup.png"));
+      if (!response.ok) throw new Error("Could not load escrow letter mockup");
+      const letterImageSrc = await blobToDataUrl(await response.blob());
+      downloadHtmlFile(
+        `escrow-letter-${req.requestNumber}.html`,
+        buildEscrowBankLetterHtml(req, letterImageSrc),
+      );
+      markEscrowLetterDownloaded(req.id);
+    } catch {
+      setEscrowLetterDownloadError("تعذّر تجهيز الخطاب. تحقّق من الاتصال ثم أعد المحاولة.");
+    } finally {
+      setDownloadingEscrowLetter(false);
+    }
   }
 
-  function handleDownloadCertificate() {
+  async function handleDownloadCertificate() {
     if (!req) return;
     if (req.serviceId === "practice") {
-      downloadHtmlFile(`practice-certificate-${req.issuedCertificate?.licenseNumber ?? req.requestNumber}.html`, buildPracticeCertificateHtml(req));
+      setDownloadingCertificate(true);
+      setCertificateDownloadError("");
+      try {
+        const response = await fetch(img("practice-license-mockup.png"));
+        if (!response.ok) throw new Error("Could not load practice license mockup");
+        const certificateImageSrc = await blobToDataUrl(await response.blob());
+        downloadHtmlFile(
+          `practice-certificate-${req.issuedCertificate?.licenseNumber ?? req.requestNumber}.html`,
+          buildPracticeCertificateHtml(req, certificateImageSrc),
+        );
+      } catch {
+        setCertificateDownloadError("تعذّر تجهيز ملف الشهادة. تحقّق من الاتصال ثم أعد المحاولة.");
+      } finally {
+        setDownloadingCertificate(false);
+      }
     } else {
       downloadHtmlFile(`project-license-${req.issuedCertificate?.licenseNumber ?? req.requestNumber}.html`, buildProjectLicenseHtml(req));
     }
@@ -255,7 +296,7 @@ export function PrototypeRequestDetail({ requestId }: { requestId: string }) {
                 data-testid="button-download-escrow-letter"
               >
                 <Download size={15} aria-hidden="true" />
-                <span>تحميل خطاب فتح حساب الضمان</span>
+                <span>{downloadingEscrowLetter ? "جاري تجهيز الخطاب..." : "تحميل خطاب فتح حساب الضمان"}</span>
               </button>
               <button
                 type="button"
@@ -280,19 +321,32 @@ export function PrototypeRequestDetail({ requestId }: { requestId: string }) {
                   <span>استكمال حساب الضمان</span>
                 </button>
               )}
+              {escrowLetterDownloadError && <p className="la-error" role="alert">{escrowLetterDownloadError}</p>}
             </div>
           )}
 
           {req.status === "تمت الموافقة" && req.issuedCertificate && (
             <div className="proto-dual-actions">
+              {req.serviceId === "project" && req.escrowData && (
+                <Link
+                  href={`/services/advertising/apply?sourceProjectRequestId=${encodeURIComponent(req.id)}`}
+                  className="ls-primary"
+                  style={{ textAlign: "center", textDecoration: "none" }}
+                  data-testid="button-start-local-advertising-permit"
+                >
+                  <FileText size={15} aria-hidden="true" />
+                  <span>التقديم على تصريح الإعلان المحلي</span>
+                </Link>
+              )}
               <button
                 type="button"
                 className="ls-primary"
                 onClick={handleDownloadCertificate}
+                disabled={downloadingCertificate}
                 data-testid={req.serviceId === "practice" ? "button-download-practice-cert" : "button-download-project-license"}
               >
                 <Download size={15} aria-hidden="true" />
-                <span>{req.serviceId === "practice" ? "تحميل الشهادة" : "تحميل ترخيص المشروع"}</span>
+                <span>{req.serviceId === "practice" && downloadingCertificate ? "جارٍ تجهيز الملف..." : req.serviceId === "practice" ? "تحميل الشهادة" : "تحميل ترخيص المشروع"}</span>
               </button>
               <button
                 type="button"
@@ -305,6 +359,7 @@ export function PrototypeRequestDetail({ requestId }: { requestId: string }) {
               </button>
             </div>
           )}
+          {certificateDownloadError && <p className="att-row-error" role="alert">{certificateDownloadError}</p>}
         </div>
       </section>
 
@@ -393,7 +448,7 @@ export function PrototypeRequestDetail({ requestId }: { requestId: string }) {
 
       {req.status === "تمت الموافقة" && req.issuedCertificate && (
         <section className="ls-muted-card proto-cert-card" data-testid="card-issued-certificate">
-          <h3>{req.serviceId === "practice" ? "شهادة ترخيص ممارسة تطوير عقاري (محاكاة)" : "ترخيص مشروع تطوير عقاري (محاكاة)"}</h3>
+          <h3>{req.serviceId === "practice" ? "الشهادة المحمّلة لممارسة التطوير العقاري (محاكاة)" : "ترخيص مشروع تطوير عقاري (محاكاة)"}</h3>
           <div className="proto-meta-rows light">
             <div><span>اسم المؤسسة</span><strong>{req.practiceData?.companyName ?? req.projectData?.companyName ?? "—"}</strong></div>
             {req.serviceId === "project" && <div><span>اسم المشروع</span><strong>{req.projectData?.projectName ?? "—"}</strong></div>}
@@ -431,9 +486,9 @@ export function PrototypeRequestDetail({ requestId }: { requestId: string }) {
               style={{ width: "100%", height: "54vh", border: "1px solid #e6dbc4", borderRadius: 10, background: "#fff" }}
               srcDoc={
                 previewDoc === "letter"
-                  ? buildEscrowBankLetterHtml(req)
+                  ? buildEscrowBankLetterHtml(req, img("escrow-account-letter-mockup.png"))
                   : req.serviceId === "practice"
-                    ? buildPracticeCertificateHtml(req)
+                    ? buildPracticeCertificateHtml(req, img("practice-license-mockup.png"))
                     : buildProjectLicenseHtml(req)
               }
             />

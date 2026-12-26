@@ -15,7 +15,7 @@ export function LicenseChecklist({ serviceTitle, requirements, attachmentNote, f
       </button>
       <section className="lcp-print-sheet" dir="rtl" lang="ar">
         <header>
-          <strong>تطوير</strong>
+          <strong>إعمار</strong>
           <span>سما للتطوير العقاري</span>
         </header>
         <h1>قائمة تجهيز المرفقات</h1>

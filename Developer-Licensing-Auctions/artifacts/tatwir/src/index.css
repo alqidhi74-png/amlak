@@ -902,6 +902,13 @@
   cursor: not-allowed;
 }
 
+.att-btn-draft > .lucide-chevron-right,
+.att-btn-review > .lucide-chevron-left {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
 .att-review-files {
   display: grid;
   gap: 6px;

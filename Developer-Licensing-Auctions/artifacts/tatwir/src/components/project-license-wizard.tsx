@@ -1,22 +1,25 @@
-import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "wouter";
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, FileText, Save, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Check, ChevronLeft, ChevronRight, FileText, Plus, Save, Trash2, Upload, X } from "lucide-react";
 import type { LicenseService } from "@workspace/api-client-react";
 import {
   demoOmanBanks,
+  addCompanyAsset,
   getProjectSelectionErrors,
+  getLinkedProjectDocumentRecords,
   getRequiredProjectAttachments,
   useDeveloperPrototypeState,
   type AttachmentMetadata,
-  type DeveloperPrototypeRequest,
+  type CompanyAsset,
+  type ProjectExecutionPhase,
   type ProjectLicenseFormData,
 } from "@/lib/developer-prototype-store";
+import { AccountAssetsManager } from "@/components/account-assets-manager";
 import { formatSize } from "@/lib/tatwir";
 import "../styles/project-license-wizard.css";
 
 type Props = {
   service: LicenseService;
-  approvedPractice: DeveloperPrototypeRequest | undefined;
   initialData?: ProjectLicenseFormData;
   onSaveDraft: (data: ProjectLicenseFormData) => void;
   onSubmit: (data: ProjectLicenseFormData) => void;
@@ -25,7 +28,7 @@ type Props = {
 const stepLabels = [
   "المؤسسة",
   "المفوض",
-  "الأرض",
+  "الأصل",
   "تفاصيل المشروع",
   "المرفقات",
   "المراجعة",
@@ -45,6 +48,34 @@ function isValidPdfFile(file: File): string {
   if (file.size === 0) return "الملف فارغ؛ يرجى اختيار ملف آخر.";
   if (file.size > 10 * 1024 * 1024) return "الحد الأقصى لحجم الملف هو 10 ميجابايت.";
   return "";
+}
+
+function makeExecutionPhases(count: number, existing: ProjectExecutionPhase[] = []): ProjectExecutionPhase[] {
+  const safeCount = Math.min(Math.max(1, count), 100);
+  const completionIndex = existing.findIndex((phase) => isCompletionPhaseName(phase.phaseName));
+  const phases = Array.from({ length: safeCount }, (_, index) => {
+    const saved = existing[index];
+    const shouldMoveCompletion = completionIndex >= 0 && safeCount > existing.length && completionIndex === index;
+    return {
+      phaseNumber: index + 1,
+      phaseName: shouldMoveCompletion ? "" : saved?.phaseName ?? "",
+      startDate: shouldMoveCompletion ? "" : saved?.startDate ?? "",
+      endDate: shouldMoveCompletion ? "" : saved?.endDate ?? "",
+      costOmr: shouldMoveCompletion ? "" : saved?.costOmr ?? "",
+    };
+  });
+  if (completionIndex >= 0 && safeCount > existing.length) {
+    phases[safeCount - 1] = {
+      ...existing[completionIndex],
+      phaseNumber: safeCount,
+      phaseName: "إتمام البناء",
+    };
+  }
+  return phases;
+}
+
+function isCompletionPhaseName(name: string) {
+  return name.trim().replace(/[إأآ]/g, "ا").replace(/\s+/g, " ") === "اتمام البناء";
 }
 
 function ProjectDataField({
@@ -70,51 +101,45 @@ function ProjectDataField({
 
 export function ProjectLicenseWizard({
   service,
-  approvedPractice,
   initialData,
   onSaveDraft,
   onSubmit,
 }: Props) {
   const prototypeState = useDeveloperPrototypeState();
-  const approvedPracticeLicenses = useMemo(() => {
-    const licenses = prototypeState.requests.filter((request) =>
+  const submittedPracticeRequests = useMemo(() => {
+    return prototypeState.requests.filter((request) =>
       request.serviceId === "practice"
-      && request.status === "تمت الموافقة"
+      && request.status !== "مسودة"
       && Boolean(request.practiceData?.commercialRegister)
-      && Boolean(request.practiceData?.developerNumber)
-      && Boolean(request.issuedCertificate),
+      && Boolean(request.practiceData?.developerNumber),
     );
-    if (approvedPractice && !licenses.some((request) => request.id === approvedPractice.id)) {
-      return [approvedPractice, ...licenses];
-    }
-    return licenses;
-  }, [prototypeState.requests, approvedPractice]);
+  }, [prototypeState.requests]);
   const [commercialRegister, setCommercialRegister] = useState(initialData?.commercialRegister ?? "");
   const [developerNumber, setDeveloperNumber] = useState(initialData?.developerNumber ?? "");
   const [practiceRequestId, setPracticeRequestId] = useState(initialData?.practiceRequestId ?? "");
   const selectedPractice = useMemo(
-    () => approvedPracticeLicenses.find((request) =>
+    () => submittedPracticeRequests.find((request) =>
       request.id === practiceRequestId
       && request.practiceData?.commercialRegister === commercialRegister
       && request.practiceData?.developerNumber === developerNumber,
-    ) ?? approvedPracticeLicenses.find((request) =>
+    ) ?? submittedPracticeRequests.find((request) =>
       request.practiceData?.commercialRegister === commercialRegister
       && request.practiceData?.developerNumber === developerNumber,
     ),
-    [approvedPracticeLicenses, practiceRequestId, commercialRegister, developerNumber],
+    [submittedPracticeRequests, practiceRequestId, commercialRegister, developerNumber],
   );
   const companyChoices = useMemo(() => {
     const seen = new Set<string>();
-    return approvedPracticeLicenses.filter((request) => {
+    return submittedPracticeRequests.filter((request) => {
       const register = request.practiceData?.commercialRegister;
       if (!register || seen.has(register)) return false;
       seen.add(register);
       return true;
     });
-  }, [approvedPracticeLicenses]);
+  }, [submittedPracticeRequests]);
   const developerChoices = useMemo(() => {
     const seen = new Set<string>();
-    return approvedPracticeLicenses.filter((request) => {
+    return submittedPracticeRequests.filter((request) => {
       const number = request.practiceData?.developerNumber;
       if (
         (commercialRegister && request.practiceData?.commercialRegister !== commercialRegister)
@@ -124,7 +149,7 @@ export function ProjectLicenseWizard({
       seen.add(number);
       return true;
     });
-  }, [approvedPracticeLicenses, commercialRegister]);
+  }, [submittedPracticeRequests, commercialRegister]);
   const availableLands = useMemo(
     () => prototypeState.assets.filter((land) => land.commercialRegister === commercialRegister),
     [prototypeState.assets, commercialRegister],
@@ -137,15 +162,22 @@ export function ProjectLicenseWizard({
     || ""
   ));
   const [projectType, setProjectType] = useState(initialData?.projectType ?? "");
-  const [totalPhases, setTotalPhases] = useState(initialData?.totalPhases ?? 0);
-  const [currentPhaseNumber, setCurrentPhaseNumber] = useState(initialData?.currentPhaseNumber ?? 0);
+  const initialPhaseCount = 1;
+  const [totalPhases, setTotalPhases] = useState(initialPhaseCount);
+  const [executionPhases, setExecutionPhases] = useState(() =>
+    makeExecutionPhases(initialPhaseCount),
+  );
+  const [currentPhaseNumber, setCurrentPhaseNumber] = useState(initialData?.currentPhaseNumber ?? 1);
   const [phaseUnitsCount, setPhaseUnitsCount] = useState(initialData?.phaseUnitsCount ?? 0);
   const [bankName, setBankName] = useState(initialData?.bankName ?? "");
+  const [showAddAsset, setShowAddAsset] = useState(false);
   const [attachments, setAttachments] = useState<Record<string, AttachmentMetadata>>(initialData?.attachments ?? {});
   const [acceptedDeclaration, setAcceptedDeclaration] = useState(initialData?.acceptedDeclaration ?? false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [draftNotice, setDraftNotice] = useState("");
+  const phaseNameInputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const phaseStartDateRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const selectedLand = useMemo(() => availableLands.find((land) => land.id === landId), [availableLands, landId]);
   const availableProjects = useMemo(
@@ -163,19 +195,52 @@ export function ProjectLicenseWizard({
     () => [...new Set(prototypeState.projects.map((project) => project.projectType).filter(Boolean))],
     [prototypeState.projects],
   );
-  const requiredDocs = useMemo(
+  const linkedDocs = useMemo(
+    () => (selectedLand ? getLinkedProjectDocumentRecords(selectedLand, selectedProject) : []),
+    [selectedLand, selectedProject],
+  );
+  const uploadOnlyDocs = useMemo(
     () => (selectedLand ? getRequiredProjectAttachments(selectedLand.tenureType) : []),
     [selectedLand],
   );
+  const requiredDocs = useMemo(
+    () => [
+      ...linkedDocs.filter((document) => !document.record).map(({ key, label }) => ({ key, label })),
+      ...uploadOnlyDocs,
+    ],
+    [linkedDocs, uploadOnlyDocs],
+  );
 
-  if (!approvedPractice || !approvedPractice.practiceData || !approvedPractice.issuedCertificate) {
+  function selectLand(nextLandId: string) {
+    const linkedProjects = prototypeState.projects.filter((project) => project.assetId === nextLandId);
+    const project = linkedProjects.length === 1 ? linkedProjects[0] : undefined;
+    setLandId(nextLandId);
+    setProjectTemplateId(project?.id ?? "");
+    setProjectType(project?.projectType ?? "");
+    setTotalPhases(1);
+    setExecutionPhases(makeExecutionPhases(1));
+    setCurrentPhaseNumber(1);
+    setPhaseUnitsCount(project?.phaseUnitsCount ?? 0);
+    setBankName("");
+    setAttachments({});
+    setFieldErrors({});
+    setFormError("");
+    setDraftNotice("");
+  }
+
+  function handleAssetAdded(asset: CompanyAsset) {
+    selectLand(asset.id);
+    setShowAddAsset(false);
+  }
+
+  if (!submittedPracticeRequests.length) {
     return (
       <div className="att-workspace dev-wizard project-license-wizard" dir="rtl" data-testid="project-practice-gate">
         <section className="att-panel dev-gate-card">
           <div className="dev-gate-icon" aria-hidden="true"><AlertTriangle size={24} /></div>
           <h2>شرط مسبق لتقديم طلب ترخيص المشروع</h2>
           <p className="dev-gate-text">
-            يجب الحصول على ترخيص ممارسة تطوير عقاري قبل تقديم طلب ترخيص المشروع.
+            يجب تقديم طلب ترخيص ممارسة تطوير عقاري قبل تقديم طلب ترخيص المشروع.
           </p>
           <Link href="/services/practice/apply" className="ls-primary" style={{ textAlign: "center", textDecoration: "none" }} data-testid="link-go-to-practice-license">
             الانتقال إلى ترخيص الممارسة
@@ -191,9 +256,9 @@ export function ProjectLicenseWizard({
     );
   }
 
-  const activePractice = selectedPractice ?? approvedPractice;
+  const activePractice = selectedPractice ?? submittedPracticeRequests[0]!;
   const pData = activePractice.practiceData!;
-  const pCert = activePractice.issuedCertificate!;
+  const pCert = activePractice.issuedCertificate;
 
   function buildFormData(): ProjectLicenseFormData {
     const filteredAttachments: Record<string, AttachmentMetadata> = {};
@@ -207,9 +272,9 @@ export function ProjectLicenseWizard({
       companyName: pData.companyName,
       commercialRegister: pData.commercialRegister,
       developerNumber: pData.developerNumber,
-      practiceLicenseNumber: pCert.licenseNumber,
-      practiceIssuedAt: formatShortDate(pCert.issuedAt),
-      practiceExpiresAt: formatShortDate(pCert.expiresAt),
+      practiceLicenseNumber: pCert?.licenseNumber ?? "",
+      practiceIssuedAt: pCert ? formatShortDate(pCert.issuedAt) : "",
+      practiceExpiresAt: pCert ? formatShortDate(pCert.expiresAt) : "",
       delegate: pData.delegate,
       landId: selectedLand?.id ?? "",
       assetName: selectedLand?.assetName ?? "",
@@ -226,6 +291,8 @@ export function ProjectLicenseWizard({
       currentPhaseNumber,
       phaseUnitsCount,
       bankName,
+      executionPhases,
+      linkedDocuments: linkedDocs.flatMap((document) => document.record ? [document.record] : []),
       attachments: filteredAttachments,
       acceptedDeclaration,
     };
@@ -240,12 +307,33 @@ export function ProjectLicenseWizard({
     } else if (targetStep === 4) {
       Object.assign(errs, getProjectSelectionErrors(projectTemplateId, bankName, availableProjects));
       if (!projectType.trim()) errs.projectType = "اختر نوع المشروع.";
-      if (!Number.isInteger(totalPhases) || totalPhases < 1) errs.totalPhases = "أدخل عدد مراحل صحيحًا.";
+      if (!Number.isInteger(totalPhases) || totalPhases < 1 || totalPhases > 100 || executionPhases.length !== totalPhases) {
+        errs.totalPhases = "أضف مرحلة واحدة على الأقل، وبحد أقصى 100 مرحلة.";
+      }
       if (!Number.isInteger(currentPhaseNumber) || currentPhaseNumber < 1 || currentPhaseNumber > totalPhases) {
         errs.currentPhaseNumber = "اختر مرحلة حالية ضمن عدد المراحل.";
       }
       if (!Number.isInteger(phaseUnitsCount) || phaseUnitsCount < 1) {
         errs.phaseUnitsCount = "أدخل عدد وحدات المرحلة التالية.";
+      }
+      const completionIndex = executionPhases.findIndex((phase) => isCompletionPhaseName(phase.phaseName));
+      if (completionIndex !== executionPhases.length - 1) {
+        errs.executionCompletion = "اكتب «إتمام البناء» في اسم المرحلة الأخيرة لإنهاء الجدول.";
+      }
+      if (completionIndex >= 0 && completionIndex < executionPhases.length - 1) {
+        errs[`executionPhase_${completionIndex + 1}_name`] = "يجب أن تكون «إتمام البناء» آخر مرحلة.";
+      }
+      for (const phase of executionPhases) {
+        const prefix = `executionPhase_${phase.phaseNumber}`;
+        if (!phase.phaseName.trim()) errs[`${prefix}_name`] = "أدخل اسم المرحلة.";
+        if (!phase.startDate) errs[`${prefix}_startDate`] = "أدخل موعد بدء المرحلة.";
+        if (!phase.endDate) errs[`${prefix}_endDate`] = "أدخل موعد انتهاء المرحلة.";
+        else if (phase.startDate && phase.endDate < phase.startDate) {
+          errs[`${prefix}_endDate`] = "يجب أن يكون موعد الانتهاء بعد موعد البدء.";
+        }
+        if (phase.costOmr === "" || !Number.isFinite(Number(phase.costOmr)) || Number(phase.costOmr) < 0) {
+          errs[`${prefix}_costOmr`] = "أدخل تكلفة صحيحة لا تقل عن صفر.";
+        }
       }
     } else if (targetStep === 5) {
       for (const req of requiredDocs) {
@@ -258,7 +346,7 @@ export function ProjectLicenseWizard({
     }
     if (targetStep === 1) {
       if (!commercialRegister) errs.commercialRegister = "اختر رقم السجل التجاري.";
-      if (!developerNumber || !selectedPractice) errs.developerNumber = "اختر رقم المطور المرتبط بترخيص ممارسة معتمد.";
+      if (!developerNumber || !selectedPractice) errs.developerNumber = "اختر رقم المطور المرتبط بطلب ترخيص ممارسة مقدم.";
     }
 
     setFieldErrors(errs);
@@ -309,6 +397,72 @@ export function ProjectLicenseWizard({
       delete next[requirementKey];
       return next;
     });
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next[`doc_${requirementKey}`];
+      return next;
+    });
+  }
+
+  function updateExecutionPhase(
+    index: number,
+    field: keyof Omit<ProjectExecutionPhase, "phaseNumber">,
+    value: string,
+  ) {
+    const phaseNumber = index + 1;
+    setExecutionPhases((previous) => previous.map((phase, phaseIndex) => (
+      phaseIndex === index ? { ...phase, [field]: value } : phase
+    )));
+    setFieldErrors((previous) => {
+      const next = { ...previous };
+      delete next[`executionPhase_${phaseNumber}_${field === "phaseName" ? "name" : field}`];
+      if (field === "phaseName") delete next.executionCompletion;
+      return next;
+    });
+    setFormError("");
+    setDraftNotice("");
+  }
+
+  function handleExecutionPhaseKeyDown(event: KeyboardEvent<HTMLInputElement>, index: number) {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const phase = executionPhases[index];
+    const name = phase?.phaseName.trim() ?? "";
+    const errorKey = `executionPhase_${index + 1}_name`;
+    if (!name) {
+      setFieldErrors((previous) => ({ ...previous, [errorKey]: "اكتب اسم المرحلة قبل المتابعة." }));
+      return;
+    }
+    if (isCompletionPhaseName(name)) {
+      if (index !== executionPhases.length - 1) {
+        setFieldErrors((previous) => ({ ...previous, [errorKey]: "يجب أن تكون «إتمام البناء» آخر مرحلة." }));
+        return;
+      }
+      updateExecutionPhase(index, "phaseName", "إتمام البناء");
+      window.requestAnimationFrame(() => phaseStartDateRefs.current[index]?.focus());
+      return;
+    }
+    if (index < executionPhases.length - 1) {
+      phaseNameInputRefs.current[index + 1]?.focus();
+      return;
+    }
+    if (executionPhases.length >= 100) {
+      setFieldErrors((previous) => ({ ...previous, executionCompletion: "وصلت إلى الحد الأقصى وهو 100 مرحلة." }));
+      return;
+    }
+    const nextCount = executionPhases.length + 1;
+    setExecutionPhases((previous) => [
+      ...previous,
+      { phaseNumber: nextCount, phaseName: "", startDate: "", endDate: "", costOmr: "" },
+    ]);
+    setTotalPhases(nextCount);
+    setCurrentPhaseNumber((previous) => Math.min(Math.max(previous, 1), nextCount));
+    setFieldErrors((previous) => {
+      const next = { ...previous };
+      delete next.executionCompletion;
+      return next;
+    });
+    window.requestAnimationFrame(() => phaseNameInputRefs.current[index + 1]?.focus());
   }
 
   function handleDraftClick() {
@@ -398,7 +552,7 @@ export function ProjectLicenseWizard({
                   value={developerNumber}
                   onChange={(event) => {
                     const nextDeveloperNumber = event.target.value;
-                    const matchingPractice = approvedPracticeLicenses.find((request) =>
+                    const matchingPractice = submittedPracticeRequests.find((request) =>
                       (!commercialRegister || request.practiceData?.commercialRegister === commercialRegister)
                       && request.practiceData?.developerNumber === nextDeveloperNumber,
                     );
@@ -443,41 +597,55 @@ export function ProjectLicenseWizard({
 
         {step === 3 && (
           <div key="project-step-3" className="dev-form-stack">
-            <div>
-               <label className="ls-field-label" htmlFor="project-land-select">رقم الرسم المساحي</label>
-              <select
-                id="project-land-select"
-                className="ls-input"
-                value={landId}
-                onChange={(e) => {
-                  setLandId(e.target.value);
-                  setProjectTemplateId("");
-                   setProjectType("");
-                   setTotalPhases(0);
-                   setCurrentPhaseNumber(0);
-                   setPhaseUnitsCount(0);
-                   setBankName("");
-                   setAttachments({});
-                  setFieldErrors({});
-                  setFormError("");
-                }}
-                data-testid="select-project-land"
+            <div className="project-land-picker">
+              <div className="project-company-select">
+                <label className="ls-field-label" htmlFor="project-land-select">الأصل العقاري</label>
+                <select
+                  id="project-land-select"
+                  className="ls-input"
+                  value={landId}
+                  onChange={(event) => selectLand(event.target.value)}
+                  data-testid="select-project-land"
+                >
+                  <option value="">اختر الأصل العقاري *</option>
+                  {availableLands.map((land) => (
+                    <option key={land.id} value={land.id}>{land.assetName}</option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                className="project-add-asset"
+                onClick={() => setShowAddAsset(true)}
+                data-testid="button-add-project-asset"
               >
-                 <option value="">اختر رقم الرسم المساحي *</option>
-                {availableLands.map((land) => (
-                  <option key={land.id} value={land.id}>
-                     {land.surveyNumber}
-                  </option>
-                ))}
-              </select>
+                <Plus size={16} aria-hidden="true" />
+                <span>إضافة أصل</span>
+              </button>
               {!availableLands.length && (
-                <div className="att-format-note" data-testid="notice-project-no-assets">
-                  لا توجد أصول محفوظة للمؤسسة. <Link href="/account">أضف الأصل من حسابي</Link> ثم عد إلى الطلب.
+                <div className="att-format-note project-land-empty" data-testid="notice-project-no-assets">
+                  لا توجد أصول محفوظة للمؤسسة. أضف أصلًا جديدًا للمتابعة.
                 </div>
               )}
-              {fieldErrors.landId && <p className="att-row-error" role="alert">{fieldErrors.landId}</p>}
+              {fieldErrors.landId && <p className="att-row-error project-land-empty" role="alert">{fieldErrors.landId}</p>}
+              {selectedLand && selectedProject && (
+                <div className="dev-readonly-card project-land-preview" data-testid="project-auto-details">
+                  <p className="dev-sim-note">تفاصيل المشروع المرتبط بالأصل</p>
+                  <div className="project-data-grid">
+                    <ProjectDataField label="اسم المشروع" wide testId="project-auto-name">{selectedProject.name}</ProjectDataField>
+                    <ProjectDataField label="نوع المشروع" testId="project-auto-type">{selectedProject.projectType}</ProjectDataField>
+                    <ProjectDataField label="عدد المراحل" testId="project-auto-phases">{selectedProject.totalPhases}</ProjectDataField>
+                    <ProjectDataField label="المرحلة الحالية" testId="project-auto-current-phase">{selectedProject.currentPhaseNumber}</ProjectDataField>
+                    <ProjectDataField label="وحدات المرحلة" wide testId="project-auto-phase-units">{selectedProject.phaseUnitsCount}</ProjectDataField>
+                  </div>
+                </div>
+              )}
+              {selectedLand && availableProjects.length > 1 && (
+                <div className="att-format-note project-land-empty" data-testid="notice-project-select-project">
+                  يرتبط بهذا الأصل أكثر من مشروع؛ اختر المشروع المطلوب في الخطوة التالية.
+                </div>
+              )}
             </div>
-
           </div>
         )}
 
@@ -494,8 +662,9 @@ export function ProjectLicenseWizard({
                     const project = availableProjects.find((item) => item.id === event.target.value);
                     setProjectTemplateId(event.target.value);
                     setProjectType(project?.projectType ?? "");
-                    setTotalPhases(project?.totalPhases ?? 0);
-                    setCurrentPhaseNumber(project?.currentPhaseNumber ?? 0);
+                    setTotalPhases(1);
+                    setExecutionPhases(makeExecutionPhases(1));
+                    setCurrentPhaseNumber(1);
                     setPhaseUnitsCount(project?.phaseUnitsCount ?? 0);
                     setAttachments({});
                     setFieldErrors({});
@@ -518,24 +687,8 @@ export function ProjectLicenseWizard({
               </div>
 
               <div className="project-company-select">
-                <label className="ls-field-label" htmlFor="project-total-phases">عدد مراحل المشروع</label>
-                <input
-                  id="project-total-phases"
-                  className="ls-input"
-                  type="number"
-                  min={1}
-                  step={1}
-                  value={totalPhases || ""}
-                  placeholder="عدد مراحل المشروع *"
-                  onChange={(event) => {
-                    const nextTotal = Number(event.target.value) || 0;
-                    setTotalPhases(nextTotal);
-                    if (currentPhaseNumber > nextTotal) setCurrentPhaseNumber(0);
-                    setFieldErrors((previous) => ({ ...previous, totalPhases: "", currentPhaseNumber: "" }));
-                  }}
-                  data-testid="input-project-total-phases"
-                />
-                {fieldErrors.totalPhases && <p className="att-row-error" role="alert">{fieldErrors.totalPhases}</p>}
+                <span className="ls-field-label">عدد مراحل خطة التنفيذ</span>
+                <strong className="project-phase-count" data-testid="text-project-total-phases">{totalPhases}</strong>
               </div>
 
               <div className="project-company-select">
@@ -616,14 +769,132 @@ export function ProjectLicenseWizard({
                 {fieldErrors.bankName && <p className="att-row-error" role="alert">{fieldErrors.bankName}</p>}
               </div>
             </div>
+
+            <section className="project-execution-plan" data-testid="project-execution-plan">
+              <div className="project-execution-plan-head">
+                <h3>خطة تنفيذ المشروع</h3>
+                <p>ابدأ بصف واحد. اكتب اسم المرحلة واضغط Enter لإضافة صف؛ عند كتابة «إتمام البناء» يتوقف الجدول. أدخل موعد وتكلفة كل مرحلة.</p>
+                {fieldErrors.totalPhases && <p className="att-row-error" role="alert">{fieldErrors.totalPhases}</p>}
+              </div>
+              <div className="project-execution-table-wrap">
+                <table className="project-execution-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">المرحلة</th>
+                      <th scope="col">تاريخ البدء</th>
+                      <th scope="col">تاريخ الانتهاء</th>
+                      <th scope="col">التكلفة (ر.ع)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {executionPhases.map((phase, index) => {
+                      const errorPrefix = `executionPhase_${phase.phaseNumber}`;
+                      return (
+                        <tr key={phase.phaseNumber} data-testid={`project-execution-phase-${phase.phaseNumber}`}>
+                          <th scope="row">
+                            <input
+                              ref={(element) => { phaseNameInputRefs.current[index] = element; }}
+                              className="ls-input"
+                              type="text"
+                              value={phase.phaseName}
+                              placeholder={`المرحلة ${phase.phaseNumber}`}
+                              readOnly={isCompletionPhaseName(phase.phaseName)}
+                              onChange={(event) => updateExecutionPhase(index, "phaseName", event.target.value)}
+                              onKeyDown={(event) => handleExecutionPhaseKeyDown(event, index)}
+                              aria-label={`اسم المرحلة ${phase.phaseNumber}`}
+                              data-testid={`input-project-phase-name-${phase.phaseNumber}`}
+                            />
+                            {fieldErrors[`${errorPrefix}_name`] && <p className="att-row-error" role="alert">{fieldErrors[`${errorPrefix}_name`]}</p>}
+                          </th>
+                          <td>
+                            <input
+                              ref={(element) => { phaseStartDateRefs.current[index] = element; }}
+                              className="ls-input"
+                              type="date"
+                              value={phase.startDate}
+                              onChange={(event) => updateExecutionPhase(index, "startDate", event.target.value)}
+                              onKeyDown={(event) => handleExecutionPhaseKeyDown(event, index)}
+                              aria-label={`تاريخ بدء المرحلة ${phase.phaseNumber}`}
+                              data-testid={`input-project-phase-start-${phase.phaseNumber}`}
+                            />
+                            {fieldErrors[`${errorPrefix}_startDate`] && <p className="att-row-error" role="alert">{fieldErrors[`${errorPrefix}_startDate`]}</p>}
+                          </td>
+                          <td>
+                            <input
+                              className="ls-input"
+                              type="date"
+                              value={phase.endDate}
+                              onChange={(event) => updateExecutionPhase(index, "endDate", event.target.value)}
+                              onKeyDown={(event) => handleExecutionPhaseKeyDown(event, index)}
+                              aria-label={`تاريخ انتهاء المرحلة ${phase.phaseNumber}`}
+                              data-testid={`input-project-phase-end-${phase.phaseNumber}`}
+                            />
+                            {fieldErrors[`${errorPrefix}_endDate`] && <p className="att-row-error" role="alert">{fieldErrors[`${errorPrefix}_endDate`]}</p>}
+                          </td>
+                          <td>
+                            <input
+                              className="ls-input"
+                              type="number"
+                              min={0}
+                              step="0.001"
+                              inputMode="decimal"
+                              value={phase.costOmr}
+                              onChange={(event) => updateExecutionPhase(index, "costOmr", event.target.value)}
+                              onKeyDown={(event) => handleExecutionPhaseKeyDown(event, index)}
+                              aria-label={`تكلفة المرحلة ${phase.phaseNumber} بالريال العماني`}
+                              data-testid={`input-project-phase-cost-${phase.phaseNumber}`}
+                            />
+                            {fieldErrors[`${errorPrefix}_costOmr`] && <p className="att-row-error" role="alert">{fieldErrors[`${errorPrefix}_costOmr`]}</p>}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {fieldErrors.executionCompletion && <p className="att-row-error" role="alert" data-testid="error-project-execution-completion">{fieldErrors.executionCompletion}</p>}
+
+            </section>
           </div>
         )}
 
         {step === 5 && selectedLand && (
           <div className="dev-form-stack">
             <div className="att-format-note">
-              تم تحديد مرفق الحيازة تلقائيًا حسب نوع حيازة الأرض ({selectedLand.tenureType}). المرفقات المكتملة: {attachedCount} من {requiredDocs.length} (PDF فقط).
+              أرفق المستندات المطلوبة أدناه بصيغة PDF فقط.
             </div>
+
+            <section className="dev-readonly-card" aria-label="المستندات المرتبطة بالأصل أو المشروع" data-testid="project-linked-attachments">
+              <div className="project-linked-section-head">
+                <div>
+                  <p className="dev-sim-note">المستندات المرتبطة بالأصل أو المشروع</p>
+                  <small>تظهر هنا المستندات المسجلة للأصل والمشروع المحددين.</small>
+                </div>
+              </div>
+              <div className="project-linked-records">
+                {linkedDocs.map((doc) => (
+                  <article key={doc.key} className={`project-linked-record${doc.record ? " is-fetched" : " is-missing"}`} data-testid={`project-linked-attachment-${doc.key}`}>
+                    <div className="project-linked-record-head">
+                      <div>
+                        <span>{doc.label}</span>
+                        <small>{doc.scope === "project" ? "مرتبط بملف المشروع" : "مرتبط بالأصل"}</small>
+                      </div>
+                      <strong>{doc.record ? <><BadgeCheck size={12} aria-hidden="true" /> {doc.record.status}</> : "غير متاح"}</strong>
+                    </div>
+                    {doc.record ? (
+                      <dl className="project-linked-details">
+                        <div><dt>الجهة</dt><dd>{doc.record.authority}</dd></div>
+                        <div><dt>رقم المرجع</dt><dd dir="ltr">{doc.record.referenceNumber}</dd></div>
+                        <div><dt>تاريخ الإصدار</dt><dd dir="ltr">{doc.record.issuedAt}</dd></div>
+                        {doc.record.expiresAt && <div><dt>تاريخ الانتهاء</dt><dd dir="ltr">{doc.record.expiresAt}</dd></div>}
+                      </dl>
+                    ) : (
+                      <p className="project-linked-missing">لم تُرجع الجهة المختصة بيانات لهذا المستند؛ يرجى إرفاقه أدناه.</p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
 
             <div className="att-list" role="list">
               {requiredDocs.map((doc) => {
@@ -685,9 +956,18 @@ export function ProjectLicenseWizard({
                 <ProjectDataField label="اسم المؤسسة" wide testId="project-review-company-name">{pData.companyName}</ProjectDataField>
                 <ProjectDataField label="رقم السجل التجاري" direction="ltr" testId="project-review-company-register">{pData.commercialRegister}</ProjectDataField>
                 <ProjectDataField label="رقم المطور التجريبي" direction="ltr" testId="project-review-developer-number">{pData.developerNumber}</ProjectDataField>
-                <ProjectDataField label="رقم ترخيص ممارسة التطوير العقاري" direction="ltr" wide testId="project-review-practice-license">{pCert.licenseNumber}</ProjectDataField>
-                <ProjectDataField label="تاريخ إصدار الترخيص" direction="ltr" testId="project-review-license-issued">{formatShortDate(pCert.issuedAt)}</ProjectDataField>
-                <ProjectDataField label="تاريخ انتهاء الترخيص" direction="ltr" testId="project-review-license-expires">{formatShortDate(pCert.expiresAt)}</ProjectDataField>
+                {pCert ? (
+                  <>
+                    <ProjectDataField label="رقم ترخيص ممارسة التطوير العقاري" direction="ltr" wide testId="project-review-practice-license">{pCert.licenseNumber}</ProjectDataField>
+                    <ProjectDataField label="تاريخ إصدار الترخيص" direction="ltr" testId="project-review-license-issued">{formatShortDate(pCert.issuedAt)}</ProjectDataField>
+                    <ProjectDataField label="تاريخ انتهاء الترخيص" direction="ltr" testId="project-review-license-expires">{formatShortDate(pCert.expiresAt)}</ProjectDataField>
+                  </>
+                ) : (
+                  <>
+                    <ProjectDataField label="رقم طلب ترخيص الممارسة" direction="ltr" wide testId="project-review-practice-request">{activePractice.requestNumber}</ProjectDataField>
+                    <ProjectDataField label="حالة طلب الممارسة" testId="project-review-practice-status">{activePractice.status}</ProjectDataField>
+                  </>
+                )}
               </div>
             </div>
 
@@ -702,15 +982,15 @@ export function ProjectLicenseWizard({
             </div>
 
             <div className="dev-review-block">
-              <div className="dev-review-head"><strong>تفاصيل الأرض</strong><button type="button" onClick={() => setStep(3)}>تعديل</button></div>
+              <div className="dev-review-head"><strong>تفاصيل الأصل</strong><button type="button" onClick={() => setStep(3)}>تعديل</button></div>
               <div className="project-data-grid">
                 <ProjectDataField label="اسم الأصل" wide testId="project-review-land-name">{selectedLand.assetName}</ProjectDataField>
                 <ProjectDataField label="رقم الرسم المساحي" direction="ltr" testId="project-review-survey-number">{selectedLand.surveyNumber}</ProjectDataField>
                 <ProjectDataField label="رقم القطعة" direction="ltr" testId="project-review-plot-number">{selectedLand.plotNumber}</ProjectDataField>
                 <ProjectDataField label="المحافظة" testId="project-review-governorate">{selectedLand.governorate}</ProjectDataField>
                 <ProjectDataField label="الولاية" testId="project-review-wilayat">{selectedLand.wilayat}</ProjectDataField>
-                <ProjectDataField label="مساحة الأرض" testId="project-review-land-area">{selectedLand.areaSqm}</ProjectDataField>
-                <ProjectDataField label="نوع حيازة الأرض" wide testId="project-review-tenure">{selectedLand.tenureType}</ProjectDataField>
+                <ProjectDataField label="مساحة الأصل" testId="project-review-land-area">{selectedLand.areaSqm}</ProjectDataField>
+                <ProjectDataField label="نوع حيازة الأصل" wide testId="project-review-tenure">{selectedLand.tenureType}</ProjectDataField>
               </div>
             </div>
 
@@ -726,10 +1006,48 @@ export function ProjectLicenseWizard({
               </div>
             </div>
 
+            <div className="dev-review-block" data-testid="project-review-execution-plan">
+              <div className="dev-review-head"><strong>خطة تنفيذ المشروع</strong><button type="button" onClick={() => setStep(4)}>تعديل</button></div>
+              <div className="project-execution-table-wrap">
+                <table className="project-execution-table project-execution-table--review">
+                  <thead>
+                    <tr>
+                      <th scope="col">المرحلة</th>
+                      <th scope="col">تاريخ البدء</th>
+                      <th scope="col">تاريخ الانتهاء</th>
+                      <th scope="col">التكلفة (ر.ع)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {executionPhases.map((phase) => (
+                      <tr key={phase.phaseNumber}>
+                        <th scope="row">{phase.phaseName || `المرحلة ${phase.phaseNumber}`}</th>
+                        <td>{phase.startDate || "—"}</td>
+                        <td>{phase.endDate || "—"}</td>
+                        <td>{phase.costOmr ? `${phase.costOmr} ر.ع` : "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <div className="dev-review-block">
-              <div className="dev-review-head"><strong>المرفقات ({attachedCount}/{requiredDocs.length})</strong><button type="button" onClick={() => setStep(5)}>تعديل</button></div>
+              <div className="dev-review-head"><strong>المرفقات</strong><button type="button" onClick={() => setStep(5)}>تعديل</button></div>
               <div className="project-data-grid">
-                {requiredDocs.map((doc) => (
+                {linkedDocs.map((doc) => (
+                  <ProjectDataField
+                    key={doc.key}
+                    label={doc.label}
+                    wide
+                    testId={`project-review-linked-attachment-${doc.key}`}
+                    >
+                    {doc.record
+                      ? `${doc.record.authority} · ${doc.record.referenceNumber} · ${doc.record.status}`
+                      : attachments[doc.key]?.name ?? "غير متاح — بانتظار الإرفاق"}
+                  </ProjectDataField>
+                ))}
+                {uploadOnlyDocs.map((doc) => (
                   <ProjectDataField
                     key={doc.key}
                     label={doc.label}
@@ -765,6 +1083,32 @@ export function ProjectLicenseWizard({
 
         {draftNotice && <div className="ls-draft" role="status" data-testid="status-project-draft-saved">{draftNotice}</div>}
         {formError && <p className="att-row-error" role="alert">{formError}</p>}
+
+        {showAddAsset && (
+          <div className="th-sheet-backdrop project-asset-backdrop" role="presentation" onClick={() => setShowAddAsset(false)}>
+            <div
+              className="th-sheet project-asset-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-asset-sheet-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="th-sheet-head">
+                <strong id="project-asset-sheet-title">إضافة أصل جديد</strong>
+                <button type="button" className="project-asset-close" aria-label="إغلاق نافذة إضافة الأصل" onClick={() => setShowAddAsset(false)}><X size={15} /></button>
+              </div>
+              <div className="project-asset-sheet-content">
+                <AccountAssetsManager
+                  assets={availableLands}
+                  commercialRegister={commercialRegister}
+                  onAddAsset={addCompanyAsset}
+                  mode="form"
+                  onAdded={handleAssetAdded}
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className={`att-footer-actions dev-static-footer${step === 1 ? " is-single-action" : ""}`}>
           {step > 1 && step < 6 && (
@@ -804,10 +1148,43 @@ export function ProjectLicenseWizard({
         .dev-readonly-card{padding:11px;border:1px solid #e6dbc4;border-radius:12px;background:#faf5eb}
         .dev-sim-note{margin:0 0 9px;color:#826733;font-size:10px;font-weight:600}
         .project-company-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .project-land-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+        .project-add-asset{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:0 10px;border:1px solid #b49a5d;border-radius:10px;background:#fffaf0;color:#725b25;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+        .project-land-empty{grid-column:1/-1}
+        .project-land-preview{grid-column:1/-1}
+        .project-asset-backdrop{z-index:1000;align-items:center;padding:12px}
+        .project-asset-sheet{display:flex;flex-direction:column;width:90%;max-width:370px;max-height:calc(100% - 24px);overflow:visible;padding:9px}
+        .project-asset-sheet .th-sheet-head{flex:0 0 auto;z-index:3;margin:-9px -9px 4px;padding:4px 9px 6px;background:#fffdf8;border-bottom:1px solid #eee6d5}
+        .project-asset-sheet .project-asset-close{width:30px;height:30px;flex:0 0 30px;border-color:#c5a462;background:#faf2e2}
+        .project-asset-sheet-content{min-height:0;overflow:visible;padding-top:4px}
+        .project-asset-sheet .asset-manager{padding:0}
+        .project-asset-sheet .am-form-panel{gap:5px;padding:8px}
+        .project-asset-sheet .am-section-title{gap:5px;padding-inline-end:0}
+        .project-asset-sheet .am-section-icon{width:26px;height:26px}
+        .project-asset-sheet .am-section-title p{font-size:10px;line-height:1.3}
+        .project-asset-sheet .am-section-title h3{display:none}
+        .project-asset-sheet .am-note{gap:5px;padding:5px 7px;font-size:9px;line-height:1.3}
+        .project-asset-sheet .am-fields{gap:4px 6px}
+        .project-asset-sheet .am-field{gap:2px}
+        .project-asset-sheet .am-field > span:first-child{font-size:9px}
+        .project-asset-sheet .am-field input,
+        .project-asset-sheet .am-field select,
+        .project-asset-sheet .am-input-icon{min-height:33px;font-size:10px}
+        .project-asset-sheet .am-field input,
+        .project-asset-sheet .am-field select{padding-inline:8px}
+        .project-asset-sheet .am-input-icon{gap:4px;padding-inline:7px}
+        .project-asset-sheet .am-input-icon input{min-height:31px}
+        .project-asset-sheet .am-actions{gap:6px;margin-top:14px;padding-top:0}
+        .project-asset-sheet .am-actions button{min-height:34px;padding:5px 7px;font-size:10px}
+        .project-asset-sheet .am-actions svg{width:14px;height:14px}
         .project-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
         .project-company-select{display:grid;align-content:start;gap:6px;min-width:0}
+        .project-license-wizard .project-details-grid{gap:7px}
+        .project-license-wizard .project-details-grid .project-company-select{gap:4px}
+        .project-license-wizard .project-details-grid .ls-field-label{font-size:10px;line-height:1.3}
+        .project-license-wizard .project-details-grid .ls-input{min-height:36px;padding:6px 8px;font-size:10.5px}
         .dev-form-stack{display:grid;gap:10px}
-        @media(max-width:360px){.project-company-selects,.project-details-grid{grid-template-columns:1fr}}
+        @media(max-width:360px){.project-company-selects,.project-details-grid{grid-template-columns:1fr}.project-land-picker{grid-template-columns:minmax(0,1fr) auto}.project-add-asset{padding:0 7px;font-size:10px}}
         .dev-file-btns{display:flex;align-items:center;gap:5px}
         .dev-remove-btn{display:grid;place-items:center;width:30px;height:30px;border:1px solid #e6c9c4;border-radius:8px;background:#fff6f5;color:#a0443c;cursor:pointer}
         .dev-review-stack{display:grid;gap:10px}

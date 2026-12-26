@@ -78,6 +78,15 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/LicenseRecord" }
+        "409":
+          description: One or more preceding services has no submitted application
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string }
   /tatwir/applications/{id}:
     get:
       operationId: getApplication

@@ -35,10 +35,13 @@ import { reconcilePendingReviews } from "@/lib/developer-prototype-store";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: true, retry: 1 } } });
 
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-);
+const isLocalPrototypeHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const clerkPubKey = isLocalPrototypeHost
+  ? undefined
+  : publishableKeyFromHost(
+      window.location.hostname,
+      import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+    );
 
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 
@@ -47,6 +50,10 @@ function stripBase(path: string): string {
   return basePath && path.startsWith(basePath)
     ? path.slice(basePath.length) || "/"
     : path;
+}
+
+if (!isLocalPrototypeHost && !clerkPubKey) {
+  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
 }
 
 const navy = "#081b3d";
@@ -176,10 +183,8 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
 }
 
-function ClerkProviderWithRoutes() {
-  const [, setLocation] = useLocation();
-
-  const content = (
+function ApplicationRoutes() {
+  return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <RoutedErrorBoundary>
@@ -214,12 +219,18 @@ function ClerkProviderWithRoutes() {
       </TooltipProvider>
     </QueryClientProvider>
   );
+}
 
-  if (!clerkPubKey) return content;
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
+
+  if (isLocalPrototypeHost) {
+    return <ApplicationRoutes />;
+  }
 
   return (
     <ClerkProvider
-      publishableKey={clerkPubKey}
+      publishableKey={clerkPubKey!}
       proxyUrl={clerkProxyUrl}
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
@@ -236,13 +247,13 @@ function ClerkProviderWithRoutes() {
         formFieldAction__hidePassword: "إخفاء كلمة المرور",
         formButtonPrimary: "متابعة",
         signIn: { start: {
-          title: "أهلاً بعودتك إلى تطوير",
+          title: "أهلاً بعودتك إلى إعمار",
           subtitle: "سجّل الدخول لمتابعة ملفات تراخيص شركتك",
           actionText: "ليس لديك حساب؟",
           actionLink: "إنشاء حساب",
         } },
         signUp: { start: {
-          title: "إنشاء حساب تطوير",
+          title: "إنشاء حساب إعمار",
           subtitle: "أنشئ حسابًا للوصول إلى بوابة الشركة",
           actionText: "لديك حساب بالفعل؟",
           actionLink: "تسجيل الدخول",
@@ -251,7 +262,7 @@ function ClerkProviderWithRoutes() {
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
-      {content}
+      <ApplicationRoutes />
     </ClerkProvider>
   );
 }

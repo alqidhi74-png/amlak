@@ -543,7 +543,6 @@ function RequestsView({
                   <div><span>البنك</span><strong>{selectedItem.localDisplayDetails.bankName}</strong></div>
                   <div><span>المطور العقاري</span><strong>{selectedItem.localDisplayDetails.developerName}</strong></div>
                   <div><span>ترخيص ممارسة التطوير</span><strong dir="ltr">{selectedItem.localDisplayDetails.practiceLicenseNumber}</strong></div>
-                  <div><span>نسخة الإعلانات التسويقية</span><strong dir="ltr">{selectedItem.localDisplayDetails.marketingAttachmentName}</strong></div>
                 </>
               )}
               {selectedItem.localDisplayIssuedPermit && (

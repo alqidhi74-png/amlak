@@ -10,6 +10,7 @@ import {
   demoCompanies,
   demoLands,
   demoOmanBanks,
+  demoProjectTemplates,
   dismissPrototypeNotificationToast,
   getApprovedPracticeLicense,
   getCompanyAssets,
@@ -20,6 +21,8 @@ import {
   getPrototypeRequestById,
   getRequiredPracticeAttachments,
   getRequiredProjectAttachments,
+  getLinkedProjectAttachments,
+  getLinkedProjectDocumentRecords,
   markEscrowLetterDownloaded,
   markPrototypeNotificationRead,
   markPrototypeNotificationToastShown,
@@ -127,6 +130,10 @@ function makeSampleProjectData(practiceId: string, practiceLicenseNo: string): P
     currentPhaseNumber: 1,
     phaseUnitsCount: 36,
     bankName: demoOmanBanks[0],
+    executionPhases: [
+      { phaseNumber: 1, phaseName: "المرحلة الأولى", startDate: "2026-04-01", endDate: "2027-03-31", costOmr: "125000" },
+      { phaseNumber: 2, phaseName: "إتمام البناء", startDate: "2027-04-01", endDate: "2028-03-31", costOmr: "150000" },
+    ],
     attachments,
     acceptedDeclaration: true,
   };
@@ -186,7 +193,7 @@ test("company assets and projects can be created, linked, and restored from loca
   }
 });
 
-test("practice requires only a valid municipal license attachment; project attachments depend on land tenure", () => {
+test("practice requires only a valid municipal license; project assets link core records and upload remaining documents", () => {
   const practiceDocs = getRequiredPracticeAttachments();
   assert.deepEqual(practiceDocs, [{ key: "municipal_license", label: "ترخيص بلدي ساري المفعول" }]);
   assert.deepEqual(getProjectSelectionErrors("", ""), {
@@ -196,24 +203,54 @@ test("practice requires only a valid municipal license attachment; project attac
   assert.deepEqual(getProjectSelectionErrors("tpl-sama-residences", demoOmanBanks[0]), {});
 
   const ownershipDocs = getRequiredProjectAttachments("ملكية").map((d) => d.key);
-  assert.equal(ownershipDocs.length, 8);
-  assert.equal(ownershipDocs.includes("ownership_deed"), true);
+  assert.equal(ownershipDocs.length, 5);
+  assert.equal(ownershipDocs.includes("ownership_deed"), false);
   assert.equal(ownershipDocs.includes("usufruct_contract"), false);
   assert.equal(ownershipDocs.includes("development_agreement"), false);
+  assert.deepEqual(
+    getLinkedProjectAttachments("ملكية").map((doc) => doc.key),
+    ["ownership_deed", "building_permit", "municipality_maps"],
+  );
+  assert.equal(getLinkedProjectAttachments("ملكية").find((doc) => doc.key === "ownership_deed")?.label, "سند الملكية");
+  assert.equal(
+    getLinkedProjectAttachments("ملكية").find((doc) => doc.key === "building_permit")?.label,
+    "ترخيص البناء (إباحة بناء سارية المفعول)",
+  );
+  assert.deepEqual(
+    ownershipDocs,
+    ["offplan_contract", "consultant_agreement", "consultant_plan", "land_valuation", "joint_property_system"],
+  );
 
   const usufructDocs = getRequiredProjectAttachments("عقد انتفاع").map((d) => d.key);
-  assert.equal(usufructDocs.length, 8);
-  assert.equal(usufructDocs.includes("usufruct_contract"), true);
+  assert.equal(usufructDocs.length, 5);
+  assert.equal(usufructDocs.includes("usufruct_contract"), false);
+  assert.equal(getLinkedProjectAttachments("عقد انتفاع").some((doc) => doc.key === "usufruct_contract"), true);
   assert.equal(usufructDocs.includes("ownership_deed"), false);
+  assert.equal(
+    getLinkedProjectAttachments("عقد انتفاع").find((doc) => doc.key === "usufruct_contract")?.label,
+    "عقد الانتفاع",
+  );
 
   const agreementDocs = getRequiredProjectAttachments("اتفاقية تطوير عقاري").map((d) => d.key);
-  assert.equal(agreementDocs.length, 8);
-  assert.equal(agreementDocs.includes("development_agreement"), true);
+  assert.equal(agreementDocs.length, 5);
+  assert.equal(agreementDocs.includes("development_agreement"), false);
+  assert.equal(getLinkedProjectAttachments("اتفاقية تطوير عقاري").some((doc) => doc.key === "development_agreement"), true);
   assert.equal(agreementDocs.includes("ownership_deed"), false);
   assert.equal(
-    getRequiredProjectAttachments("اتفاقية تطوير عقاري").find((doc) => doc.key === "development_agreement")?.label,
+    getLinkedProjectAttachments("اتفاقية تطوير عقاري").find((doc) => doc.key === "development_agreement")?.label,
     "اتفاقية التطوير العقاري الموثقة",
   );
+
+  const authorityRecords = getLinkedProjectDocumentRecords(demoLands[0], demoProjectTemplates[0]);
+  assert.equal(authorityRecords.length, 3);
+  assert.equal(authorityRecords.every((document) => Boolean(document.record)), true);
+  assert.equal(authorityRecords.find((document) => document.key === "ownership_deed")?.record?.authority, "وزارة الإسكان والتخطيط العمراني");
+  assert.equal(authorityRecords.find((document) => document.key === "building_permit")?.record?.authority, "بلدية مسقط");
+  assert.equal(authorityRecords.find((document) => document.key === "municipality_maps")?.record?.status, "معتمد");
+
+  const unlinkedAsset = { ...demoLands[0], id: "asset-without-authority-record" };
+  const missingRecords = getLinkedProjectDocumentRecords(unlinkedAsset);
+  assert.equal(missingRecords.every((document) => document.record === undefined), true);
 });
 
 test("full practice + project journeys, persistence, 10s timers across reload/close, and deduplicated notifications", () => {
@@ -262,6 +299,10 @@ test("full practice + project journeys, persistence, 10s timers across reload/cl
     assert.equal(practiceCertHtml.includes(approvedPractice.issuedCertificate!.licenseNumber), true);
     assert.equal(practiceCertHtml.includes("<svg"), true);
     assert.equal(practiceCertHtml.includes("شهادة محاكاة للبروتوتايب"), true);
+    const certificateImageSrc = "data:image/png;base64,c2FtcGxl";
+    const practiceCertWithImage = buildPracticeCertificateHtml(approvedPractice, certificateImageSrc);
+    assert.equal(practiceCertWithImage.includes(certificateImageSrc), true);
+    assert.equal(practiceCertWithImage.includes("alt=\"تصميم شهادة محاكاة لترخيص ممارسة التطوير العقاري\""), true);
 
     // 4. Project license draft -> submit -> 10s initial approval -> 200 OMR payment -> bank letter -> escrow -> 10s final approval
     const projectData = makeSampleProjectData(approvedPractice.id, approvedPractice.issuedCertificate!.licenseNumber);
@@ -274,14 +315,19 @@ test("full practice + project journeys, persistence, 10s timers across reload/cl
 
     assert.equal(reconcilePendingReviews(t1 + REVIEW_DURATION_MS), true);
     assert.equal(getPrototypeRequestById(submittedProject.id)?.status, "موافقة مبدئية");
+    assert.deepEqual(getPrototypeRequestById(submittedProject.id)?.projectData?.executionPhases, projectData.executionPhases);
+    assert.equal(getPrototypeRequestById(submittedProject.id)?.projectData?.attachments.consultant_agreement?.attached, true);
 
     const paidProject = completeProjectSimulatedPayment(submittedProject.id, "apple-pay");
     assert.equal(paidProject?.status, "بانتظار فتح حساب الضمان");
     assert.equal(paidProject?.payment?.amountOmr, 200);
 
-    const bankLetterHtml = buildEscrowBankLetterHtml(paidProject!);
+    const bankLetterImageSrc = "data:image/png;base64,c2FtcGxl";
+    const bankLetterHtml = buildEscrowBankLetterHtml(paidProject!, bankLetterImageSrc);
     assert.equal(bankLetterHtml.includes(projectData.bankName), true);
     assert.equal(bankLetterHtml.includes("محاكاة للبروتوتايب"), true);
+    assert.equal(bankLetterHtml.includes(bankLetterImageSrc), true);
+    assert.equal(bankLetterHtml.includes("alt=\"نموذج محاكاة لخطاب فتح حساب الضمان\""), true);
 
     const afterLetter = markEscrowLetterDownloaded(submittedProject.id);
     assert.ok(afterLetter?.escrowLetterDownloadedAt);

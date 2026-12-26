@@ -657,16 +657,16 @@ export function CompanyLicenses() {
           <button className="dhaman-icon-button" aria-label="الملف الشخصي" onClick={() => setActiveTab("حسابي")}>
             <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.6"/><path d="M5 20c.7-3.1 3.2-4.7 7-4.7s6.3 1.6 7 4.7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
           </button>
-          <div className="dhaman-brand" aria-label="تطوير للتطوير والاستثمار العقاري">
+          <div className="dhaman-brand" aria-label="إعمار للتطوير والاستثمار العقاري">
             <div className="dhaman-brand-lockup">
-              <span className="dhaman-brand-name">تطوير</span>
+              <span className="dhaman-brand-name">إعمار</span>
               <span className="dhaman-mark" aria-hidden="true"><i/><i/><i/></span>
             </div>
             <span className="dhaman-brand-sub">للتطوير والاستثمار العقاري</span>
           </div>
           <NotificationBell onOpen={() => setNotificationOpen(true)} />
         </div>
-        <div className="dhaman-header-caption"><span>بوابة أعمال تطوير</span><strong>مسقط، سلطنة عُمان</strong></div>
+        <div className="dhaman-header-caption"><span>بوابة أعمال إعمار</span><strong>مسقط، سلطنة عُمان</strong></div>
       </header>
 
       <section className="dhaman-content" aria-label="الخدمات والمحفظة العقارية">
@@ -765,7 +765,7 @@ export function CompanyLicenses() {
         <div className="dhaman-dialog-backdrop" onClick={closeDialog} role="presentation">
           <section className="dhaman-dialog" role="dialog" aria-modal="true" aria-labelledby="dhaman-dialog-title" onClick={(event) => event.stopPropagation()}>
             <div className="dhaman-dialog-handle" />
-            <div className="dhaman-dialog-kicker">بوابة أعمال تطوير</div>
+            <div className="dhaman-dialog-kicker">بوابة أعمال إعمار</div>
             <h2 id="dhaman-dialog-title">{activeService === "licenses" ? "متابعة التراخيص" : "المزادات وحق الانتفاع"}</h2>
             <p>{activeService === "licenses" ? "يمكنكم متابعة طلبات التراخيص المرتبطة بحساب الشركة والاطلاع على آخر تحديثاتها." : "استعرضوا الفرص العقارية والمزادات وحقوق الانتفاع المتاحة للمنشآت."}</p>
             <button className="dhaman-dialog-action" onClick={closeDialog}>حسناً</button>

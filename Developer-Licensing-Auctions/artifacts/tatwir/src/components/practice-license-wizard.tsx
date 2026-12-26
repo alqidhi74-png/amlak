@@ -204,7 +204,7 @@ export function PracticeLicenseWizard({ service, initialData, onSaveDraft, onSub
           <span className="att-service-banner-icon" aria-hidden="true"><FileText size={20} /></span>
           <div className="att-service-banner-copy">
             <strong>{service.title}</strong>
-            <span>الرسوم: 0 ر.ع · محاكاة محلية لرحلة المطور</span>
+            <span>بدون رسوم · محاكاة محلية لرحلة المطور</span>
           </div>
         </div>
       </header>
@@ -476,7 +476,7 @@ export function PracticeLicenseWizard({ service, initialData, onSaveDraft, onSub
 
             <div className="dev-fee-box">
               <span>رسوم الخدمة</span>
-              <strong>0 ر.ع</strong>
+              <strong>بدون رسوم</strong>
             </div>
 
             <label className="att-consent">

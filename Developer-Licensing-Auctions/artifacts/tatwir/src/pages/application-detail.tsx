@@ -111,7 +111,7 @@ function Body({ id, companyName }: { id: string; companyName: string }) {
         <h3>نسخة الشروط التي وافقت عليها</h3>
         <p style={{ whiteSpace: "pre-line" }} data-testid="text-terms-snapshot">{a.termsSnapshot}</p>
       </section>
-      <div className="ls-alert" style={{ marginTop: 14 }}><InfoIcon /><span>هذا إيصال استلام داخلي لدى تطوير، وليس ترخيصاً صادراً ولا يعني بدء مراجعة حكومية. لا ترتبط المنصة بأي نظام حكومي معتمد.</span></div>
+      <div className="ls-alert" style={{ marginTop: 14 }}><InfoIcon /><span>هذا إيصال استلام داخلي لدى إعمار، وليس ترخيصاً صادراً ولا يعني بدء مراجعة حكومية. لا ترتبط المنصة بأي نظام حكومي معتمد.</span></div>
     </>
   );
 }

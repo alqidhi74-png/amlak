@@ -66,7 +66,6 @@ export type LocalDisplayApplicationDetails = {
   developerCommercialRegister: string;
   practiceLicenseNumber: string;
   practiceLicenseExpiresAt: string;
-  marketingAttachmentName: string;
 };
 
 export type LocalDisplayIssuedPermit = {

@@ -10,7 +10,6 @@ export type AuthUser = {
 
 export type AuthSession = { user: AuthUser | null };
 export const authSessionQueryKey = ["auth", "session"] as const;
-const prototypeAuthMode = !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 async function readResponse(response: Response) {
   const body = await response.json().catch(() => ({}));
@@ -27,11 +26,9 @@ export async function fetchAuthSession(): Promise<AuthSession> {
 }
 
 export function useAuthSession() {
-  return useQuery<AuthSession>({
+  return useQuery({
     queryKey: authSessionQueryKey,
     queryFn: fetchAuthSession,
-    enabled: !prototypeAuthMode,
-    initialData: prototypeAuthMode ? { user: null } : undefined,
     staleTime: 60_000,
     retry: false,
   });

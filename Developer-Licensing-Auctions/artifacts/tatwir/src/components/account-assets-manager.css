@@ -37,10 +37,13 @@
 .am-empty-icon { width: 42px; height: 42px; margin-bottom: 2px; border-radius: 50%; }
 .am-empty strong { font-size: 12.5px; }
 .am-empty p { max-width: 250px; margin: 0; color: var(--am-muted); font-size: 11px; line-height: 1.65; }
-.am-form-panel { display: grid; gap: 11px; }
-.am-section-title { display: flex; align-items: center; gap: 8px; }
+.am-form-panel { position: relative; display: grid; gap: 11px; }
+.am-section-title { display: flex; align-items: center; gap: 8px; padding-inline-end: 40px; }
+.am-section-title > div { min-width: 0; flex: 1; }
 .am-section-icon { width: 32px; height: 32px; border-radius: 10px; }
 .am-section-title h3 { margin: 0; font-size: 14px; }
+.am-cancel { position: absolute; inset-inline-end: 12px; top: 12px; z-index: 1; display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border: 1px solid var(--am-line); border-radius: 50%; background: #fff; color: var(--am-muted); cursor: pointer; }
+.am-cancel:hover { border-color: #d4c8b1; color: var(--am-ink); }
 .am-note { display: flex; align-items: flex-start; gap: 7px; padding: 9px 10px; border: 1px solid #eee3c9; border-radius: 10px; background: #fbf7ec; color: #655638; font-size: 10px; line-height: 1.65; }
 .am-note svg { flex: 0 0 auto; margin-top: 1px; color: #9b7a3e; }
 .am-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 8px; }
@@ -62,7 +65,7 @@
 .am-success { display: flex; align-items: center; gap: 6px; margin: 0; color: #28734c; font-size: 11px; }
 .am-review { display: flex; align-items: flex-start; gap: 7px; padding: 9px; border: 1px solid #d9e9dc; border-radius: 9px; background: #f2f8f1; color: #315e43; font-size: 10.5px; line-height: 1.6; }
 .am-review svg { flex: 0 0 auto; margin-top: 1px; }
-.am-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 2px; }
+.am-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; padding-top: 2px; }
 .am-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 43px; padding: 7px 9px; border-radius: 10px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; transition: transform .16s ease, opacity .16s ease; }
 .am-actions button:active:not(:disabled) { transform: scale(.98); }
 .am-primary { border: 1px solid #142a49; background: #142a49; color: #fffaf0; }

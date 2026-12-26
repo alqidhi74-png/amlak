@@ -1,14 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Building2, Check, ClipboardCheck, MapPinned, Plus, Ruler, ShieldCheck } from "lucide-react";
+import { Building2, Check, ClipboardCheck, MapPinned, Plus, Ruler, ShieldCheck, X } from "lucide-react";
 import type { CompanyAsset, CompanyAssetInput } from "@/lib/developer-prototype-store";
 import "./account-assets-manager.css";
 
 type Props = {
   assets: CompanyAsset[];
   commercialRegister: string;
-  onAddAsset: (input: CompanyAssetInput) => void;
+  onAddAsset: (input: CompanyAssetInput) => CompanyAsset;
   mode?: "combined" | "form";
-  onAdded?: () => void;
+  onAdded?: (asset: CompanyAsset) => void;
+  onCancel?: () => void;
 };
 
 const emptyForm = (commercialRegister: string): CompanyAssetInput => ({
@@ -22,7 +23,7 @@ const emptyForm = (commercialRegister: string): CompanyAssetInput => ({
   tenureType: "ملكية",
 });
 
-export function AccountAssetsManager({ assets, commercialRegister, onAddAsset, mode = "combined", onAdded }: Props) {
+export function AccountAssetsManager({ assets, commercialRegister, onAddAsset, mode = "combined", onAdded, onCancel }: Props) {
   const [form, setForm] = useState<CompanyAssetInput>(() => emptyForm(commercialRegister));
   const [reviewed, setReviewed] = useState(false);
   const [error, setError] = useState("");
@@ -52,7 +53,8 @@ export function AccountAssetsManager({ assets, commercialRegister, onAddAsset, m
     event.preventDefault();
     if (!valid || !reviewed) return;
     try {
-      onAddAsset({ ...form, commercialRegister });
+      const asset = onAddAsset({ ...form, commercialRegister });
+      onAdded?.(asset);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "تعذّرت إضافة الأصل.");
       return;
@@ -60,7 +62,6 @@ export function AccountAssetsManager({ assets, commercialRegister, onAddAsset, m
     setForm(emptyForm(commercialRegister));
     setReviewed(false);
     setAdded(true);
-    onAdded?.();
   }
 
   return (
@@ -118,6 +119,11 @@ export function AccountAssetsManager({ assets, commercialRegister, onAddAsset, m
         <div className="am-section-title">
           <span className="am-section-icon" aria-hidden="true"><Plus size={17} /></span>
           <div><h3 id="asset-form-title">إضافة أصل جديد</h3><p>أدخل أرقام الأصل كما تظهر في مستنداتك.</p></div>
+          {onCancel && (
+            <button type="button" className="am-cancel" onClick={onCancel} aria-label="إلغاء إضافة الأصل" data-testid="button-cancel-add-asset">
+              <X size={15} aria-hidden="true" />
+            </button>
+          )}
         </div>
         <div className="am-note" role="note" data-testid="notice-asset-review">
           <ShieldCheck size={16} aria-hidden="true" />

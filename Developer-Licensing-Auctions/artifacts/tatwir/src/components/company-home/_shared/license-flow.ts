@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { getDaysUntilExpiry, getProject, issuedLicenses, RENEWAL_REMINDER_DAYS } from "./company-portfolio-data";
 
 export const licenseStages = [
-  { title: "تقديم الطلب", department: "منصة تطوير" },
+  { title: "تقديم الطلب", department: "منصة إعمار" },
   { title: "تدقيق المستندات", department: "قسم التراخيص" },
   { title: "المراجعة الفنية", department: "قسم المراجعة الفنية" },
   { title: "الاعتماد النهائي", department: "جهة الاعتماد" },
@@ -62,7 +62,7 @@ let state: FlowState = {
     ...initialRenewalNotices,
     { id: "seed-2", requestId: seedId, reference: seedId, title: "تحديث الطلب: المراجعة الفنية", body: "مجمع ركاز السكني — المرحلة الأولى · قسم المراجعة الفنية", at: earlier + 345_600_000, read: false, kind: "stage" },
     { id: "seed-1", requestId: seedId, reference: seedId, title: "تحديث الطلب: تدقيق المستندات", body: "مجمع ركاز السكني — المرحلة الأولى · قسم التراخيص", at: earlier + 172_800_000, read: true, kind: "stage" },
-    { id: "seed-0", requestId: seedId, reference: seedId, title: "تم تسجيل الطلب", body: "مجمع ركاز السكني — المرحلة الأولى · منصة تطوير", at: earlier, read: true, kind: "submitted" },
+    { id: "seed-0", requestId: seedId, reference: seedId, title: "تم تسجيل الطلب", body: "مجمع ركاز السكني — المرحلة الأولى · منصة إعمار", at: earlier, read: true, kind: "submitted" },
   ], selectedId: seedId, bannerId: initialRenewalNotices[0]?.id ?? null,
 };
 const listeners = new Set<() => void>();

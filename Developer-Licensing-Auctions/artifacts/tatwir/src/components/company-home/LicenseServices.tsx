@@ -9,7 +9,6 @@ import { LicenseTrackingPanel, NotificationBell, NotificationCenter, PhoneNotice
 import { dismissBanner, getRequest, selectRequest, submitLicenseRequest, useLicenseFlow } from "./_shared/license-flow";
 
 type ServiceId =
-  | "electricity-approval"
   | "project-escrow"
   | "practice"
   | "project"
@@ -19,7 +18,6 @@ type ServiceId =
   | "advertising";
 type Screen = "hub" | "catalog" | "service" | "tracking" | "submitted";
 const servicePhotos: Record<ServiceId, { src: string; alt: string; position: string }> = {
-  "electricity-approval": { src: "/images/company-license-city.jpg", alt: "", position: "center 55%" },
   "project-escrow": { src: "/images/tatwir-business-district.jpg", alt: "", position: "center 56%" },
   practice: { src: "/images/tatwir-business-district.jpg", alt: "", position: "center 56%" },
   project: { src: "/images/tatwir-oman-project.jpg", alt: "", position: "center 55%" },
@@ -30,7 +28,6 @@ const servicePhotos: Record<ServiceId, { src: string; alt: string; position: str
 };
 
 const serviceIcons: Record<ServiceId, string> = {
-  "electricity-approval": "/assets/icons/electricity-approval.svg",
   "project-escrow": "/assets/icons/escrow-license.svg",
   practice: "/assets/icons/practice-license.svg",
   project: "/assets/icons/building-permit.svg",
@@ -112,25 +109,8 @@ const services: {
     ],
     source: "https://gov.om/ar/w/get-real-estate-development-activity-license",
     sourceLabel: "صفحة الخدمة في Gov.om",
-    fee: "٠ ريال عماني",
+    fee: "بدون رسوم",
     processingDuration: "٧ أيام",
-  },
-  {
-    id: "electricity-approval",
-    kind: "ترخيص",
-    title: "اعتماد الطاقة الكهربائية (نماء لتوزيع الكهرباء)",
-    description: "اعتماد الطاقة الكهربائية من نماء لتوزيع الكهرباء.",
-    eligibility: "تُراجع متطلبات الاعتماد لدى نماء لتوزيع الكهرباء.",
-    requirements: ["تُحدد المستندات المطلوبة للاعتماد من نماء لتوزيع الكهرباء."],
-    terms: ["تُراجع الرسوم والاشتراطات لدى نماء لتوزيع الكهرباء قبل التقديم."],
-    conditions: ["تُراجع الرسوم والاشتراطات لدى نماء لتوزيع الكهرباء قبل التقديم."],
-    source: "https://tatwir.om/public/applyforservice/6649e93729806f3f790d8603",
-    sourceLabel: "تفاصيل الخدمة في منصة تطوير",
-    sourceName: "منصة تطوير",
-    fee: "٠ ريال عماني",
-    processingDuration: "١٥ يومًا",
-    showSourceLink: false,
-    attachmentNote: "لم تُحدد أسماء المستندات المطلوبة في المعلومات المتاحة.",
   },
   {
     id: "project",
@@ -241,7 +221,7 @@ const services: {
       "يكون مقدم الطلب وسيطًا مرخصًا أو مطورًا مرخصًا.",
       "يتم العرض عبر الأكشاك أو المعارض أو مكاتب الوساطة أو شركات التسويق أو المؤتمرات.",
     ],
-    attachmentNote: "لم تحدد صفحة الخدمة أو نموذجها المنشور أسماء مرفقات منفصلة.",
+    attachmentNote: "لا توجد مرفقات مطلوبة لهذا التصريح.",
     source: "https://tatwir.om/public/applyforservice/6541fb15751fdadc3631987f",
     sourceLabel: "تفاصيل الخدمة في منصة تطوير",
     fee: "٥٠٠ ريال عماني",
@@ -279,12 +259,11 @@ const services: {
 
 const serviceDisplayOrder = [
   "practice",
-  "electricity-approval",
   "project",
   "project-escrow",
-  "international-project",
-  "local-project",
   "advertising",
+  "local-project",
+  "international-project",
   "international-no-sale",
 ] satisfies ServiceId[];
 
@@ -398,10 +377,10 @@ export function LicenseServices({ onBack, embedded = false, initialRequestId, in
           <button className="ls-header-back" aria-label="العودة" disabled={screen === "hub" && !onBack} onClick={() => screen === "hub" ? onBack?.() : screen === "service" ? setScreen("catalog") : backToHub()}>
             <ChevronRight aria-hidden="true" />
           </button>
-          <div className="ls-brand" aria-label="تطوير للتطوير والاستثمار العقاري"><div className="ls-lockup"><span className="ls-brandname">تطوير</span><span className="ls-mark" aria-hidden="true"><i/><i/><i/></span></div><span className="ls-sub">للتطوير والاستثمار العقاري</span></div>
+          <div className="ls-brand" aria-label="إعمار للتطوير والاستثمار العقاري"><div className="ls-lockup"><span className="ls-brandname">إعمار</span><span className="ls-mark" aria-hidden="true"><i/><i/><i/></span></div><span className="ls-sub">للتطوير والاستثمار العقاري</span></div>
           <NotificationBell onOpen={() => setNotificationsOpen(true)} />
         </div>
-        <div className="ls-caption"><span>بوابة أعمال تطوير</span><strong>مسقط، سلطنة عُمان</strong></div>
+        <div className="ls-caption"><span>بوابة أعمال إعمار</span><strong>مسقط، سلطنة عُمان</strong></div>
       </header>
 
       <section ref={content} className="ls-main" aria-label="خدمات التراخيص">
@@ -410,9 +389,9 @@ export function LicenseServices({ onBack, embedded = false, initialRequestId, in
         {screen === "hub" && <>
           <div className="ls-heading"><div><div className="ls-eyebrow">خدمات الشركة</div><h1>التراخيص و الطلبات</h1><p>تابع حالة طلباتك الحالية أو قدّم طلب ترخيص جديد لنشاط آخر.</p></div><div className="ls-seal" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M5 22V11l9-6 9 6v11M3 22h22M9 22v-6h10v6M11 12h.01M17 12h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M14 5V2m-2 2h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></div></div>
           <div className="ls-alert"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.2" stroke="currentColor" strokeWidth="1.4"/><path d="M10 9v4M10 6.5h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><span>يمكنك متابعة طلباتك الحالية أو اختيار الخدمة المناسبة لطلب ترخيص جديد.</span></div>
-            <div className="ls-hero"><div className="ls-hero-row"><small>إدارة خدمات الشركة</small><small>بوابة أعمال تطوير</small></div><h2>طلب خدمة جديدة</h2><p>اختر نوع الترخيص أو التصريح، وراجع المتطلبات والشروط، ثم أرفق المستندات وأرسل الطلب.</p><figure className="ls-project-photo"><img src="/images/tatwir-business-district.jpg" alt="" /><figcaption aria-hidden="true" /></figure><button className="ls-primary" onClick={() => { setScreen("catalog"); setSelected("practice"); }}>طلب ترخيص جديد</button></div>
+            <div className="ls-hero"><div className="ls-hero-row"><small>إدارة خدمات الشركة</small><small>بوابة أعمال إعمار</small></div><h2>طلب خدمة جديدة</h2><p>اختر نوع الترخيص أو التصريح، وراجع المتطلبات والشروط، ثم أرفق المستندات وأرسل الطلب.</p><figure className="ls-project-photo"><img src="/images/tatwir-business-district.jpg" alt="" /><figcaption aria-hidden="true" /></figure><button className="ls-primary" onClick={() => { setScreen("catalog"); setSelected("practice"); }}>طلب ترخيص جديد</button></div>
           <div className="ls-section-head"><div><h2>الطلبات الحالية</h2><p>متابعة الطلبات المسجلة للشركة</p></div><span className="ls-count">{flow.requests.length} طلبات</span></div>
-          {flow.requests.map(request => <button key={request.id} className="ls-request" style={{marginBottom:10}} onClick={() => openRequest(request.id)}><div className="ls-request-top"><div><h3>{request.service}</h3><p>{request.project}</p></div><span className="ls-pill">{request.stage === 4 ? "مكتمل" : `المرحلة ${request.stage + 1} من ٥`}</span></div><div className="ls-request-foot"><span>{request.stage === 4 ? "تم إصدار الترخيص" : `القسم: ${["منصة تطوير","قسم التراخيص","قسم المراجعة الفنية","جهة الاعتماد","قسم إصدار التراخيص"][request.stage]}`}</span><strong className="ls-ref">{request.reference}</strong></div></button>)}
+          {flow.requests.map(request => <button key={request.id} className="ls-request" style={{marginBottom:10}} onClick={() => openRequest(request.id)}><div className="ls-request-top"><div><h3>{request.service}</h3><p>{request.project}</p></div><span className="ls-pill">{request.stage === 4 ? "مكتمل" : `المرحلة ${request.stage + 1} من ٥`}</span></div><div className="ls-request-foot"><span>{request.stage === 4 ? "تم إصدار الترخيص" : `القسم: ${["منصة إعمار","قسم التراخيص","قسم المراجعة الفنية","جهة الاعتماد","قسم إصدار التراخيص"][request.stage]}`}</span><strong className="ls-ref">{request.reference}</strong></div></button>)}
           <CompanyPortfolio variant="full" />
         </>}
 
@@ -421,7 +400,7 @@ export function LicenseServices({ onBack, embedded = false, initialRequestId, in
         </>}
 
         {screen === "catalog" && <>
-          <div className="ls-heading"><div><div className="ls-eyebrow">خطوتك التالية مع تطوير</div><h1>طلب ترخيص جديد</h1><p>اختر الخدمة المناسبة لنشاطك أو مشروعك العقاري.</p></div></div>
+          <div className="ls-heading"><div><div className="ls-eyebrow">خطوتك التالية مع إعمار</div><h1>طلب ترخيص جديد</h1><p>اختر الخدمة المناسبة لنشاطك أو مشروعك العقاري.</p></div></div>
            <div className="ls-new-hero"><img src="/images/tatwir-investment-land.jpg" alt="" /><div className="ls-new-hero-copy"><span>خدمات التطوير العقاري</span><h2>ابدأ خطوتك القادمة</h2><p>من اختيار الخدمة إلى تجهيز المستندات، كل التفاصيل في مكان واحد.</p></div></div>
           <div className="ls-new-steps" aria-label="مراحل تقديم الطلب"><span className="active"><i>١</i>اختيار الخدمة</span><span><i>٢</i>المتطلبات والشروط</span><span><i>٣</i>إرسال الطلب</span></div>
            <div className="ls-section-head"><div><h2>اختر الخدمة</h2><p>تعرّف على المتطلبات قبل البدء</p></div><span className="ls-count">٨ خدمات</span></div>
@@ -481,7 +460,7 @@ export function LicenseServices({ onBack, embedded = false, initialRequestId, in
             <div style={{width:54,height:54,margin:"0 auto 14px",display:"grid",placeItems:"center",borderRadius:"50%",background:"#e8eedf",color:"#526e4b",fontSize:30}} aria-hidden="true">✓</div>
             <div className="ls-heading" style={{textAlign:"center",display:"block"}}><h1>تم إرسال الطلب</h1><p>تم تسجيل الطلب في قائمة طلباتك.</p></div>
             <div className="ls-eligibility">رقم الطلب: <strong dir="ltr">{currentRequest.reference}</strong></div>
-            <p className="ls-note"><strong>{currentRequest?.service}</strong><br/>{currentRequest?.project}<br/>الحالة: {currentRequest ? `لدى ${["منصة تطوير","قسم التراخيص","قسم المراجعة الفنية","جهة الاعتماد","قسم إصدار التراخيص"][currentRequest.stage]}` : ""}<br/>عدد المرفقات: {currentRequest?.attachments.length}</p>
+            <p className="ls-note"><strong>{currentRequest?.service}</strong><br/>{currentRequest?.project}<br/>الحالة: {currentRequest ? `لدى ${["منصة إعمار","قسم التراخيص","قسم المراجعة الفنية","جهة الاعتماد","قسم إصدار التراخيص"][currentRequest.stage]}` : ""}<br/>عدد المرفقات: {currentRequest?.attachments.length}</p>
             <button className="ls-primary" onClick={() => setScreen("tracking")}>متابعة الطلب</button>
             <button className="ls-save" onClick={backToHub}>العودة إلى طلباتي</button>
           </section>

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from "react";
-import { Check, ChevronLeft, ChevronRight, Eye, FileText, Trash2 } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Check, ChevronLeft, ChevronRight, FileText } from "lucide-react";
 import type { LicenseService } from "@workspace/api-client-react";
 import { formatFeeBaisa } from "@/lib/tatwir";
 import {
@@ -14,7 +14,7 @@ type Props = {
   service: LicenseService;
   projects: LocalDisplayProject[];
   initialDetails?: LocalDisplayApplicationDetails;
-  onSubmit: (details: LocalDisplayApplicationDetails, file: File) => void;
+  onSubmit: (details: LocalDisplayApplicationDetails) => void;
   isResubmission?: boolean;
 };
 
@@ -24,16 +24,8 @@ const steps = [
   "تفاصيل المشروع",
   "عدد الوحدات العقارية المعروضة",
   "تفاصيل إضافية",
-  "المرفقات",
 ];
-const stepLabels = ["طريقة الإعلان", "الشركة المنظمة", "المشروع", "عدد الوحدات", "تفاصيل إضافية", "المرفقات"];
-
-async function isValidPdf(file: File) {
-  if (!/\.pdf$/i.test(file.name) || (file.type && file.type !== "application/pdf")) return false;
-  if (file.size === 0 || file.size > 10 * 1024 * 1024) return false;
-  const header = new TextDecoder().decode(await file.slice(0, 1024).arrayBuffer());
-  return header.includes("%PDF-");
-}
+const stepLabels = ["طريقة الإعلان", "الشركة المنظمة", "المشروع", "عدد الوحدات", "تفاصيل إضافية"];
 
 function displayedDate(value: string) {
   const parsed = new Date(`${value}T00:00:00`);
@@ -65,9 +57,6 @@ export function LocalDisplayWizard({
   const [selectedUnitIds, setSelectedUnitIds] = useState<Set<string>>(
     () => new Set(initialDetails?.selectedUnits.map((unit) => unit.id) ?? []),
   );
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [fileError, setFileError] = useState("");
   const [formError, setFormError] = useState("");
 
   const organizerWilayats = localDisplayLocations.find((item) => item.governorate === organizerGovernorate)?.wilayats ?? [];
@@ -87,20 +76,10 @@ export function LocalDisplayWizard({
     && organizerVillage,
   );
 
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl("");
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
   const changeStep = (next: number) => {
     setReview(false);
     setFormError("");
-    setStep(Math.max(1, Math.min(6, next)));
+    setStep(Math.max(1, Math.min(5, next)));
   };
 
   const continueStep = () => {
@@ -110,30 +89,16 @@ export function LocalDisplayWizard({
     if (step === 3 && (!project || !phase)) return setFormError("اختر المشروع والمرحلة.");
     if (step === 4 && selectedUnits.length === 0) return setFormError("اختر وحدة عقارية واحدة على الأقل.");
     if (step === 5 && !phase) return setFormError("اختر المشروع والمرحلة أولاً.");
-    if (step === 6) {
-      if (!file) return setFormError("أرفق نسخة الإعلانات التسويقية بصيغة PDF.");
+    if (step === 5) {
       setReview(true);
       return;
     }
-    setStep((current) => Math.min(6, current + 1));
-  };
-
-  const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const nextFile = event.target.files?.[0];
-    event.target.value = "";
-    if (!nextFile) return;
-    if (!(await isValidPdf(nextFile))) {
-      setFileError("ارفع نسخة الإعلانات التسويقية بصيغة PDF صالحة لا تتجاوز 10 MB.");
-      return;
-    }
-    setFile(nextFile);
-    setFileError("");
-    setFormError("");
+    setStep((current) => Math.min(5, current + 1));
   };
 
   const submit = () => {
-    if (!advertisingMethod || !organizerComplete || !project || !phase || selectedUnits.length === 0 || !file) {
-      setFormError("أكمل بيانات الطلب وأرفق ملف الإعلانات قبل الإرسال.");
+    if (!advertisingMethod || !organizerComplete || !project || !phase || selectedUnits.length === 0) {
+      setFormError("أكمل بيانات الطلب قبل الإرسال.");
       return;
     }
     onSubmit({
@@ -160,8 +125,7 @@ export function LocalDisplayWizard({
       developerCommercialRegister: phase.developerCommercialRegister,
       practiceLicenseNumber: phase.practiceLicenseNumber,
       practiceLicenseExpiresAt: phase.practiceLicenseExpiresAt,
-      marketingAttachmentName: file.name,
-    }, file);
+    });
   };
 
   const readonlyRows = (selectedPhase: LocalDisplayPhase) => [
@@ -205,7 +169,7 @@ export function LocalDisplayWizard({
         <section className="att-panel local-display-step-panel" aria-labelledby="local-display-step-title">
           <div className="att-docs-head" style={{ marginTop: 0 }}>
             <div className="att-docs-title">
-              <span className="att-progress-count">المرحلة {step} من 6</span>
+              <span className="att-progress-count">المرحلة {step} من 5</span>
               <h2 id="local-display-step-title">{steps[step - 1]}</h2>
             </div>
           </div>
@@ -354,45 +318,17 @@ export function LocalDisplayWizard({
 
           {step === 5 && !phase && <p className="att-empty-note">اختر المشروع والمرحلة أولاً.</p>}
 
-          {step === 6 && (
-            <>
-              <p className="att-format-note">نسخة من الإعلانات التسويقية للمشروع — ملف PDF واحد فقط.</p>
-              <div className={`att-row${file ? " is-ready" : ""}`} data-testid="row-local-display-marketing-pdf">
-                <span className="att-row-icon" aria-hidden="true"><FileText size={20} /></span>
-                <div className="att-row-body">
-                  <div className="att-row-title"><span>نسخة من الإعلانات التسويقية للمشروع</span><span className="att-req-star" aria-label="إلزامي">*</span></div>
-                  {file && <div className="att-row-meta" dir="ltr">{file.name} · {(file.size / (1024 * 1024)).toFixed(2)} MB</div>}
-                  {fileError && <div className="att-row-error" role="alert">{fileError}</div>}
-                </div>
-                <input id="local-display-marketing-pdf" type="file" accept=".pdf,application/pdf" hidden onChange={handleFile} data-testid="input-local-display-marketing-pdf" />
-                <div className="att-row-actions">
-                  {!file ? (
-                    <button type="button" className="att-upload-btn" onClick={() => document.getElementById("local-display-marketing-pdf")?.click()}>
-                      <FileText size={13} /><span>إرفاق PDF</span>
-                    </button>
-                  ) : (
-                    <div className="local-display-file-actions">
-                      {previewUrl && <a className="att-menu-item" href={previewUrl} target="_blank" rel="noreferrer"><Eye size={14} /><span>معاينة</span></a>}
-                      <button type="button" className="att-menu-item" onClick={() => document.getElementById("local-display-marketing-pdf")?.click()}><ChevronRight size={14} /><span>استبدال</span></button>
-                      <button type="button" className="att-menu-item is-danger" onClick={() => { setFile(null); setFileError(""); setFormError(""); }}><Trash2 size={14} /><span>حذف</span></button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
-
           {formError && <p className="att-row-error" role="alert">{formError}</p>}
           <div className={`att-footer-actions${step === 1 ? " is-single-action" : ""}`}>
             {step > 1 && <button type="button" className="att-btn-draft" onClick={() => changeStep(step - 1)}><ChevronRight size={15} /><span>السابق</span></button>}
             <button type="button" className="att-btn-review" onClick={continueStep} data-testid={`button-local-display-next-${step}`}>
-              <span>{step === 6 ? "مراجعة الطلب" : "التالي"}</span><ChevronLeft size={15} />
+              <span>{step === 5 ? "مراجعة الطلب" : "التالي"}</span><ChevronLeft size={15} />
             </button>
           </div>
         </section>
       )}
 
-      {review && project && phase && file && (
+      {review && project && phase && (
         <section className="att-panel local-display-review" data-testid="section-local-display-review">
           <div className="att-docs-head" style={{ marginTop: 0 }}><div className="att-docs-title"><Check size={16} /><h2>مراجعة الطلب</h2></div></div>
           <ReviewSection title="طريقة الإعلان" step={1} onEdit={changeStep}><p>{advertisingMethod}</p></ReviewSection>
@@ -422,9 +358,6 @@ export function LocalDisplayWizard({
           <ReviewSection title="تفاصيل إضافية" step={5} onEdit={changeStep}>
             <div className="local-display-readonly-grid">{readonlyRows(phase).map(([label, value]) => <div className="local-display-readonly-row" key={label}><span>{label}</span><strong>{value || "غير متوفر"}</strong></div>)}</div>
           </ReviewSection>
-          <ReviewSection title="المرفق" step={6} onEdit={changeStep}>
-            <div className="local-display-review-file" dir="ltr"><span>{file.name}</span>{previewUrl && <a href={previewUrl} target="_blank" rel="noreferrer">معاينة PDF</a>}</div>
-          </ReviewSection>
           <div className="local-display-fee-summary">
             <span>رسوم التصريح</span><strong>{formatFeeBaisa(service.feeAmountBaisa)}</strong>
             <span>إجمالي المبلغ</span><strong>{formatFeeBaisa(service.feeAmountBaisa)}</strong>
@@ -433,7 +366,7 @@ export function LocalDisplayWizard({
           </div>
           {formError && <p className="att-row-error" role="alert">{formError}</p>}
           <div className="att-footer-actions">
-            <button type="button" className="att-btn-draft" onClick={() => changeStep(6)}><ChevronRight size={15} /><span>العودة للمرفقات</span></button>
+            <button type="button" className="att-btn-draft" onClick={() => changeStep(5)}><ChevronRight size={15} /><span>العودة للتفاصيل</span></button>
             <button type="button" className="att-btn-review" onClick={submit} data-testid="button-local-display-submit">
               <span>{isResubmission ? "إعادة إرسال الطلب" : "إرسال الطلب والدفع"}</span><ChevronLeft size={15} />
             </button>

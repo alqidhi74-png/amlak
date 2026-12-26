@@ -106,7 +106,7 @@ export function InvestmentOpportunities({ embedded = false, onBack }: Props) {
   return <PhoneShell enabled={!embedded}>
     <main className="inv-screen" dir="rtl" lang="ar">
       <header className="inv-header">
-        <div className="inv-top">{onBack ? <button type="button" onClick={onBack} aria-label="عودة إلى صفحة الشركة" className="inv-back"><ChevronRight aria-hidden="true" /></button> : <span className="inv-back-placeholder" aria-hidden="true" />}<span className="inv-wordmark">تطوير</span><NotificationBell onOpen={() => setNotificationOpen(true)} /></div>
+        <div className="inv-top">{onBack ? <button type="button" onClick={onBack} aria-label="عودة إلى صفحة الشركة" className="inv-back"><ChevronRight aria-hidden="true" /></button> : <span className="inv-back-placeholder" aria-hidden="true" />}<span className="inv-wordmark">إعمار</span><NotificationBell onOpen={() => setNotificationOpen(true)} /></div>
         <div className="inv-hero"><span className="inv-eyebrow">سما للتطوير العقاري · فرص الشركة</span><h1>استثمارات<br/>تبدأ من أرض</h1><p>استكشفوا مسارات حق الانتفاع، وراجعوا شروط كل فرصة قبل المشاركة.</p></div>
         <div className="inv-hero-meta"><span>ثلاثة مسارات رسمية</span><span>سلطنة عُمان</span></div>
       </header>
@@ -123,7 +123,7 @@ export function InvestmentOpportunities({ embedded = false, onBack }: Props) {
           <div className="inv-list-heading"><h2>فرص مختارة</h2><span>{filtered.length} فرص</span></div>
           {filtered.length ? <div className="inv-cards">{filtered.map((item, index) => <article className="inv-card" key={item.id}>
             <button type="button" className="inv-card-image" onClick={() => openListing(item)} aria-label={`تفاصيل ${item.title}`}><img src={item.image} alt="" loading="lazy"/><span>{item.tag}</span></button>
-            <div className="inv-card-body"><div className="inv-card-location">{item.location}<span>·</span>{serviceFor(item.type).short}</div><h3>{item.title}</h3><p>{item.intro}</p><div className="inv-card-foot"><span>التفاصيل والشروط</span><button type="button" onClick={() => openListing(item)} aria-label={`استكشف ${item.title}`}>استكشف <b>←</b></button></div></div>
+            <div className="inv-card-body"><div className="inv-card-location">{item.location}<span>·</span>{serviceFor(item.type).short}</div><h3>{item.title}</h3><p>{item.intro}</p><div className="inv-card-foot"><span>{item.type === "choose" ? "التفاصيل" : "التفاصيل والشروط"}</span><button type="button" onClick={() => openListing(item)} aria-label={`استكشف ${item.title}`}>استكشف <b>←</b></button></div></div>
             <span className="inv-card-index">٠{index + 1}</span>
           </article>)}</div> : <div className="inv-empty"><strong>لا توجد فرص مطابقة</strong><span>جرّبوا تغيير نوع الخدمة أو عبارة البحث.</span><button type="button" onClick={() => { setFilter("all"); setSearch(""); }}>عرض الكل</button></div>}
           <div className="inv-ownership-note"><strong>حق الانتفاع، لا نقل الملكية</strong><span>تختلف آلية الاختيار والرسوم وفق الخدمة وإعلان الفرصة.</span></div>

@@ -16,7 +16,9 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import { ObjectStorageService, objectStorageClient } from "../lib/objectStorage";
-import { getService, services, termsSnapshot } from "../lib/license-services";
+import {
+  getMissingPreviousServices, getPreviousServices, getService, services, termsSnapshot,
+} from "../lib/license-services";
 import { validDocumentMetadata, validateDocumentBytes } from "../lib/document-validation";
 import { requireAuthSession } from "./auth";
 
@@ -310,6 +312,23 @@ router.post("/tatwir/applications", requireAnnualSubscription, async (req, res):
         return reject(409, "استُخدم مرجع الإرسال لطلب مختلف. افتح طلبًا جديدًا.");
       }
       return existing;
+    }
+    const previousServices = getPreviousServices(service.id);
+    if (previousServices.length) {
+      const previousApplications = await tx.select({
+        serviceId: applications.serviceId,
+      }).from(applications)
+        .where(and(
+          eq(applications.companyId, res.locals.company.id),
+          inArray(applications.serviceId, previousServices.map((previousService) => previousService.id)),
+        ));
+      const missingServices = getMissingPreviousServices(
+        service.id,
+        previousApplications.map((application) => application.serviceId),
+      );
+      if (missingServices.length) {
+        return reject(409, `يلزم تقديم طلبات الخدمات السابقة «${missingServices.map((previousService) => previousService.title).join("، ")}» قبل تقديم هذه الخدمة.`);
+      }
     }
     const docs = ids.length > 0
       ? await tx.select().from(documents).where(and(

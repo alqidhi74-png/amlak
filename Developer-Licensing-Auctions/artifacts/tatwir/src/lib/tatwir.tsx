@@ -11,7 +11,6 @@ export const img = (name: string) => `${basePath}/images/${name}`;
 const photos = ["tatwir-business-district.jpg", "tatwir-oman-project.jpg", "tatwir-muscat-residences.jpg", "tatwir-investment-land.jpg"];
 const servicePhotoMap: Record<string, string> = {
   practice: "company-license-city.jpg",
-  "electricity-approval": "company-license-city.jpg",
   project: "company-license-villas.jpg",
   "escrow-license": "tatwir-business-district.jpg",
   "international-display": "tatwir-investment-land.jpg",
@@ -53,6 +52,7 @@ export function formatSize(bytes: number) {
 
 const omrFeeFormat = new Intl.NumberFormat("ar-OM", { maximumFractionDigits: 3 });
 export function formatFeeBaisa(amountBaisa: number) {
+  if (amountBaisa === 0) return "بدون رسوم";
   return `${omrFeeFormat.format(amountBaisa / 1000)} ر.ع`;
 }
 
@@ -103,7 +103,7 @@ function Unassigned() {
   return (
     <div data-testid="state-unassigned">
       <div className="ls-heading"><div><div className="ls-eyebrow">الحساب</div><h1>حسابك غير مرتبط بشركة</h1><p>تم تسجيل دخولك بنجاح، لكن لم يُسند حسابك بعد إلى شركة تطوير عقاري.</p></div><SealIcon /></div>
-      <div className="ls-alert"><InfoIcon /><span>لا يمكن للمستخدم ربط نفسه بشركة. تواصل مع مسؤول الحسابات في شركتك أو مع إدارة منصة تطوير ليقوم بإسناد حسابك، ثم أعد تحميل الصفحة.</span></div>
+      <div className="ls-alert"><InfoIcon /><span>لا يمكن للمستخدم ربط نفسه بشركة. تواصل مع مسؤول الحسابات في شركتك أو مع إدارة منصة إعمار ليقوم بإسناد حسابك، ثم أعد تحميل الصفحة.</span></div>
       <section className="ls-muted-card"><h3>لماذا هذه الخطوة؟</h3><p>ملفات التراخيص سرّية وتخص الشركة. لذلك يتم ربط الحسابات بالشركات من قِبل المسؤول فقط، ولا تظهر أي بيانات شركة قبل اكتمال الإسناد.</p></section>
     </div>
   );

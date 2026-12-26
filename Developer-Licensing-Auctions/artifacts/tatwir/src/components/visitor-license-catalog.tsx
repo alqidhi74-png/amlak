@@ -1,5 +1,9 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft, CalendarDays, FileText, LayoutGrid } from "lucide-react";
+import {
+  SERVICE_APPLICATION_ORDER,
+  type ServicePrerequisite,
+} from "@/lib/service-prerequisites";
 
 export type VisitorLicenseService = {
   id: string;
@@ -21,7 +25,7 @@ export const visitorLicenseServices: VisitorLicenseService[] = [
     id: "practice",
     title: "ترخيص ممارسة تطوير عقاري",
     kind: "ترخيص",
-    fee: "0 ر.ع",
+    fee: "بدون رسوم",
     icon: "practice-license.svg",
     image: "/images/company-license-city.jpg",
     category: "الشركات والمؤسسات",
@@ -35,31 +39,6 @@ export const visitorLicenseServices: VisitorLicenseService[] = [
       "أن تكون لدى الشركة القدرة والملاءة المالية.",
       "إضافة نشاط التطوير العقاري رقم 711008 في السجل التجاري.",
       "سداد الرسوم المقررة وتقديم أي مستندات أو بيانات تطلبها الجهة المختصة.",
-    ],
-  },
-  {
-    id: "electricity-approval",
-    title: "اعتماد الطاقة الكهربائية (نماء لتوزيع الكهرباء)",
-    kind: "تصريح",
-    fee: "0 ر.ع",
-    icon: "electricity-approval.svg",
-    image: "/images/company-license-city.jpg",
-    category: "الشركات والمؤسسات",
-    processingDuration: "15 يومًا",
-    description: "اعتماد الخرائط الكهربائية ضمن مرحلة ترخيص واعتماد المشروع العقاري للبيع على الخارطة بدون وجود إباحة بناء.",
-    eligibility: "لأي طلب يساوي فيه إجمالي الأحمال المطلوبة أو يزيد عن 2.5 ميغاواط.",
-    requirements: [
-      "رسالة موجهة إلى مدير التخطيط توضح إجمالي الحمل المطلوب ومتى يُطلب.",
-      "الخرائط (الرسم التخطيطي).",
-      "جدول الأحمال يوضح متطلبات الطلب لكل محول توزيع (لوحة التوزيع الرئيسية).",
-      "دراسة مستوى الخطأ: مساهمة مستوى العطل عند نقطة الاقتران المشترك (مستوى 3 طور أقصى خطأ في الدائرة القصيرة وفقًا لمعيار IEC60909/2001).",
-      "عامل القدرة المستخدم في دراسة المشروع، وأن يكون متطابقًا مع تحديث OES 04.",
-      "نسبة X/R (إذا كانت متاحة).",
-      "مخطط التخطيط الكهربائي (SLD).",
-    ],
-    conditions: [
-      "ينطبق على أي طلب يساوي فيه إجمالي الأحمال المطلوبة أو يزيد عن 2.5 ميغاواط.",
-      "مراجعة الاشتراطات الفنية المعتمدة لدى نماء لتوزيع الكهرباء.",
     ],
   },
   {
@@ -233,18 +212,7 @@ export const visitorLicenseServices: VisitorLicenseService[] = [
   },
 ];
 
-const visitorServiceDisplayOrder = [
-  "practice",
-  "electricity-approval",
-  "project",
-  "escrow-license",
-  "international-display",
-  "local-display",
-  "advertising",
-  "international-no-sale",
-  "banks-financing-registration",
-  "companies-institutions-registration",
-] as const;
+const visitorServiceDisplayOrder = SERVICE_APPLICATION_ORDER;
 
 export function getVisitorLicenseService(id: string) {
   return visitorLicenseServices.find((item) => item.id === id);
@@ -260,6 +228,11 @@ type Props = {
   selectedServiceId: string | null;
   onSelectedServiceIdChange: (id: string | null) => void;
   onApply: (serviceId: string, title: string) => void;
+  prerequisitesByService?: Record<string, ServicePrerequisite[]>;
+  prerequisiteCheckEnabled?: boolean;
+  prerequisiteCheckLoading?: boolean;
+  prerequisiteCheckError?: boolean;
+  onRetryPrerequisiteCheck?: () => void;
   applyLabel?: string;
   initialFilter?: "الكل" | "التراخيص" | "التصاريح";
 };
@@ -268,6 +241,11 @@ export function VisitorLicenseCatalog({
   selectedServiceId,
   onSelectedServiceIdChange,
   onApply,
+  prerequisitesByService = {},
+  prerequisiteCheckEnabled = false,
+  prerequisiteCheckLoading = false,
+  prerequisiteCheckError = false,
+  onRetryPrerequisiteCheck,
   applyLabel = "ابدأ الخدمة",
   initialFilter = "الكل",
 }: Props) {
@@ -286,6 +264,9 @@ export function VisitorLicenseCatalog({
     ])];
     const category = selectedService.category ?? "الشركات والمؤسسات";
     const processingDuration = selectedService.processingDuration ?? "غير محددة في الدليل";
+    const missingPrerequisites = prerequisitesByService[selectedService.id] ?? [];
+    const firstMissing = missingPrerequisites[0];
+    const firstMissingService = firstMissing ? getVisitorLicenseService(firstMissing.serviceId) : undefined;
     return (
       <section className="vl-catalog" dir="rtl" data-testid="view-license-detail">
         <div className="vl-heading-row vl-detail-heading">
@@ -334,7 +315,48 @@ export function VisitorLicenseCatalog({
               <p>لا يتضمن الدليل المرفق اشتراطات إضافية لهذه الخدمة.</p>
             </div>
           )}
-          <button type="button" className="vl-apply" onClick={() => onApply(selectedService.id, selectedService.title)} data-testid={`button-apply-${selectedService.id}`}>{applyLabel} <ArrowLeft size={16} aria-hidden="true" /></button>
+          {prerequisiteCheckEnabled && prerequisiteCheckLoading ? (
+            <div className="vl-prerequisite-state" role="status" data-testid="status-prerequisite-checking">
+              جارٍ التحقق من الطلبات السابقة قبل فتح التقديم.
+            </div>
+          ) : prerequisiteCheckEnabled && prerequisiteCheckError ? (
+            <div className="vl-prerequisite-state is-error" role="alert" data-testid="status-prerequisite-check-error">
+              <p>تعذّر التحقق من الطلبات السابقة، لذلك لا يمكن فتح التقديم الآن.</p>
+              <button type="button" onClick={onRetryPrerequisiteCheck} data-testid="button-retry-prerequisite-check">
+                إعادة التحقق
+              </button>
+            </div>
+          ) : prerequisiteCheckEnabled && missingPrerequisites.length > 0 ? (
+            <section className="vl-prerequisite-lock" role="alert" data-testid={`gate-service-${selectedService.id}`}>
+              <h2>لا يمكنك التقديم على هذه الخدمة الآن</h2>
+              <p>قدّم الخدمات السابقة التالية أولًا، ثم ارجع لإكمال طلبك:</p>
+              <ul>
+                {missingPrerequisites.map((prerequisite) => {
+                  const previousService = getVisitorLicenseService(prerequisite.serviceId);
+                  return (
+                    <li key={prerequisite.serviceId} data-testid={`missing-service-${prerequisite.serviceId}`}>
+                      {previousService?.title ?? prerequisite.serviceId}
+                    </li>
+                  );
+                })}
+              </ul>
+              {firstMissing && (
+                <button
+                  type="button"
+                  className="vl-apply"
+                  onClick={() => onApply(firstMissing.serviceId, firstMissingService?.title ?? firstMissing.serviceId)}
+                  data-testid={`button-apply-prerequisite-${firstMissing.serviceId}`}
+                >
+                  تقديم {firstMissingService?.title ?? "الخدمة السابقة"} أولًا
+                  <ArrowLeft size={16} aria-hidden="true" />
+                </button>
+              )}
+            </section>
+          ) : (
+            <button type="button" className="vl-apply" onClick={() => onApply(selectedService.id, selectedService.title)} data-testid={`button-apply-${selectedService.id}`}>
+              {applyLabel} <ArrowLeft size={16} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </section>
     );
@@ -352,7 +374,14 @@ export function VisitorLicenseCatalog({
       </div>
       <div className="vl-list" data-testid="list-license-services">
         {filteredServices.map((service) => (
-          <button key={service.id} type="button" className="vl-service-card" onClick={() => onSelectedServiceIdChange(service.id)} data-testid={`card-license-service-${service.id}`} aria-label={`تفاصيل ${service.title}`}>
+          <button
+            key={service.id}
+            type="button"
+            className="vl-service-card"
+            onClick={() => onSelectedServiceIdChange(service.id)}
+            data-testid={`card-license-service-${service.id}`}
+            aria-label={`تفاصيل ${service.title}`}
+          >
             <span className="vl-photo-wrap" aria-hidden="true">
               <img className="vl-service-photo" src={service.image} alt="" loading="lazy" />
               <span className="vl-icon-badge">
@@ -361,7 +390,13 @@ export function VisitorLicenseCatalog({
             </span>
             <span className="vl-copy">
               <strong>{service.title}</strong>
-              <span className="vl-card-kind">{service.kind}</span>
+                <span className="vl-card-kind-row">
+                  <span className="vl-card-kind">{service.kind}</span>
+                  {prerequisiteCheckEnabled && !prerequisiteCheckLoading && !prerequisiteCheckError
+                    && (prerequisitesByService[service.id]?.length ?? 0) > 0 && (
+                      <span className="vl-card-prerequisite">تقديم السابق أولًا</span>
+                    )}
+                </span>
               <span className="vl-card-fee">{service.fee}</span>
               <span className="vl-open-details">عرض التفاصيل</span>
             </span>

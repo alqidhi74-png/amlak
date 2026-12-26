@@ -211,3 +211,7 @@ export interface HealthStatus {
   status: string;
 }
 
+export type SubmitApplication409 = {
+  error: string;
+};
+

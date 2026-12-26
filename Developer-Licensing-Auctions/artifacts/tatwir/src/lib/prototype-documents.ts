@@ -68,6 +68,9 @@ function wrapPrintableDocument(title: string, bodyHtml: string): string {
     .field strong{display:block;font-size:13px;color:#14233c;margin-top:2px}
     .qr-box{display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px;border:1px dashed #c9a85f;border-radius:12px;background:#fffaf0}
     .notice{margin-top:18px;padding:10px 12px;border-radius:10px;background:#f8efd9;border:1px solid #d6b66f;color:#6c5323;font-size:12px;font-weight:600;text-align:center}
+    .certificate-image{position:relative;margin:16px 0;border:1px solid #d8dce3;border-radius:10px;overflow:hidden;background:#fff}
+    .certificate-image img{display:block;width:100%;height:auto}
+    .certificate-image span{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;background:rgba(9,27,58,.84);color:#fff;font-size:12px;font-weight:700}
     p{margin:8px 0;font-size:14px;color:#243952}
     @media(max-width:520px){.grid{grid-template-columns:1fr}}
   </style>
@@ -78,21 +81,27 @@ function wrapPrintableDocument(title: string, bodyHtml: string): string {
 </html>`;
 }
 
-export function buildPracticeCertificateHtml(req: DeveloperPrototypeRequest): string {
+export function buildPracticeCertificateHtml(req: DeveloperPrototypeRequest, certificateImageSrc?: string): string {
   const cert = req.issuedCertificate;
   const p = req.practiceData;
   const qr = buildDemoQrSvg(cert?.qrPayload ?? req.requestNumber, 92);
   return wrapPrintableDocument(
-    `شهادة ترخيص ممارسة تطوير عقاري — ${cert?.licenseNumber ?? req.requestNumber}`,
+    `الشهادة المحمّلة لممارسة التطوير العقاري — ${cert?.licenseNumber ?? req.requestNumber}`,
     `
       <header class="head">
         <div>
-          <div class="brand">تطوير</div>
+          <div class="brand">إعمار</div>
           <div class="sub">بوابة التطوير العقاري — وثيقة محاكاة</div>
         </div>
         <span class="badge">تمت الموافقة</span>
       </header>
-      <h1>شهادة ترخيص ممارسة تطوير عقاري</h1>
+      ${certificateImageSrc ? `
+        <div class="certificate-image">
+          <img src="${escapeHtml(certificateImageSrc)}" alt="تصميم شهادة محاكاة لترخيص ممارسة التطوير العقاري" />
+          <span>محاكاة</span>
+        </div>
+      ` : ""}
+      <h1>الشهادة المحمّلة لممارسة التطوير العقاري</h1>
       <p>تُفيد هذه الوثيقة التجريبية باستيفاء المؤسسة المذكورة أدناه متطلبات ترخيص ممارسة نشاط التطوير العقاري ضمن رحلة المحاكاة.</p>
       <div class="grid">
         <div class="field"><span>اسم المؤسسة</span><strong>${escapeHtml(p?.companyName ?? req.projectLabel)}</strong></div>
@@ -114,7 +123,7 @@ export function buildPracticeCertificateHtml(req: DeveloperPrototypeRequest): st
   );
 }
 
-export function buildEscrowBankLetterHtml(req: DeveloperPrototypeRequest): string {
+export function buildEscrowBankLetterHtml(req: DeveloperPrototypeRequest, letterImageSrc?: string): string {
   const p = req.projectData;
   const dateLabel = formatArabicDate(req.payment?.paidAt ?? new Date().toISOString());
   return wrapPrintableDocument(
@@ -122,11 +131,17 @@ export function buildEscrowBankLetterHtml(req: DeveloperPrototypeRequest): strin
     `
       <header class="head">
         <div>
-          <div class="brand">تطوير</div>
+          <div class="brand">إعمار</div>
           <div class="sub">خطاب توجيهي تجريبي لفتح حساب الضمان</div>
         </div>
         <span class="badge">موافقة مبدئية + سداد تجريبي</span>
       </header>
+      ${letterImageSrc ? `
+        <div class="certificate-image">
+          <img src="${escapeHtml(letterImageSrc)}" alt="نموذج محاكاة لخطاب فتح حساب الضمان" />
+          <span>محاكاة</span>
+        </div>
+      ` : ""}
       <h1>خطاب فتح حساب الضمان لمشروع تطوير عقاري</h1>
       <p><strong>الفاضل / مدير ${escapeHtml(p?.bankName ?? "البنك المختار")} المحترم،</strong></p>
       <p>السلام عليكم ورحمة الله وبركاته،،،</p>
@@ -154,7 +169,7 @@ export function buildProjectLicenseHtml(req: DeveloperPrototypeRequest): string 
     `
       <header class="head">
         <div>
-          <div class="brand">تطوير</div>
+          <div class="brand">إعمار</div>
           <div class="sub">ترخيص مشروع تطوير عقاري — وثيقة محاكاة</div>
         </div>
         <span class="badge">اعتماد نهائي</span>

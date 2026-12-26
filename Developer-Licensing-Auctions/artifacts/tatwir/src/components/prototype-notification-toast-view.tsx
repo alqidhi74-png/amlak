@@ -38,7 +38,7 @@ export function PrototypeNotificationToastView({
 
         <span className="prototype-toast__copy">
           <span className="prototype-toast__eyebrow">
-            <strong>تطوير</strong>
+            <strong>إعمار</strong>
             <time>الآن</time>
           </span>
           <span className="prototype-toast__title">{notice.title}</span>

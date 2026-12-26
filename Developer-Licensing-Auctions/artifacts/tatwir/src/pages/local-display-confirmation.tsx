@@ -19,7 +19,7 @@ export default function LocalDisplayConfirmation() {
             <div className="local-display-confirmation-mark" aria-hidden="true"><CheckCircle2 size={32} /></div>
             <h1>{updated ? "تمت إعادة إرسال الطلب" : "تم تقديم طلبك بنجاح"}</h1>
             <p className="local-display-confirmation-lead">
-              {updated ? "تم تحديث بيانات الطلب وإعادته للمتابعة داخل تطوير." : "تم تسجيل محاكاة السداد وحُفظ الطلب داخل تطوير."}
+              {updated ? "تم تحديث بيانات الطلب وإعادته للمتابعة داخل إعمار." : "تم تسجيل محاكاة السداد وحُفظ الطلب داخل إعمار."}
             </p>
             <section className="local-display-confirmation-summary" aria-label="ملخص الطلب">
               <div><span>رقم الطلب</span><strong dir="ltr">{application.reference}</strong></div>

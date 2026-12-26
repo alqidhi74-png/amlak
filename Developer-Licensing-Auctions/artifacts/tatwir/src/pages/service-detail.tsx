@@ -3,7 +3,7 @@ import { Link, Redirect, useLocation, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Plus, AlertTriangle } from "lucide-react";
 import {
-  useListServices, getListServicesQueryKey, useSubmitApplication, useRequestDocumentUpload, useCompleteDocumentUpload,
+  useListServices, getListServicesQueryKey, useListApplications, useSubmitApplication, useRequestDocumentUpload, useCompleteDocumentUpload,
   getListApplicationsQueryKey, getGetApplicationQueryKey, type LicenseService, type Company, type DocumentInputContentType,
 } from "@workspace/api-client-react";
 import { Screen, BackLine, ErrorBox, Skeletons, SealIcon } from "@/components/shell";
@@ -14,7 +14,6 @@ import { LocalDisplayWizard } from "@/components/local-display-wizard";
 import { PracticeLicenseWizard } from "@/components/practice-license-wizard";
 import { ProjectLicenseWizard } from "@/components/project-license-wizard";
 import {
-  getApprovedPracticeLicense,
   getPrototypeRequestById,
   savePracticeDraft,
   saveProjectDraft,
@@ -38,7 +37,13 @@ import {
   usePrototypeSession,
 } from "@/lib/prototype-session";
 import { CompanyGate, errorText, formatFeeBaisa, formatSize, formatDate, useSubscription } from "@/lib/tatwir";
-import { visitorLicenseServices } from "@/components/visitor-license-catalog";
+import { getVisitorLicenseService, visitorLicenseServices } from "@/components/visitor-license-catalog";
+import {
+  getUnsubmittedPreviousServices,
+  getPrototypeRequestSubmissionEvidence,
+  type ServiceSubmissionEvidence,
+} from "@/lib/service-prerequisites";
+import { ServicePrerequisiteGate } from "@/components/service-prerequisite-gate";
 
 function serviceCatalogHref(id: string) {
   const service = visitorLicenseServices.find((item) => item.id === id);
@@ -46,22 +51,23 @@ function serviceCatalogHref(id: string) {
   return `/services?kind=${service.kind === "تصريح" ? "permit" : "license"}`;
 }
 
-function prototypeService(id: string): LicenseService | undefined {
-  const service = visitorLicenseServices.find((item) => item.id === id);
+function getPrototypeLicenseService(id: string): LicenseService | undefined {
+  const service = getVisitorLicenseService(id);
   if (!service) return undefined;
-  const feeAmountBaisa = Number(service.fee.replace(/[^\d]/g, "")) * 1_000;
+  const publishedFeeOmr = Number(service.fee.replace(/[^\d.]/g, "")) || 0;
   return {
     id: service.id,
     title: service.title,
     kind: service.kind,
     description: service.description,
-    eligibility: service.eligibility ?? "الشركات والمؤسسات المؤهلة للخدمة.",
+    eligibility: service.eligibility ?? "تخضع الأهلية لمتطلبات الخدمة.",
     requirements: service.requirements ?? [],
     terms: service.conditions ?? [],
-    source: "prototype-local",
-    termsVersion: `prototype-${service.id}`,
-    platformTerms: "أقر بصحة البيانات والمرفقات المقدمة.",
-    feeAmountBaisa,
+    platformTerms: "بيانات وتجربة محاكاة داخلية ولا تمثل ربطًا حكوميًا مباشرًا.",
+    source: "prototype-service-catalog",
+    termsVersion: "prototype-2026-12",
+    feeAmountBaisa: publishedFeeOmr * 1000,
+    processingDuration: service.processingDuration,
   };
 }
 
@@ -91,9 +97,8 @@ export function ServiceApplicationPage() {
 function PrototypeApplicationBody({ id, companyName }: { id: string; companyName: string }) {
   const [, setLocation] = useLocation();
   const prototypeSession = usePrototypeSession();
-  useDeveloperPrototypeState();
-  const q = useListServices({ query: { queryKey: getListServicesQueryKey(), staleTime: 5 * 60_000 } });
-  const service = q.data?.find((s) => s.id === id) ?? prototypeService(id);
+  const developerState = useDeveloperPrototypeState();
+  const service = getPrototypeLicenseService(id);
   const saved = getApplicationDraft(id);
   const [project, setProject] = useState(saved?.project ?? "");
   const [accepted, setAccepted] = useState(saved?.accepted ?? false);
@@ -105,11 +110,44 @@ function PrototypeApplicationBody({ id, companyName }: { id: string; companyName
   const searchParams = new URLSearchParams(window.location.search);
   const requestedPaymentId = searchParams.get("applicationId");
   const requestedDraftId = searchParams.get("draftId") ?? undefined;
+  const sourceProjectRequestId = searchParams.get("sourceProjectRequestId");
+  const approvedEscrowProjectRequest = sourceProjectRequestId
+    ? developerState.requests.find((request) =>
+        request.id === sourceProjectRequestId
+        && request.serviceId === "project"
+        && request.status === "تمت الموافقة"
+        && Boolean(request.issuedCertificate)
+        && Boolean(request.escrowData),
+      )
+    : undefined;
   const activeDraftIdRef = useRef<string | undefined>(requestedDraftId);
 
-  if (q.isLoading && !service) return <Skeletons count={3} />;
-  if (q.isError && !service) return <ErrorBox message={errorText(q.error, "تعذّر تحميل تفاصيل الخدمة.")} onRetry={() => q.refetch()} />;
   if (!service) return <ErrorBox message="هذه الخدمة غير موجودة." />;
+
+  const currentRequestToResume = prototypeSession?.applications.some((application) =>
+    application.id === requestedPaymentId
+    && application.serviceId === service.id
+    && (
+      application.paymentStatus === "pending"
+      || application.status.includes("مطلوب استكمال البيانات")
+      || application.status.includes("معاد للتعديل")
+    ),
+  ) ?? false;
+  const submissionEvidence: ServiceSubmissionEvidence[] = [
+    ...developerState.requests.flatMap(getPrototypeRequestSubmissionEvidence),
+    ...(prototypeSession?.applications ?? []).map((application) => ({
+      serviceId: application.serviceId,
+      submitted: true,
+      status: application.status,
+      requestHref: "/licenses",
+    })),
+  ];
+  const prerequisites = getUnsubmittedPreviousServices(service.id, submissionEvidence);
+  if (prerequisites.length && !currentRequestToResume) {
+    const unknownService = prerequisites.find((prerequisite) => !getVisitorLicenseService(prerequisite.serviceId));
+    if (unknownService) return <ErrorBox message="تعذّر تحديد الخدمات السابقة المطلوبة." />;
+    return <ServicePrerequisiteGate currentServiceTitle={service.title} prerequisites={prerequisites} />;
+  }
 
   if (service.id === "practice") {
     const existingDraft = activeDraftIdRef.current
@@ -135,11 +173,9 @@ function PrototypeApplicationBody({ id, companyName }: { id: string; companyName
     const existingDraft = activeDraftIdRef.current
       ? getPrototypeRequestById(activeDraftIdRef.current)
       : undefined;
-    const approvedPractice = getApprovedPracticeLicense();
     return (
       <ProjectLicenseWizard
         service={service}
-        approvedPractice={approvedPractice}
         initialData={existingDraft?.serviceId === "project" ? existingDraft.projectData : undefined}
         onSaveDraft={(data) => {
           const savedDraft = saveProjectDraft(data, activeDraftIdRef.current);
@@ -259,7 +295,7 @@ function PrototypeApplicationBody({ id, companyName }: { id: string; companyName
         status: "قيد المراجعة",
         paymentStatus: "simulated",
         submittedAt: new Date().toLocaleDateString("ar-OM", { year: "numeric", month: "long", day: "numeric" }),
-        filesCount: 1,
+        filesCount: 0,
         localDisplayDetails: details,
       });
       setLocation(`/services/local-display/confirmation/${encodeURIComponent(localDisplayEditApplication.id)}?updated=1`);
@@ -278,7 +314,7 @@ function PrototypeApplicationBody({ id, companyName }: { id: string; companyName
       feeAmountBaisa: service.feeAmountBaisa,
       paymentStatus: "pending",
       submittedAt: new Date().toLocaleDateString("ar-OM", { year: "numeric", month: "long", day: "numeric" }),
-      filesCount: 1,
+      filesCount: 0,
       localDisplayDetails: details,
     });
     setShowCheckout(true);
@@ -320,6 +356,7 @@ function PrototypeApplicationBody({ id, companyName }: { id: string; companyName
     return (
       <AdvertisingPermitWizard
         service={service}
+        initialCommercialRegister={approvedEscrowProjectRequest?.projectData?.commercialRegister}
         onSubmit={submitAdvertisingPermit}
       />
     );
@@ -361,12 +398,28 @@ function PrototypeApplicationBody({ id, companyName }: { id: string; companyName
 
 function ApplicationBody({ id, company }: { id: string; company: Company }) {
   const q = useListServices({ query: { queryKey: getListServicesQueryKey(), staleTime: 5 * 60_000 } });
+  const applicationsQuery = useListApplications({ query: { queryKey: getListApplicationsQueryKey(), staleTime: 30_000 } });
   const subscription = useSubscription();
-  if (q.isLoading) return <Skeletons count={4} height={120} />;
+  if (q.isLoading || applicationsQuery.isLoading) return <Skeletons count={4} height={120} />;
   if (q.isError) return <ErrorBox message={errorText(q.error, "تعذّر تحميل الخدمة.")} onRetry={() => q.refetch()} />;
-  const list = q.data ?? [];
+  if (applicationsQuery.isError) {
+    return <ErrorBox message={errorText(applicationsQuery.error, "تعذّر التحقق من الطلبات السابقة.")} onRetry={() => applicationsQuery.refetch()} />;
+  }
+  const list = Array.isArray(q.data) ? q.data : [];
   const service = list.find((s) => s.id === id);
   if (!service) return (<><BackLine href="/services" label="قائمة الخدمات" /><div className="ls-empty"><SealIcon /><h3>الخدمة غير موجودة</h3><p>ربما أزيلت هذه الخدمة من الكتالوج. اختر خدمة أخرى.</p></div></>);
+  const submissionEvidence: ServiceSubmissionEvidence[] = (applicationsQuery.data ?? []).map((application) => ({
+    serviceId: application.serviceId,
+    submitted: true,
+    status: application.status,
+    requestHref: `/applications/${encodeURIComponent(application.id)}`,
+  }));
+  const prerequisites = getUnsubmittedPreviousServices(service.id, submissionEvidence);
+  if (prerequisites.length) {
+    const unknownService = prerequisites.find((prerequisite) => !getVisitorLicenseService(prerequisite.serviceId));
+    if (unknownService) return <ErrorBox message="تعذّر تحديد الخدمات السابقة المطلوبة." />;
+    return <ServicePrerequisiteGate currentServiceTitle={service.title} prerequisites={prerequisites} />;
+  }
   return (
     <>
       <BackLine

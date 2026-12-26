@@ -102,6 +102,7 @@ export function AccountAssetCreatePage() {
         onAddAsset={addCompanyAsset}
         mode="form"
         onAdded={() => setLocation("/account/assets")}
+        onCancel={() => setLocation("/account/assets")}
       />
     </Screen>
   );

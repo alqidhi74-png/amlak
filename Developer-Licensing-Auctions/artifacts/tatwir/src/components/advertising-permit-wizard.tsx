@@ -18,6 +18,7 @@ import { formatFeeBaisa } from "@/lib/tatwir";
 type Props = {
   service: LicenseService;
   companyRecords?: AdvertisingPermitCompanyRecord[];
+  initialCommercialRegister?: string;
   onSubmit: (details: AdvertisingPermitApplicationDetails, file: File) => void;
   isSubmitting?: boolean;
   submitError?: string;
@@ -52,18 +53,17 @@ async function isPdfFile(file: File) {
 export function AdvertisingPermitWizard({
   service,
   companyRecords = advertisingPermitDemoCompanies,
+  initialCommercialRegister,
   onSubmit,
   isSubmitting = false,
   submitError = "",
 }: Props) {
   const [step, setStep] = useState(1);
   const [review, setReview] = useState(false);
-  const [commercialRegister, setCommercialRegister] = useState("");
+  const [commercialRegister, setCommercialRegister] = useState(initialCommercialRegister ?? "");
   const [advertisingMethods, setAdvertisingMethods] = useState<string[]>([]);
   const [surveyNumber, setSurveyNumber] = useState("");
   const [projectId, setProjectId] = useState("");
-  const [unitCounts, setUnitCounts] = useState<EditableAdvertisingUnitCounts>(emptyUnitCounts);
-  const [touchedUnitCounts, setTouchedUnitCounts] = useState<Set<UnitCountKey>>(() => new Set());
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState("");
   const [formError, setFormError] = useState("");
@@ -80,6 +80,9 @@ export function AdvertisingPermitWizard({
   );
   const projectsForSurvey = eligibleProjects.filter((project) => project.surveyNumber === surveyNumber);
   const selectedProject = eligibleProjects.find((project) => project.id === projectId);
+  const unitCounts: EditableAdvertisingUnitCounts = selectedProject
+    ? selectedProject.licensedUnitCounts
+    : emptyUnitCounts;
   const [previewUrl, setPreviewUrl] = useState("");
   const unitCountErrors = useMemo(
     () => validateAdvertisingUnitCounts(unitCounts, selectedProject?.licensedUnitCounts),
@@ -201,8 +204,6 @@ export function AdvertisingPermitWizard({
                   setCommercialRegister(event.target.value);
                   setSurveyNumber("");
                   setProjectId("");
-                   setUnitCounts(emptyUnitCounts);
-                   setTouchedUnitCounts(new Set());
                   setFormError("");
                 }}
                 data-testid="select-advertising-commercial-register"
@@ -251,8 +252,6 @@ export function AdvertisingPermitWizard({
                 onChange={(event) => {
                   setSurveyNumber(event.target.value);
                   setProjectId("");
-                  setUnitCounts(emptyUnitCounts);
-                  setTouchedUnitCounts(new Set());
                   setFormError("");
                 }}
                 data-testid="select-advertising-survey-number"
@@ -268,8 +267,6 @@ export function AdvertisingPermitWizard({
                 disabled={!surveyNumber}
                 onChange={(event) => {
                   setProjectId(event.target.value);
-                  setUnitCounts(emptyUnitCounts);
-                  setTouchedUnitCounts(new Set());
                   setFormError("");
                 }}
                 data-testid="select-advertising-project"
@@ -285,7 +282,7 @@ export function AdvertisingPermitWizard({
 
           {step === 4 && (
             <>
-              <p className="att-format-note">يجب أن تطابق الأعداد الوحدات الواردة في ترخيص المشروع للمرحلة المحددة</p>
+              <p className="att-format-note">تظهر تفاصيل الوحدات تلقائيًا من بيانات المرحلة المعتمدة في ترخيص المشروع.</p>
               <div className="advertising-unit-grid">
                 {unitLabels.map(({ key, label }) => (
                   <label className="advertising-unit-field" key={key}>
@@ -298,28 +295,17 @@ export function AdvertisingPermitWizard({
                       max={selectedProject?.licensedUnitCounts[key] ?? 0}
                       step={1}
                       value={unitCounts[key]}
+                      readOnly
                       aria-label={label}
-                      aria-invalid={touchedUnitCounts.has(key) && Boolean(unitCountErrors[key])}
-                      aria-describedby={touchedUnitCounts.has(key) && unitCountErrors[key] ? `advertising-unit-error-${key}` : `advertising-unit-limit-${key}`}
-                      onChange={(event) => {
-                        const rawValue = event.target.value;
-                        setUnitCounts((current) => ({ ...current, [key]: rawValue === "" ? "" : Number(rawValue) }));
-                        setTouchedUnitCounts((current) => new Set(current).add(key));
-                        setFormError("");
-                      }}
-                      onBlur={() => setTouchedUnitCounts((current) => new Set(current).add(key))}
-                      onKeyDown={(event) => {
-                        if (["-", "+", "e", "E", ".", ","].includes(event.key)) event.preventDefault();
-                      }}
-                      onPaste={(event) => {
-                        if (!/^\d+$/.test(event.clipboardData.getData("text"))) event.preventDefault();
-                      }}
+                      aria-readonly="true"
+                      aria-invalid={Boolean(unitCountErrors[key])}
+                      aria-describedby={unitCountErrors[key] ? `advertising-unit-error-${key}` : `advertising-unit-limit-${key}`}
                       data-testid={`input-advertising-units-${key}`}
                     />
                     <small id={`advertising-unit-limit-${key}`}>
-                      العدد المعتمد في الترخيص: {selectedProject?.licensedUnitCounts[key] ?? 0}
+                      من الترخيص: {selectedProject?.licensedUnitCounts[key] ?? 0}
                     </small>
-                    {touchedUnitCounts.has(key) && unitCountErrors[key] && (
+                    {unitCountErrors[key] && (
                       <small className="advertising-unit-error" id={`advertising-unit-error-${key}`} role="alert">
                         {unitCountErrors[key]}
                       </small>
@@ -475,6 +461,7 @@ export function AdvertisingPermitWizard({
         .advertising-unit-field{display:grid;align-content:start;gap:5px;min-width:0}
         .advertising-unit-field>span{color:#526176;font-size:10px;font-weight:600}
         .advertising-unit-field .ls-input{min-height:38px;padding:7px 9px;font-size:12px}
+        .advertising-unit-field .ls-input[readonly]{background:#f7f3ea;color:#233952;cursor:default}
         .advertising-unit-field small{color:#778193;font-size:9px;line-height:1.4}
         .advertising-unit-field .advertising-unit-error{color:#a0443c}
         .advertising-unit-field .ls-input[aria-invalid="true"]{border-color:#b95248}

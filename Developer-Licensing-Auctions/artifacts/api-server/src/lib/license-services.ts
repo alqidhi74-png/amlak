@@ -35,30 +35,6 @@ const serviceDefinitions: ServiceDefinition[] = [
     source: "https://gov.om/ar/w/get-real-estate-development-activity-license",
   },
   {
-    id: "electricity-approval",
-    kind: "تصريح",
-    title: "اعتماد الطاقة الكهربائية (نماء لتوزيع الكهرباء)",
-    description: "اعتماد الخرائط الكهربائية ضمن مرحلة ترخيص واعتماد المشروع العقاري للبيع على الخارطة بدون وجود إباحة بناء.",
-    eligibility: "لأي طلب يساوي فيه إجمالي الأحمال المطلوبة أو يزيد عن 2.5 ميغاواط.",
-    feeAmountBaisa: 0,
-    processingDuration: "15 يومًا",
-    requirements: [
-      "رسالة موجهة إلى مدير التخطيط توضح إجمالي الحمل المطلوب ومتى يُطلب.",
-      "الخرائط (الرسم التخطيطي).",
-      "جدول الأحمال يوضح متطلبات الطلب لكل محول توزيع (لوحة التوزيع الرئيسية).",
-      "دراسة مستوى الخطأ: مساهمة مستوى العطل عند نقطة الاقتران المشترك (مستوى 3 طور أقصى خطأ في الدائرة القصيرة وفقًا لمعيار IEC60909/2001).",
-      "عامل القدرة المستخدم في دراسة المشروع، وأن يكون متطابقًا مع تحديث OES 04.",
-      "نسبة X/R (إذا كانت متاحة).",
-      "مخطط التخطيط الكهربائي (SLD).",
-    ],
-    attachmentNote: "تُطبّق هذه المستندات على الطلبات التي يساوي فيها إجمالي الأحمال المطلوبة أو يزيد عن 2.5 ميغاواط.",
-    terms: [
-      "ينطبق على أي طلب يساوي فيه إجمالي الأحمال المطلوبة أو يزيد عن 2.5 ميغاواط.",
-      "مراجعة الاشتراطات الفنية المعتمدة لدى نماء لتوزيع الكهرباء.",
-    ],
-    source: "https://tatwir.om/public/applyforservice/6649e93729806f3f790d8603",
-  },
-  {
     id: "project",
     kind: "ترخيص",
     title: "ترخيص مشروع تطوير عقاري مع وجود إباحة البناء",
@@ -231,11 +207,47 @@ const serviceDefinitions: ServiceDefinition[] = [
   },
 ];
 
-export const services = serviceDefinitions.map(s => ({
+export const serviceApplicationOrder = [
+  "practice",
+  "project",
+  "advertising",
+  "local-display",
+  "escrow-license",
+  "international-display",
+  "international-no-sale",
+  "banks-financing-registration",
+  "companies-institutions-registration",
+] as const;
+
+const orderedServiceDefinitions = serviceApplicationOrder.map((id) => {
+  const service = serviceDefinitions.find((item) => item.id === id);
+  if (!service) throw new Error(`Missing service definition: ${id}`);
+  return service;
+});
+
+export const services = orderedServiceDefinitions.map(s => ({
   ...s,
   platformTerms,
   termsVersion: s.termsVersion ?? `intake-2026-12-14-${s.id}-5`,
 }));
+
+export function getPreviousServices(serviceId: string) {
+  const index = serviceApplicationOrder.indexOf(serviceId as (typeof serviceApplicationOrder)[number]);
+  if (index <= 0) return [];
+  return serviceApplicationOrder.slice(0, index).flatMap((previousId) => {
+    const service = services.find((item) => item.id === previousId);
+    return service ? [service] : [];
+  });
+}
+
+export function getPreviousService(serviceId: string) {
+  return getPreviousServices(serviceId).at(-1);
+}
+
+export function getMissingPreviousServices(serviceId: string, submittedServiceIds: Iterable<string>) {
+  const submitted = new Set(submittedServiceIds);
+  return getPreviousServices(serviceId).filter((service) => !submitted.has(service.id));
+}
 
 export const getService = (id: string) => services.find(s => s.id === id);
 export const termsSnapshot = (s: typeof services[number]) => JSON.stringify({

@@ -18,6 +18,7 @@ export * from './licenseRecord';
 export * from './licenseRecordPaymentMode';
 export * from './licenseRecordPaymentStatus';
 export * from './licenseService';
+export * from './submitApplication409';
 export * from './subscription';
 export * from './subscriptionContext';
 export * from './subscriptionInvoice';

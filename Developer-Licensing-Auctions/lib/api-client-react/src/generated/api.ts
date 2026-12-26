@@ -28,6 +28,7 @@ import type {
   HealthStatus,
   LicenseRecord,
   LicenseService,
+  SubmitApplication409,
   SubscriptionContext,
   SubscriptionPaymentInput,
   SubscriptionPaymentResult,
@@ -466,7 +467,7 @@ return customFetch<LicenseRecord>(getSubmitApplicationUrl(),
 
 export const getSubmitApplicationMutationKey = () => ['submitApplication'] as const;
 
-export const getSubmitApplicationMutationOptions = <TError = ErrorType<unknown>,
+export const getSubmitApplicationMutationOptions = <TError = ErrorType<SubmitApplication409>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitApplication>>, TError,SubmitApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof submitApplication>>, TError,SubmitApplicationMutationVariables, TContext> => {
 
@@ -495,10 +496,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SubmitApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof submitApplication>>>
     export type SubmitApplicationMutationBody = BodyType<ApplicationInput>
-    export type SubmitApplicationMutationError = ErrorType<unknown>
+    export type SubmitApplicationMutationError = ErrorType<SubmitApplication409>
     export type SubmitApplicationMutationVariables = {data: BodyType<ApplicationInput>}
 
-    export const useSubmitApplication = <TError = ErrorType<unknown>,
+    export const useSubmitApplication = <TError = ErrorType<SubmitApplication409>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitApplication>>, TError,SubmitApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof submitApplication>>,

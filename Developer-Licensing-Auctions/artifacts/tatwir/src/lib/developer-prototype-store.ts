@@ -15,6 +15,25 @@ export type AttachmentMetadata = {
   attached: boolean;
 };
 
+export type LinkedAuthorityDocument = {
+  key: string;
+  label: string;
+  scope: "asset" | "project";
+  authority: string;
+  referenceNumber: string;
+  issuedAt: string;
+  expiresAt?: string;
+  status: "موثق" | "ساري" | "معتمد";
+};
+
+export type ProjectExecutionPhase = {
+  phaseNumber: number;
+  phaseName: string;
+  startDate: string;
+  endDate: string;
+  costOmr: string;
+};
+
 export type DemoDelegate = {
   civilId: string;
   fullNameAr: string;
@@ -115,6 +134,8 @@ export type ProjectLicenseFormData = {
   currentPhaseNumber: number;
   phaseUnitsCount: number;
   bankName: string;
+  executionPhases: ProjectExecutionPhase[];
+  linkedDocuments?: LinkedAuthorityDocument[];
   attachments: Record<string, AttachmentMetadata>;
   acceptedDeclaration: boolean;
 };
@@ -355,14 +376,16 @@ export const demoOmanBanks = [
 ];
 
 export const PROJECT_BASE_ATTACHMENTS = [
-  { key: "building_permit", label: "إباحة بناء سارية المفعول" },
+  { key: "building_permit", label: "ترخيص البناء (إباحة بناء سارية المفعول)" },
   { key: "municipality_maps", label: "الخرائط المعتمدة من البلدية" },
   { key: "offplan_contract", label: "نموذج عقد البيع على الخارطة بين المطور والمشتري" },
-  { key: "consultant_agreement", label: "اتفاقية الاستشاري المشرف على تنفيذ المشروع" },
+  { key: "consultant_agreement", label: "اتفاقية الاستشاري لتنفيذ المشروع" },
   { key: "consultant_plan", label: "خطة تنفيذ المشروع من الاستشاري" },
   { key: "land_valuation", label: "تثمين الأرض" },
   { key: "joint_property_system", label: "نظام إدارة العقار المشترك" },
 ] as const;
+
+const PROJECT_LINKED_ATTACHMENT_KEYS = new Set(["building_permit", "municipality_maps"]);
 
 export function getTenureAttachmentRequirement(tenureType: LandTenureType): { key: string; label: string } {
   if (tenureType === "ملكية") {
@@ -374,8 +397,113 @@ export function getTenureAttachmentRequirement(tenureType: LandTenureType): { ke
   return { key: "development_agreement", label: "اتفاقية التطوير العقاري الموثقة" };
 }
 
+export function getLinkedProjectAttachments(tenureType: LandTenureType) {
+  return [
+    getTenureAttachmentRequirement(tenureType),
+    ...PROJECT_BASE_ATTACHMENTS.filter((doc) => PROJECT_LINKED_ATTACHMENT_KEYS.has(doc.key)),
+  ];
+}
+
+type LinkedAuthorityDocumentData = Omit<LinkedAuthorityDocument, "key" | "label" | "scope">;
+
+const DEMO_ASSET_AUTHORITY_DOCUMENTS: Record<string, Record<string, LinkedAuthorityDocumentData>> = {
+  "land-bousher-101": {
+    ownership_deed: {
+      authority: "وزارة الإسكان والتخطيط العمراني",
+      referenceNumber: "TD-MCT-412-2026",
+      issuedAt: "2026-01-15",
+      status: "موثق",
+    },
+  },
+  "land-seeb-205": {
+    usufruct_contract: {
+      authority: "وزارة الإسكان والتخطيط العمراني",
+      referenceNumber: "UF-MCT-819-2026",
+      issuedAt: "2026-02-09",
+      expiresAt: "2046-02-08",
+      status: "ساري",
+    },
+  },
+  "land-sohar-309": {
+    development_agreement: {
+      authority: "وزارة الإسكان والتخطيط العمراني",
+      referenceNumber: "DA-NB-156-2026",
+      issuedAt: "2026-04-21",
+      expiresAt: "2036-04-20",
+      status: "ساري",
+    },
+  },
+};
+
+const DEMO_PROJECT_AUTHORITY_DOCUMENTS: Record<string, Record<string, LinkedAuthorityDocumentData>> = {
+  "tpl-sama-residences": {
+    building_permit: {
+      authority: "بلدية مسقط",
+      referenceNumber: "BP-BSH-2026-184",
+      issuedAt: "2026-02-12",
+      expiresAt: "2027-02-11",
+      status: "ساري",
+    },
+    municipality_maps: {
+      authority: "بلدية مسقط",
+      referenceNumber: "MAP-BSH-412-2026",
+      issuedAt: "2026-02-10",
+      status: "معتمد",
+    },
+  },
+  "tpl-alwaha-villas": {
+    building_permit: {
+      authority: "بلدية مسقط",
+      referenceNumber: "BP-SEB-2026-271",
+      issuedAt: "2026-03-18",
+      expiresAt: "2027-03-17",
+      status: "ساري",
+    },
+    municipality_maps: {
+      authority: "بلدية مسقط",
+      referenceNumber: "MAP-SEB-819-2026",
+      issuedAt: "2026-03-14",
+      status: "معتمد",
+    },
+  },
+  "tpl-sohar-plaza": {
+    building_permit: {
+      authority: "بلدية صحار",
+      referenceNumber: "BP-SOH-2026-093",
+      issuedAt: "2026-06-22",
+      expiresAt: "2027-06-21",
+      status: "ساري",
+    },
+    municipality_maps: {
+      authority: "بلدية صحار",
+      referenceNumber: "MAP-SOH-156-2026",
+      issuedAt: "2026-06-19",
+      status: "معتمد",
+    },
+  },
+};
+
+export function getLinkedProjectDocumentRecords(
+  asset: CompanyAsset,
+  project?: CompanyProject,
+): Array<{ key: string; label: string; scope: "asset" | "project"; record?: LinkedAuthorityDocument }> {
+  return getLinkedProjectAttachments(asset.tenureType).map((document) => {
+    const scope = document.key === "building_permit" || document.key === "municipality_maps"
+      ? "project" as const
+      : "asset" as const;
+    const source = scope === "asset"
+      ? DEMO_ASSET_AUTHORITY_DOCUMENTS[asset.id]?.[document.key]
+      : project ? DEMO_PROJECT_AUTHORITY_DOCUMENTS[project.id]?.[document.key] : undefined;
+    return {
+      ...document,
+      scope,
+      record: source ? { ...document, scope, ...source } : undefined,
+    };
+  });
+}
+
 export function getRequiredProjectAttachments(tenureType: LandTenureType) {
-  return [getTenureAttachmentRequirement(tenureType), ...PROJECT_BASE_ATTACHMENTS];
+  return PROJECT_BASE_ATTACHMENTS.filter((doc) => !PROJECT_LINKED_ATTACHMENT_KEYS.has(doc.key));
 }
 
 export function getProjectSelectionErrors(

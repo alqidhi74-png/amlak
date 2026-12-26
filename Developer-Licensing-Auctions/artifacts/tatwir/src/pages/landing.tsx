@@ -4,16 +4,18 @@ import {
   ArrowRight,
   ArrowLeft,
   AtSign,
+  Building2,
   Bell,
+  BriefcaseBusiness,
   ChevronRight,
   ClipboardList,
-  FileCheck2,
   Gavel,
   Home,
   Landmark,
-  Layers,
+  Mail,
   MapPin,
   Phone,
+  ShieldCheck,
   Sparkles,
   User,
   X,
@@ -30,38 +32,44 @@ const platformServices = [
   {
     key: "licenses",
     title: "التراخيص والتصاريح",
-    icon: FileCheck2,
+    icon: ShieldCheck,
     destination: "licenses",
+    tone: "gold",
   },
   {
     key: "projects",
     title: "المشاريع",
-    icon: Layers,
+    icon: Building2,
     destination: "projects",
+    tone: "navy",
   },
   {
     key: "auctions",
     title: "المزادات (البيع وحق الانتفاع)",
     icon: Gavel,
     destination: "auctions",
+    tone: "sage",
   },
   {
     key: "choose-invest",
     title: "اختر واستثمر",
     icon: Landmark,
     destination: "official-investment",
+    tone: "gold",
   },
   {
     key: "opportunities",
     title: "الفرص الاستثمارية",
-    icon: Layers,
+    icon: BriefcaseBusiness,
     destination: "official-opportunity",
+    tone: "navy",
   },
   {
     key: "suggest-project",
     title: "اقترح مشروعك",
     icon: Sparkles,
     destination: "gate",
+    tone: "sage",
   },
 ];
 
@@ -80,6 +88,8 @@ type FeaturedProject = {
   summary: string;
   description?: string;
   developer?: string;
+  developerPhone: string;
+  developerEmail: string;
   escrowAccount?: string;
   bank?: string;
   units?: ProjectUnit[];
@@ -99,6 +109,8 @@ const featuredProjects: FeaturedProject[] = [
     summary: "نموذج عمراني لمجتمع الأعمال، في موقع حيوي بين الخوض والحيل.",
     description: "مجمّع البركات .. نموذج عمراني لمجتمع الأعمال.\nيتفرد مشروع مجمّع البركات بموقع حيوي يتوسط مدينتي الخوض والحيل المزدهرتين بالإعمار والأعمال على شارع البركات الحيوي.\nمجمّع البركات مشروع سكني تجاري يتكون من 9 طوابق و 9 محلات تجارية و 28 وحدة سكنية ومكتبية.",
     developer: "أسوار للتطوير العقاري",
+    developerPhone: "+968 0000 0001",
+    developerEmail: "contact.souwar@example.com",
     escrowAccount: "70101001140903",
     bank: "صحار الإسلامي",
   },
@@ -115,6 +127,8 @@ const featuredProjects: FeaturedProject[] = [
     summary: "مشروع سكني وتجاري يضم ٥٤ شقة و٦ محلات تجارية، مع مرافق سكنية وترفيهية وموقع قريب من جامعة السلطان قابوس.",
     description: "مشروع «مدى الخوض» من شركة وطن للتطوير العقاري، مشروع سكني وتجاري يقع في الخوض بمحافظة مسقط، ويضم ٥٤ شقة سكنية موزعة على ٩ طوابق، بواقع ٦ شقق في كل طابق، بالإضافة إلى ٦ محلات تجارية في الطابق الأرضي.\n\nتتميز الشقق بتصميم عصري ومساحات متنوعة وتوزيع عملي وشرفات أنيقة، فيما توفر المحلات خيارات متعددة للأنشطة التجارية والخدمية.\n\nويضم المشروع مرافق تشمل مسبحاً وصالة رياضية وملعب بادل وجلسات على السطح وحديقة للشواء ومواقف خارجية، لتوفير تجربة سكنية تجمع بين الراحة والترفيه.\n\nويمتاز موقع المشروع بقربه من جامعة السلطان قابوس، ولولو البندر، وبرج الصحوة، مع سهولة الوصول إلى مطار مسقط الدولي.",
     developer: "وطن للتطوير العقاري",
+    developerPhone: "+968 0000 0002",
+    developerEmail: "contact.nawa@example.com",
     escrowAccount: "01616141997004",
     bank: "Dhofar Islamic Bank",
     units: [{
@@ -134,6 +148,8 @@ const featuredProjects: FeaturedProject[] = [
       img("company-license-villas.jpg"),
     ],
     summary: "مجمع سكني متكامل مع مرافق خدمية ومساحات خضراء.",
+    developerPhone: "+968 0000 0003",
+    developerEmail: "contact.ruba-bousher@example.com",
   },
   {
     id: "batina-front",
@@ -146,6 +162,8 @@ const featuredProjects: FeaturedProject[] = [
       img("company-license-city.jpg"),
     ],
     summary: "مشروع تطوير متعدد الاستخدامات يجمع الوحدات التجارية والسكنية بإطلالة ساحلية.",
+    developerPhone: "+968 0000 0004",
+    developerEmail: "contact.marafi-barka@example.com",
   },
   {
     id: "qurum-heights",
@@ -158,6 +176,8 @@ const featuredProjects: FeaturedProject[] = [
       img("company-investment-urban.jpg"),
     ],
     summary: "فلل سكنية حديثة مصممة وفق معايير البناء والاستدامة في سلطنة عُمان.",
+    developerPhone: "+968 0000 0005",
+    developerEmail: "contact.juman-qurum@example.com",
   },
 ];
 
@@ -170,7 +190,7 @@ function ProjectDetailOverlay({
   onBack: () => void;
   onRequest: () => void;
 }) {
-  const [tab, setTab] = useState<"description" | "location" | "photos">("description");
+  const [tab, setTab] = useState<"description" | "location" | "photos" | "contact">("description");
   const [photoIndex, setPhotoIndex] = useState(0);
   const activePhoto = project.images[photoIndex] ?? project.images[0];
   const locationQuery = project.id === "nawa"
@@ -199,6 +219,7 @@ function ProjectDetailOverlay({
           <button type="button" role="tab" aria-selected={tab === "description"} className={tab === "description" ? "active" : ""} onClick={() => setTab("description")}>الوصف</button>
           <button type="button" role="tab" aria-selected={tab === "location"} className={tab === "location" ? "active" : ""} onClick={() => setTab("location")}>الموقع</button>
           <button type="button" role="tab" aria-selected={tab === "photos"} className={tab === "photos" ? "active" : ""} onClick={() => setTab("photos")}>الصور</button>
+          <button type="button" role="tab" aria-selected={tab === "contact"} className={tab === "contact" ? "active" : ""} onClick={() => setTab("contact")}>التواصل</button>
         </div>
 
         {tab === "description" && (
@@ -274,6 +295,27 @@ function ProjectDetailOverlay({
             </div>
           </div>
         )}
+
+        {tab === "contact" && (
+          <div className="th-project-detail-content" role="tabpanel" aria-label={`التواصل حول ${project.title}`}>
+            <article className="th-project-info-card th-project-contact-heading">
+              <Building2 size={20} aria-hidden="true" />
+              <div>
+                <strong>{project.developer ?? `المطور العقاري لمشروع ${project.title}`}</strong>
+                <span>تواصل بخصوص المشروع</span>
+              </div>
+            </article>
+            <a className="th-project-contact-link" href={`tel:${project.developerPhone.replace(/[^\d+]/g, "")}`}>
+              <Phone size={18} aria-hidden="true" />
+              <span><small>رقم المطور العقاري</small><b dir="ltr">{project.developerPhone}</b></span>
+            </a>
+            <a className="th-project-contact-link" href={`mailto:${project.developerEmail}`}>
+              <Mail size={18} aria-hidden="true" />
+              <span><small>بريد شركة التطوير العقاري</small><b dir="ltr">{project.developerEmail}</b></span>
+            </a>
+            <p className="th-project-contact-demo-note">بيانات افتراضية للعرض فقط، وليست بيانات تواصل حقيقية.</p>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -334,6 +376,11 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
   const [, setLocation] = useLocation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const projectsRef = useRef<HTMLDivElement>(null);
+  const projectSetRef = useRef<HTMLDivElement>(null);
+  const projectTrackRef = useRef<HTMLDivElement>(null);
+  const projectCycleWidthRef = useRef(0);
+  const projectSlideIndexRef = useRef(0);
+  const [projectCycleWidth, setProjectCycleWidth] = useState(0);
   const [projectSlideIndex, setProjectSlideIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState<FeaturedProject | null>(null);
   const [guestTab, setGuestTab] = useState("home");
@@ -350,7 +397,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
   } | null>(null);
 
   useEffect(() => {
-    if (selectedProject) return;
+    if (selectedProject || guestCategory !== "home" || guestTab !== "home") return;
     const element = projectsRef.current;
     if (!element) return;
     const update = () => {
@@ -362,11 +409,113 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
         const candidateDistance = Math.abs(card.getBoundingClientRect().right - edge);
         return candidateDistance < nearestDistance ? candidate : nearest;
       }, 0);
-      setProjectSlideIndex(index);
+      const activeIndex = Number(cards[index].dataset.projectIndex) % featuredProjects.length;
+      if (projectSlideIndexRef.current !== activeIndex) {
+        projectSlideIndexRef.current = activeIndex;
+        setProjectSlideIndex(activeIndex);
+      }
     };
     element.addEventListener("scroll", update, { passive: true });
     return () => element.removeEventListener("scroll", update);
-  }, [selectedProject]);
+  }, [guestCategory, guestTab, selectedProject]);
+
+  useEffect(() => {
+    if (guestCategory !== "home" || guestTab !== "home") return;
+    const viewport = projectsRef.current;
+    const firstSet = projectSetRef.current;
+    const track = projectTrackRef.current;
+    if (!viewport || !firstSet || !track) return;
+
+    const updateCycleWidth = () => {
+      const setWidth = firstSet.getBoundingClientRect().width;
+      const trackGap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
+      const nextCycleWidth = setWidth + trackGap;
+      if (!nextCycleWidth) return;
+
+      const previousCycleWidth = projectCycleWidthRef.current;
+      projectCycleWidthRef.current = nextCycleWidth;
+      setProjectCycleWidth(nextCycleWidth);
+      viewport.scrollLeft = previousCycleWidth
+        ? nextCycleWidth + (viewport.scrollLeft - previousCycleWidth)
+        : nextCycleWidth;
+    };
+
+    updateCycleWidth();
+    const observer = new ResizeObserver(updateCycleWidth);
+    observer.observe(viewport);
+    observer.observe(firstSet);
+    return () => observer.disconnect();
+  }, [guestCategory, guestTab]);
+
+  useEffect(() => {
+    if (selectedProject || guestCategory !== "home" || guestTab !== "home" || projectCycleWidth <= 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const viewport = projectsRef.current;
+    if (!viewport) return;
+
+    let frameId = 0;
+    let previousTime = 0;
+    let pointerIsDown = false;
+    const speedPixelsPerSecond = 34;
+    const advance = (time: number) => {
+      if (previousTime && !pointerIsDown) {
+        const elapsedSeconds = Math.min((time - previousTime) / 1000, 0.05);
+        const nextScrollLeft = viewport.scrollLeft - speedPixelsPerSecond * elapsedSeconds;
+        viewport.scrollLeft = nextScrollLeft <= 0
+          ? projectCycleWidth + nextScrollLeft
+          : nextScrollLeft;
+      }
+      previousTime = time;
+      frameId = window.requestAnimationFrame(advance);
+    };
+    const handlePointerDown = () => { pointerIsDown = true; };
+    const handlePointerUp = () => { pointerIsDown = false; previousTime = 0; };
+    viewport.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    frameId = window.requestAnimationFrame(advance);
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      viewport.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [guestCategory, guestTab, projectCycleWidth, selectedProject]);
+
+  const renderProjectCards = (duplicate: boolean) => featuredProjects.map((project, index) => {
+    const imageIndex = 0;
+    return (
+      <button
+        key={`${duplicate ? "duplicate-" : ""}${project.id}`}
+        type="button"
+        className="th-project-card"
+        data-project-index={index}
+        data-testid={duplicate ? undefined : `card-project-${project.id}`}
+        tabIndex={duplicate ? -1 : undefined}
+        aria-label={`تفاصيل مشروع ${project.title}`}
+        onClick={() => {
+          setGuestTab("home");
+          setSelectedProject(project);
+        }}
+      >
+        <div className="th-project-media">
+          <img
+            key={`${project.id}-${imageIndex}`}
+            className="th-project-image"
+            src={project.images[imageIndex]}
+            alt=""
+          />
+          <span className="th-project-status"><BadgeCheck size={12} aria-hidden="true" />مشروع مرخص</span>
+          <div className="th-project-overlay">
+            <strong>{project.title}</strong>
+            <span><MapPin size={12} aria-hidden="true" />{project.location}</span>
+          </div>
+        </div>
+      </button>
+    );
+  });
 
   function openGate(title: string, body?: string) {
     if (authenticated) {
@@ -425,8 +574,8 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
             {guestTab === "contact" ? (
               <strong className="th-contact-page-title">تواصل معنا</strong>
             ) : (
-              <Link href="/" className="th-brand" aria-label="تطوير للتطوير والاستثمار العقاري" onClick={() => { setGuestCategory("home"); setSelectedLicenseServiceId(null); }}>
-                <strong>تطوير</strong>
+              <Link href="/" className="th-brand" aria-label="إعمار للتطوير والاستثمار العقاري" onClick={() => { setGuestCategory("home"); setSelectedLicenseServiceId(null); }}>
+                <strong>إعمار</strong>
                 <span>للتطوير والاستثمار العقاري</span>
               </Link>
             )}
@@ -475,9 +624,9 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
               />
             ) : (
               <section className="th-category-view" data-testid={`view-category-${guestCategory}`}>
-                <div className="th-category-kicker">خدمات تطوير</div>
+                <div className="th-category-kicker">خدمات إعمار</div>
                 <h1>المزادات</h1>
-                <p className="th-category-intro">يمكنك استعراض المعلومات الرسمية دون تسجيل دخول. لا تعرض تطوير إعلانات مزادات مباشرة ولا تستقبل طلبات مشاركة حكومية.</p>
+                <p className="th-category-intro">يمكنك استعراض المعلومات الرسمية دون تسجيل دخول. لا تعرض إعمار إعلانات مزادات مباشرة ولا تستقبل طلبات مشاركة حكومية.</p>
                 <div className="th-category-options">
                   <button className="th-category-item" type="button" onClick={() => setInfoSheet({
                     title: "مزادات البيع",
@@ -510,36 +659,14 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
             </div>
 
             <div className="th-projects-list" ref={projectsRef} data-testid="carousel-projects" aria-label="المشاريع المرخصة">
-              {featuredProjects.map((project) => {
-                const imageIndex = 0;
-                return (
-                <button
-                  key={project.id}
-                  type="button"
-                  className="th-project-card"
-                  data-testid={`card-project-${project.id}`}
-                  aria-label={`تفاصيل مشروع ${project.title}`}
-                  onClick={() => {
-                    setGuestTab("home");
-                    setSelectedProject(project);
-                  }}
-                >
-                  <div className="th-project-media">
-                    <img
-                      key={`${project.id}-${imageIndex}`}
-                      className="th-project-image"
-                      src={project.images[imageIndex]}
-                      alt=""
-                    />
-                    <span className="th-project-status"><BadgeCheck size={12} aria-hidden="true" />مشروع مرخص</span>
-                    <div className="th-project-overlay">
-                      <strong>{project.title}</strong>
-                      <span><MapPin size={12} aria-hidden="true" />{project.location}</span>
-                    </div>
-                  </div>
-                </button>
-                );
-              })}
+              <div className="th-projects-track" ref={projectTrackRef}>
+                <div className="th-projects-set" ref={projectSetRef}>
+                  {renderProjectCards(false)}
+                </div>
+                <div className="th-projects-set" aria-hidden="true">
+                  {renderProjectCards(true)}
+                </div>
+              </div>
             </div>
             <div className="th-project-indicators" role="group" aria-label="التنقل بين المشاريع">
               {featuredProjects.map((project, index) => (
@@ -547,8 +674,14 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
                   aria-label={`عرض ${project.title}`} aria-current={projectSlideIndex === index ? "true" : undefined}
                   data-testid={`button-project-indicator-${project.id}`}
                   onClick={() => {
-                    const card = projectsRef.current?.querySelectorAll<HTMLElement>(".th-project-card")[index];
-                    card?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+                    const viewport = projectsRef.current;
+                    const firstSet = projectSetRef.current;
+                    const firstCard = firstSet?.querySelector<HTMLElement>(".th-project-card");
+                    const targetCard = firstSet?.querySelectorAll<HTMLElement>(".th-project-card")[index];
+                    if (viewport && firstCard && targetCard) {
+                      viewport.scrollLeft = targetCard.getBoundingClientRect().left - firstCard.getBoundingClientRect().left;
+                    }
+                    projectSlideIndexRef.current = index;
                     setProjectSlideIndex(index);
                   }} />
               ))}
@@ -569,7 +702,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
                   <button
                     key={service.key}
                     type="button"
-                    className={`th-service-card${service.key === "suggest-project" ? " th-service-card-suggest" : ""}`}
+                    className={`th-service-card th-service-card--${service.tone}${service.key === "suggest-project" ? " th-service-card-suggest" : ""}`}
                     data-testid={`button-service-${service.key}`}
                     onClick={() => {
                       if (service.destination === "projects") {
@@ -583,17 +716,18 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
                       if (service.destination === "licenses" || service.destination === "auctions") {
                         openCategory(service.destination);
                       } else if (service.destination === "official-investment") {
-                        setInfoSheet({ title: service.title, body: "راجع وصف الخدمة والاشتراطات المنشورة في البوابة الحكومية. لا تُرسل تطوير طلبات مشاركة في هذه الخدمة.", officialHref: "https://gov.om/w/request-a-usufruct-contract-in-tatweer-platform-" });
+                        setInfoSheet({ title: service.title, body: "راجع وصف الخدمة والاشتراطات المنشورة في البوابة الحكومية. لا تُرسل إعمار طلبات مشاركة في هذه الخدمة.", officialHref: "https://gov.om/w/request-a-usufruct-contract-in-tatweer-platform-" });
                       } else if (service.destination === "official-opportunity") {
-                        setInfoSheet({ title: service.title, body: "راجع وصف الفرصة والاشتراطات المنشورة في البوابة الحكومية. لا تُرسل تطوير طلبات مشاركة في هذه الخدمة.", officialHref: "https://gov.om/w/get-a-usufruct-contract-for-investment-opportunities" });
+                        setInfoSheet({ title: service.title, body: "راجع وصف الفرصة والاشتراطات المنشورة في البوابة الحكومية. لا تُرسل إعمار طلبات مشاركة في هذه الخدمة.", officialHref: "https://gov.om/w/get-a-usufruct-contract-for-investment-opportunities" });
                       } else {
-                        setInfoSheet({ title: service.title, body: "راجع الدليل الرسمي للوزارة لمعرفة الشروط والإجراءات. لا تستقبل تطوير مقترحات مشاريع عبر هذا العرض.", officialHref: "https://gov.om/ar" });
+                        setInfoSheet({ title: service.title, body: "راجع الدليل الرسمي للوزارة لمعرفة الشروط والإجراءات. لا تستقبل إعمار مقترحات مشاريع عبر هذا العرض.", officialHref: "https://gov.om/ar" });
                       }
                     }}
                     aria-label={service.title}
                   >
                     <span className="th-service-icon" aria-hidden="true"><Icon size={18} /></span>
                     <span className="th-service-copy"><strong>{service.title}</strong></span>
+                    <span className="th-service-arrow" aria-hidden="true"><ArrowLeft size={13} /></span>
                   </button>
                 );
               })}
@@ -677,7 +811,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
               setGuestCategory("home");
               setSelectedLicenseServiceId(null);
               setInfoSheet({
-                title: "حسابك في تطوير",
+                title: "حسابك في إعمار",
                 body: "سجّل الدخول أو أنشئ حساباً للوصول إلى ملفك وخدمات المنصة.",
                 showLogin: true,
                 showRegister: true,
