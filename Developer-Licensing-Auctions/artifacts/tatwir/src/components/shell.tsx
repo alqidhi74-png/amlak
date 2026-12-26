@@ -6,6 +6,7 @@ import { usePrototypeSession } from "@/lib/prototype-session";
 import { NotificationBell, NotificationCenter } from "./company-home/_shared/LicenseFlowUI";
 import { PrototypeNotificationBell, PrototypeNotificationCenter } from "./prototype-notifications";
 import { PrototypeNotificationToast } from "./prototype-notification-toast";
+import { PrototypeAutoFill } from "./prototype-auto-fill";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -76,6 +77,7 @@ export function Screen({
           </div>
         </header>
         <section ref={ref} className="ls-main" key={location}>{children}</section>
+        {isPrototypeOnly && /^\/services\/[^/]+\/apply$/.test(location) && <PrototypeAutoFill contentRef={ref} location={location} />}
         {tabs && <TabBar />}
         {overlay}
         {isSignedIn && notificationOpen && (isPrototypeOnly ? (

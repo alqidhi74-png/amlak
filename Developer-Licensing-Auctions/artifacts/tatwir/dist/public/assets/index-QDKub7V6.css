@@ -230,3 +230,11 @@ html body:has(#root) { background:#F8F5EF; }
 #root .th-topbar:has(.th-brand) .th-top-back { inset-inline-start:0; top:39px; transform:none; }
 #root .th-topbar:has(.th-brand) .th-top-actions { inset-inline-end:0; top:0; transform:none; }
 @media(max-height:700px){#root .welcome-ministry-logo{height:34px}#root .ls-header .ls-header-back{top:33px}#root .ls-screen--compact-application .ls-header{height:88px}}
+
+
+/* Same demonstration shortcut as the owners association; hidden on read-only steps. */
+#root .dev-demofill-wrap{position:absolute;left:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:12;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;max-width:calc(100% - 24px)}
+#root .dev-demofill{pointer-events:auto;display:flex;align-items:center;gap:6px;background:#C99A38;color:#fff;border:0;border-radius:999px;padding:8px 13px;min-height:36px;font:700 12.5px/1.4 "IBM Plex Sans Arabic",sans-serif;box-shadow:0 6px 16px rgba(13,37,64,.35);cursor:pointer}
+#root .dev-demofill:disabled{opacity:.75;cursor:wait}
+#root .dev-demofill:focus-visible{outline:2px solid #0D2540;outline-offset:2px}
+#root .dev-demofill-status{pointer-events:none;background:#0D2540;color:#fff;border-radius:12px;padding:7px 11px;box-shadow:0 6px 16px rgba(13,37,64,.2);font-size:12px;font-weight:600}
