@@ -1282,19 +1282,59 @@ function getReq(rid){                                         // a real request,
 /* ================= card expiry alerts & verification ================= */
 const dayTxt=n=>n===1?'يوم واحد':n===2?'يومين':n<=10?n+' أيام':n+' يوماً';
 const cardRec=no=>no===DEMO_CARD?getReq('demo'):S.requests.find(r=>r.cardNo===no&&r.status==='done')||null;
-function cardState(r){if(!r)return {st:'none'};if(r.revoked)return {st:'revoked'};const d=Math.ceil((new Date(expiryOf(r))-Date.now())/DAY);return {st:d<0?'expired':d<=30?'soon':'valid',days:d}}
-const allCards=()=>S.requests.filter(r=>r.status==='done'&&r.cardNo&&!r.revoked).concat(store.get('demoIssued',null)?[getReq('demo')]:[]);
+function cardState(r){if(!r)return {st:'none'};if(r.revoked)return {st:'revoked'};if(r.renewedTo)return {st:'renewed'};const d=Math.ceil((new Date(expiryOf(r))-Date.now())/DAY);return {st:d<0?'expired':d<=30?'soon':'valid',days:d}}
+const allCards=()=>S.requests.filter(r=>r.status==='done'&&r.cardNo&&!r.revoked&&!r.renewedTo).concat(store.get('demoIssued',null)?[getReq('demo')]:[]);
 /* Manager renewal decision is tied to the current association card. */
 const renewalDeclined=A=>!!(A&&A.renewalDecision&&A.renewalDecision.cardNo===A.cardNo&&A.renewalDecision.manager===A.manager.civil&&A.renewalDecision.choice==='decline');
 function expiryAssociation(cardNo){
   const A=S.assoc.find(a=>a.cardNo===cardNo);
-  return A&&A.manager.civil===meCiv()?A:null;
+  return A&&A.manager.civil===meCiv()&&(actingAs()!=='company'||coRole())?A:null;
+}
+/* Renewals remain tied to the association's current card and its current manager. */
+function renewalVoteFor(A){
+  return A&&S.votes.filter(v=>v.type==='renew'&&v.b===A.building&&v.renewalCard===A.cardNo&&v.cand?.uid===A.manager.civil&&['open','approved'].includes(v.status)).slice(-1)[0];
+}
+function approvedRenewal(v,A){
+  return !!(v&&A&&v.type==='renew'&&v.status==='approved'&&v.b===A.building&&v.renewalCard===A.cardNo&&v.cand?.uid===A.manager.civil&&tally(v).yes>=QUORUM&&!renewalDeclined(A));
+}
+const renewalRequest=v=>v&&S.requests.find(r=>r.svc==='renew'&&r.renewalVote===v.id&&r.status!=='rejected');
+function renewalApplyOK(v,A,rid){
+  return !!(S.user&&A&&expiryAssociation(A.cardNo)&&approvedRenewal(v,A)&&(!renewalRequest(v)||renewalRequest(v).id===rid));
+}
+function openRenewalVote(cardNo){
+  if(!S.user)return oaLoginFirst();
+  const A=expiryAssociation(cardNo),r=cardRec(cardNo);
+  if(!A||!r||r.revoked||renewalDeclined(A)||!['soon','expired'].includes(cardState(r).st))return toast('لا يمكن تجديد هذه البطاقة الآن');
+  const v=renewalVoteFor(A);
+  if(v){if(v.status==='approved'&&!renewalRequest(v))return openRenewalApply(v.id);
+    if(renewalRequest(v))return toast('تم تقديم طلب التجديد مسبقاً');
+    return go({s:'voteRes',a:{id:v.id,view:'owner'}})}
+  if(S.votes.some(v=>v.b===A.building&&v.type==='mgr'&&v.status==='open'))return toast('يوجد تصويت ترشيح مفتوح لهذه الجمعية');
+  S.modal=null;S.root='main';S.tab='home';S.core='oa';
+  cformInit('renewal',A.building);S.cform.renewalCard=A.cardNo;S.cform.renewChoice='';
+  S.stack=[{s:'oa'}];return go({s:'nominate'});
+}
+function openRenewalApply(vid){
+  const v=S.votes.find(x=>x.id===vid),A=v&&assocOf(v.b);
+  if(!renewalApplyOK(v,A))return toast('يتطلب التجديد موافقة الملاك على إعادة الترشيح، ولم يُقدّم الطلب مسبقاً');
+  S.renewBuilding=A.building;S.units=bld(A.building).units.length;
+  S.files={minutes:`${v.ref} · ${v.title}`};S.filesV={minutes:v.id};
+  S.modal=null;S.root='main';S.core='oa';S.tab='home';S.detailTab='fees';
+  S.stack=[{s:'oa'},{s:'detail',a:'renew'}];return go({s:'attach',a:'renew'});
+}
+function renewalProgressHTML(A){
+  const v=renewalVoteFor(A);if(!v)return '';
+  const r=renewalRequest(v);
+  if(r)return '<div class="note" style="margin-top:8px">تم تقديم طلب تجديد البطاقة.</div>';
+  if(v.status==='approved')return `<button class="btn" style="margin-top:8px" data-renew-apply="${v.id}">${icon('card')}استكمال تجديد بطاقة المدير</button>`;
+  return `<button class="btn ghost" style="margin-top:8px" data-vote="${v.id}:owner">${icon('vote')}متابعة تصويت إعادة الترشيح</button>`;
 }
 function renewalActionHTML(cardNo){
   const A=expiryAssociation(cardNo), r=cardRec(cardNo);
   if(!A||!r||r.revoked)return '';
   if(renewalDeclined(A))return '<div class="note" style="margin-top:8px">تم إشعار الوزارة بعدم رغبتك في التجديد.</div>';
   if(!['soon','expired'].includes(cardState(r).st))return '';
+  const progress=renewalProgressHTML(A);if(progress)return progress;
   if(S.pendingRenewalDecline===cardNo)return `<div class="oa-inline-confirm" role="group" aria-label="تأكيد عدم التجديد">
     <p>هل تؤكد عدم رغبتك في الاستمرار؟ سيتم إشعار موظف الوزارة.</p>
     <button class="btn" data-renew-decline-confirm="${esc(cardNo)}">تأكيد عدم التجديد</button>
@@ -1310,6 +1350,7 @@ function declineRenewal(cardNo){
   const A=expiryAssociation(cardNo),r=cardRec(cardNo);
   if(!S.user||!A||!r||r.revoked||!['soon','expired'].includes(cardState(r).st))return toast('لا يمكن اتخاذ هذا القرار لهذه البطاقة');
   if(renewalDeclined(A))return toast('تم إشعار الوزارة مسبقاً');
+  if(renewalVoteFor(A))return toast('يوجد تصويت أو طلب تجديد قائم لهذه البطاقة');
   A.renewalDecision={choice:'decline',cardNo,manager:A.manager.civil,at:new Date().toISOString(),expiredNotified:cardState(r).st==='expired'};
   store.set('assoc_v1',S.assoc);notifyMinistryRenewal(A,A.renewalDecision.expiredNotified);
   toast('تم إشعار موظف الوزارة بعدم رغبتك في التجديد');S.noAnim=true;return render();
@@ -1330,6 +1371,7 @@ function checkExpiry(force){
   store.set('expSent',sent); return n>0;
 }
 function expiryBanner(r){
+  if(r?.renewedTo)return `<div class="note">تم تجديد هذه البطاقة وإصدار بطاقة جديدة.</div>`;
   if(r&&r.revoked) return `<div class="err expbar">${icon('xmark')}<span>منتهية – تم تغيير المدير</span></div>`;
   const s=cardState(r); if(!r||s.st==='valid') return '';
   const A=expiryAssociation(r.cardNo);
@@ -1500,7 +1542,7 @@ function cformInit(mode,bid){
 }
 /* candidate form; `own` = the candidate is the logged-in user (ministry path) */
 function candFields(F,own){
-  const who = own
+  const who = F.mode==='renewal'?`<label class="fld"><span>المرشح لإعادة الإدارة</span><select data-bind="cform.renewChoice" data-rerender><option value="">${mgrIsCo(assocOf(F.b).manager)?'اختر شركتك':'اختر اسمك'}</option><option value="${esc(assocOf(F.b).manager.civil)}" ${F.renewChoice===assocOf(F.b).manager.civil?'selected':''}>${esc(assocOf(F.b).manager.name)}</option></select></label>`:own
     ? `<label class="fld"><span>اسم المرشح</span><input type="text" data-bind="cform.name" value="${esc(F.name)}" placeholder="الاسم الكامل"></label>
        <div class="fee">${idLabel(S.user.id)}<em dir="ltr">${maskId(S.user.id)}</em></div>`
     : `<div class="fld"><span>نوع المرشح</span><div class="seg sm"><button data-ctype="فرد" class="${F.type==='فرد'?'on':''}">فرد</button><button data-ctype="شركة" class="${F.type==='شركة'?'on':''}">شركة</button></div></div>
@@ -1530,7 +1572,7 @@ function candOf(F,own){
 }
 function newCandVote(bid,cand,init,extra={}){
   const b=bld(bid), v={id:'v'+Date.now()+Math.floor(Math.random()*99),ref:`VOT-${new Date().getFullYear()}-${Math.floor(Math.random()*90000)+10000}`,b:bid,
-    title:extra.title||`تعيين ${cand.name} مديراً لجمعية ملاك ${b.name}`,type:'mgr',desc:extra.desc||'',meet:extra.meet||null,
+    title:extra.title||`تعيين ${cand.name} مديراً لجمعية ملاك ${b.name}`,type:extra.renewalCard?'renew':'mgr',renewalCard:extra.renewalCard||null,desc:extra.desc||'',meet:extra.meet||null,
     deadline:extra.deadline||dIn(7),weight:extra.weight||'share',created:new Date().toISOString(),ballots:{},status:'open',initiator:init,cand,nomRid:extra.nomRid||null};
   S.votes.push(v); store.set('votes_v1',S.votes); return v;
 }
@@ -1571,12 +1613,13 @@ const inMandatory=A=>!!A&&A.manager.civil===A.developerCivil&&new Date(mandEnd(A
 const mandMsg=A=>`لا يمكن الترشيح قبل ${dmy(mandEnd(A))} – المطور ملزم بالإدارة`;
 function submitNomination(){
   const F=S.cform, A=assocOf(F.b), role=roleFor(A);
+  if(F.mode==='renewal')return submitRenewalNomination(F,A);
   if(!role) return showErr('لا يمكنك الترشيح لهذه الجمعية');
   if(inMandatory(A)) return showErr(mandMsg(A));
   const e=validCand(F,false); if(e) return showErr(e);
   const cand=candOf(F,false);
   if(cand.uid===A.manager.civil) return showErr('المرشح هو المدير الحالي للجمعية');
-  if(S.votes.some(v=>v.status==='open'&&v.b===A.building&&v.type==='mgr')) return showErr('يوجد تصويت ترشيح مفتوح لهذه الجمعية');
+  if(S.votes.some(v=>v.status==='open'&&v.b===A.building&&(v.type==='mgr'||v.renewalCard))) return showErr('يوجد تصويت ترشيح مفتوح لهذه الجمعية');
   const v=newCandVote(A.building,cand,role,{title:`تغيير مدير ${A.name}: ترشيح ${cand.name}`});
   /* per civil ID: everyone concerned is notified (owners + registrant + current manager), except the nominator */
   const owners=ownersOf(A.building), to=new Set(owners);
@@ -1588,6 +1631,19 @@ function submitNomination(){
       body:`${by} ${cand.name} لإدارة ${A.name}. ${voter?'صوّت الآن.':`التصويت مفتوح للملاك حتى ${dmy(v.deadline)}.`}`})});
   addNotif({to:'user',uid:cand.uid,title:'تم ترشيحك لإدارة مبنى',body:`${by} ترشيحك لإدارة ${A.name}، والتصويت مفتوح للملاك حتى ${dmy(v.deadline)}.`});
   S.cform=null; S.stack.pop(); toast('تم فتح تصويت الترشيح وإشعار الملاك'); go({s:'voteRes',a:{id:v.id,view:'owner'}});
+}
+function submitRenewalNomination(F,A){
+  const r=A&&cardRec(A.cardNo);
+  if(!A||F.renewalCard!==A.cardNo||!expiryAssociation(A.cardNo)||!r||r.revoked||renewalDeclined(A)||!['soon','expired'].includes(cardState(r).st))return showErr('لا يمكن إعادة ترشيح المدير لهذه البطاقة');
+  if(F.renewChoice!==A.manager.civil)return showErr(mgrIsCo(A.manager)?'الرجاء اختيار شركتك لإعادة ترشيحها':'الرجاء اختيار اسمك لإعادة ترشيحك');
+  if(renewalVoteFor(A)||S.votes.some(v=>v.b===A.building&&v.type==='mgr'&&v.status==='open'))return showErr('يوجد تصويت أو طلب تجديد قائم لهذه الجمعية');
+  const C={...F,name:A.manager.name,uid:A.manager.civil,type:mgrIsCo(A.manager)?'شركة':'فرد'};
+  const e=validCand(C,false);if(e)return showErr(e);
+  const cand=candOf(C,false);
+  const v=newCandVote(A.building,cand,'mgr',{renewalCard:A.cardNo,title:`إعادة ترشيح ${cand.name} لإدارة ${A.name} وتجديد البطاقة`});
+  addNotif({to:'owner',ocivs:ownersOf(A.building),vote:v.id,title:'إعادة ترشيح مدير الجمعية – صوّت الآن',body:`طلب ${cand.name} إعادة ترشيحه لإدارة ${A.name} وتجديد بطاقة المدير. صوّت الآن.`});
+  addNotif({to:'user',uid:cand.uid,renew:true,cardNo:A.cardNo,title:'تم إرسال طلب إعادة الترشيح',body:`تم إرسال ترشيحك للملاك للتصويت. بعد الموافقة بنسبة ${QUORUM}% يمكنك استكمال تجديد البطاقة.`});
+  S.cform=null;S.stack.pop();toast('تم إرسال الترشيح للملاك للتصويت');return go({s:'voteRes',a:{id:v.id,view:'owner'}});
 }
 /* candidate starts a register/change request: attach the approved e-minutes of their own nomination */
 function prefillMinutes(svc){
@@ -1728,7 +1784,7 @@ const checkMgrRevoked=()=>enforceMgr(false);
 /* a renewed card of the current manager becomes the association's active card */
 function linkRenewedCard(r){
   const A=assocOf(r.b); if(!A||r.svc!=='renew'||!r.cardNo||r.managerId!==A.managerCivilId) return;
-  const old=A.cardNo; delete A.renewalDecision; A.cardNo=r.cardNo; A.manager.cardNo=r.cardNo; A.cardStatus='active'; store.set('assoc_v1',S.assoc);
+  const old=A.cardNo; const previous=cardRec(old);if(previous)previous.renewedTo=r.cardNo; delete A.renewalDecision; A.cardNo=r.cardNo; A.manager.cardNo=r.cardNo; A.cardRid=r.id; A.cardStatus='active'; r.mgrName=A.manager.name;r.assocName=A.name;r.assocNo=A.no; store.set('assoc_v1',S.assoc);
   if(S.mgr&&S.mgr.card===old){S.mgr.card=r.cardNo;store.set('mgr',S.mgr)}
 }
 const iOwnIn=bid=>{const b=bld(bid);return !!b&&b.units.some(isMine)};
@@ -1745,6 +1801,11 @@ function leftTxt(iso){const ms=new Date(iso)-Date.now();if(ms<=0)return 'انت�
 function closeVote(v,ok){
   v.status=ok?'approved':'rejected'; v.closedAt=new Date().toISOString();
   addNotif({to:'owner',ocivs:ownersOf(v.b),title:`نتيجة التصويت: ${ok?'معتمد':'غير معتمد'}`,body:`«${v.title}» في ${bld(v.b).name} – نسبة الموافقة ${tally(v).yes}%.${ok?' تم إصدار المحضر الإلكتروني.':''}`});
+  if(v.renewalCard){
+    const A=assocOf(v.b);
+    if(A&&A.cardNo===v.renewalCard&&A.manager.civil===v.cand?.uid&&!renewalDeclined(A)&&!S.notifs.some(n=>n.renewalResult===v.id))addNotif({to:'user',uid:v.cand.uid,renew:true,cardNo:v.renewalCard,renewalResult:v.id,minutes:ok?v.id:null,title:ok?'موافقة الملاك على تجديد بطاقة مدير الجمعية':'لم تتم الموافقة على إعادة الترشيح',body:ok?`وافق الملاك على إعادة ترشيح ${v.cand.name} بنسبة ${tally(v).yes}%. يمكنك الآن استكمال طلب تجديد بطاقة مدير الجمعية.`:`انتهى التصويت بنسبة موافقة ${tally(v).yes}%. يمكنك تقديم ترشيح جديد أو اختيار عدم الاستمرار.`});
+    return;
+  }
   const A=v.cand&&v.type==='mgr'&&assocOf(v.b);
   if(A){
     const pct=tally(v).yes;
@@ -1886,7 +1947,7 @@ async function printMinutes(id){
   w.document.close();
 }
 /* attach screen: approved votes that can replace an uploaded minutes file */
-const votesFor=(svc,k)=>{if(svc==='change') return chgVotes(S.assoc.find(a=>a.id===S.chgAssoc));const ty=(VMAP[svc]||{})[k];return ty?S.votes.filter(v=>v.status==='approved'&&ty.includes(v.type)):[]};
+const votesFor=(svc,k)=>{if(svc==='change') return chgVotes(S.assoc.find(a=>a.id===S.chgAssoc));if(svc==='renew'){const A=assocOf(S.renewBuilding);return S.votes.filter(v=>renewalApplyOK(v,A))}const ty=(VMAP[svc]||{})[k];return ty?S.votes.filter(v=>v.status==='approved'&&ty.includes(v.type)):[]};
 S.maint=store.get('maint_v1',null); if(!S.maint){S.maint=genMaint();persistMaint()}
 S.votes=store.get('votes_v1',null); if(!S.votes){S.votes=genVotes();store.set('votes_v1',S.votes)}
 S.assoc.forEach(a=>initAssocFin(a.building));                 // after dues/fin/maint/votes are loaded
@@ -2293,7 +2354,7 @@ const screens = {
       ${DOCS(s.docs.filter(d=>d.k==='devId'))}
       <div class="note">يتولى المطور العقاري إدارة الجمعية إلزامياً لمدة سنتين من تاريخ التسجيل.</div>`:'';
     const units = s.asset?(B?`<div class="fee lockv">عدد الوحدات العقارية<em>${unitsTxt(S.units)}${icon('lock')}</em></div><div class="autonote">تم جلبها تلقائياً من سجل الملكيات للمبنى المختار</div>`:'')
-      : s.units?`<div class="field">عدد الوحدات العقارية<div class="step"><button data-u="-1">−</button><input id="units" type="number" min="1" value="${S.units}"><button data-u="1">+</button></div></div>`:'';
+      : k==='renew'&&S.renewBuilding?`<div class="fee lockv">عدد الوحدات العقارية<em>${unitsTxt(S.units)}${icon('lock')}</em></div>`:s.units?`<div class="field">عدد الوحدات العقارية<div class="step"><button data-u="-1">−</button><input id="units" type="number" min="1" value="${S.units}"><button data-u="1">+</button></div></div>`:'';
     if(s.assocMode){
       const el=chgAssocs();
       if(!el.length) return {head:BAR('إرفاق المتطلبات'), nonav:true, html:`<div class="none"><span class="i">${icon('swap')}</span><b>يستكمل المرشح الفائز الطلب بعد موافقة المدير الحالي على تسليم الإدارة</b></div>`};
@@ -2311,7 +2372,7 @@ const screens = {
       return {head:BAR('إرفاق المتطلبات'), html, cta:`<button class="btn" data-submit="${k}" ${rdy?'':'disabled'}>متابعة لدفع رسوم الطلب</button>`, nonav:true};
     }
     const docs = allDocs(s);
-    const ready = docs.every(d=>S.files[d.k]) && (!s.asset||!!S.regAsset);
+    const ready = docs.every(d=>S.files[d.k]) && (!s.asset||!!S.regAsset) && (k!=='renew'||renewalApplyOK(S.votes.find(v=>v.id===S.filesV.minutes),assocOf(S.renewBuilding)));
     const html = IDC(s.icon,s.title,'أرفق المستندات ثم ادفع رسوم الطلب',[cnt(docs)]) + (s.asset?'<div class="h">المبنى</div>':'') + assetSel + '<div class="h">المستندات</div>' + DOCS(s.docs.filter(d=>!(s.asset&&d.k==='devId'))) + devBlk
       + (s.mgr?`<div class="h">${s.mgrLabel}</div>`+DOCS(MGR):'')
       + units
@@ -2662,24 +2723,24 @@ const screens = {
       fab:mgr?`<button class="fab" data-vnew aria-label="إنشاء تصويت">${icon('plus')}</button>`:''};
   },
   nominate(){
-    const F=S.cform, all=nomAssocs(), q=(S.assocQ||'').trim();
+    const F=S.cform, all=F.mode==='renewal'?nomAssocs().filter(a=>a.building===F.b&&a.cardNo===F.renewalCard):nomAssocs(), q=(S.assocQ||'').trim();
     if(!all.length) return {head:BAR('طلب ترشيح لإدارة المبنى'), nonav:true, html:`<div class="empty2"><div class="circ">${icon('users')}</div><h3>لا توجد جمعية ملاك مسجلة مرتبطة بحسابك</h3><p style="color:var(--mut);font-size:13px">الخدمة متاحة لموظف الوزارة وملاك الوحدات ومدير الجمعية بعد تسجيل جمعية الملاك.</p></div>`};
     const staff=isStaff(), list=staff?all.filter(a=>!q||assocLabel(a).includes(q)||a.no.includes(q)):all;
     if(!all.some(a=>a.building===F.b)) F.b=all[0].building;
-    const A=assocOf(F.b), role=roleFor(A), blocked=inMandatory(A);
+    const A=assocOf(F.b), role=roleFor(A), renewal=F.mode==='renewal', blocked=!renewal&&inMandatory(A);
     const who={ministry:'بصفتك موظف وزارة الإسكان: يُشعَر الملاك ومالك المبنى والمدير الحالي',mgr:'بصفتك المدير الحالي: يُشعَر ملاك الوحدات',owner:'بصفتك أحد الملاك: يُشعَر ملاك الوحدات والمدير الحالي'}[role];
     return {head:BAR('طلب ترشيح لإدارة المبنى'), nonav:true, html:`
       <div class="sum"><span class="i">${icon(staff?'shield':'users')}</span><div><b>ترشيح مرشح واحد لتصويت الملاك</b>
-        <small>${who}. يصوّت ملاك الوحدات فقط حسب نسبة الملكية، ويُعتمد عند ${QUORUM}%. لا يتغير المدير إلا بطلب «تغيير مدير جمعية الملاك».</small></div></div>
+        <small>${who}. يصوّت ملاك الوحدات فقط حسب نسبة الملكية، ويُعتمد عند ${QUORUM}%. ${renewal?'بعد الموافقة يمكنك استكمال طلب تجديد بطاقة المدير.':'لا يتغير المدير إلا بطلب «تغيير مدير جمعية الملاك».'}</small></div></div>
       ${staff?`<label class="search" style="margin:0">${icon('search')}<input id="assocq" type="search" placeholder="ابحث باسم الجمعية أو رقمها (مثال: الموالح الجنوبية 1143)" value="${esc(S.assocQ||'')}"></label>`:''}
       <label class="fld"><span>الجمعية</span><select data-bind="cform.b" data-rerender>${(list.some(a=>a.building===F.b)?list:list.concat([A])).map(a=>`<option value="${a.building}" ${F.b===a.building?'selected':''}>${esc(assocLabel(a))}</option>`).join('')}</select></label>
       <div class="fee">المدير الحالي<em>${mgrName(A.manager)}${mgrIsCo(A.manager)?' '+LEGAL_PILL:''}</em></div>
       ${blocked?`<div class="warnbar">${icon('lock')}<span>${mandMsg(A)}</span></div>
       <button class="demo-reset" data-sim2y="${F.b}"><span class="pill">تجريبي</span>محاكاة انتهاء فترة إدارة المطور (مرور سنتين)</button>`:`
       <div class="h">المرشح</div>
-      <div class="qfill">${staff?'':`<button class="evbtn" data-cself>${icon('user','width:15px;height:15px')}ترشيح نفسي</button>`}
+      ${renewal?'<div class="note">أعد اختيار المدير الحالي لتصويت الملاك على تجديد إدارته.</div>':`<div class="qfill">${staff?'':`<button class="evbtn" data-cself>${icon('user','width:15px;height:15px')}ترشيح نفسي</button>`}
         <button class="evbtn" data-cext>${icon('users','width:15px;height:15px')}مرشح من خارج الملاك</button></div>
-      <div class="note">يمكن لأي مالك ترشيح نفسه، ويمكن ترشيح أي مواطن لا يملك وحدات في المبنى (مثال: الرقم المدني 55555555).</div>
+      <div class="note">يمكن لأي مالك ترشيح نفسه، ويمكن ترشيح أي مواطن لا يملك وحدات في المبنى (مثال: الرقم المدني 55555555).</div>`}
       ${candFields(F,false)}
       <div class="note">يُحسب المبلغ الشهري لكل وحدة بقسمة الإجمالي (الأتعاب + الخدمات) بالتساوي على ${unitsTxt(bld(F.b).units.length)}.</div>`}
       <div class="err" id="err"></div>`,
@@ -2761,7 +2822,7 @@ const screens = {
         const img=$('#mcimg');if(img){img.src=S.cardImgs.front;img.classList.add('ready')}const ft=$('#flipt');if(ft)ft.textContent='الوجه الخلفي'}),
       html:`
       ${expiryBanner(r)}
-      <div class="sum"><span class="i">${icon('card')}</span><div><b>${esc(cardInfo(r).name)}</b><small>${esc(cardInfo(r).assoc)}</small></div><span class="pill ${cs.st==='expired'||cs.st==='revoked'?'wn':'dn'}">${cs.st==='expired'||cs.st==='revoked'?'منتهية':'سارية'}</span></div>
+      <div class="sum"><span class="i">${icon('card')}</span><div><b>${esc(cardInfo(r).name)}</b><small>${esc(cardInfo(r).assoc)}</small></div><span class="pill ${['expired','revoked','renewed'].includes(cs.st)?'wn':'dn'}">${cs.st==='renewed'?'تم تجديدها':['expired','revoked'].includes(cs.st)?'منتهية':'سارية'}</span></div>
       <div class="mcwrap"><img id="mcimg" alt="بطاقة مدير جمعية الملاك"><div class="mcload"><span class="spin"></span></div></div>
       <button class="btn ghost" data-flip-card>${icon('swap')}<span id="flipt">الوجه الخلفي</span></button>
       <div class="fee">رقم البطاقة<em dir="ltr">${r.cardNo}</em></div>
@@ -2769,7 +2830,7 @@ const screens = {
       <div class="fee">تاريخ الانتهاء<em dir="ltr">${dmy(expiryOf(r))}</em></div>
       <div class="note">البطاقة صالحة لمدة عامين، ويتم تجديدها من خدمة «تجديد بطاقة مدير جمعية الملاك».</div>
       <button class="btn ghost" data-dl-pdf="${r.id}">${icon('clip')}طباعة / حفظ PDF</button>
-      ${r.revoked?'':`<button class="demo-reset" data-sim-exp="${r.id}"><span class="pill">تجريبي</span>${cs.st==='soon'?'محاكاة انتهاء البطاقة':'محاكاة قرب الانتهاء'}</button>`}`,
+      ${r.revoked||r.renewedTo?'':`<button class="demo-reset" data-sim-exp="${r.id}"><span class="pill">تجريبي</span>${cs.st==='soon'?'محاكاة انتهاء البطاقة':'محاكاة قرب الانتهاء'}</button>`}`,
       cta:`<button class="btn" data-dl-card="${r.id}">${icon('down')}تنزيل البطاقة (الوجهان)</button>`};
   }
 };
@@ -2803,7 +2864,7 @@ function devTypeHTML(){
 /* public card verification page (opened from the QR link #verify=CARD on the card image) — no login needed */
 function verifyHTML(){
   const no=S.verifyNo||'', r=cardRec(no), s=cardState(r), b=r?bld(r.b||'b1'):null;
-  const ST={valid:['سارية','dn','ok','#12805c'],soon:['سارية','dn','ok','#12805c'],expired:['منتهية','wn','xmark','#c0262d'],revoked:['منتهية – تم تغيير المدير','wn','xmark','#c0262d'],none:['غير موجودة','vc','search','#94a3b8']}[s.st];
+  const ST={valid:['سارية','dn','ok','#12805c'],soon:['سارية','dn','ok','#12805c'],expired:['منتهية','wn','xmark','#c0262d'],revoked:['منتهية – تم تغيير المدير','wn','xmark','#c0262d'],renewed:['منتهية – تم إصدار بطاقة جديدة','wn','xmark','#c0262d'],none:['غير موجودة','vc','search','#94a3b8']}[s.st];
   const row=(k,v)=>`<div class="fee">${k}<em dir="ltr">${v}</em></div>`;
   return `<div class="land vfy"><div class="top">${LOGO}${LANG()}</div>
     <button class="bk2" data-verify-back aria-label="رجوع">${icon('back')}</button>
@@ -3023,12 +3084,12 @@ document.addEventListener('click',e=>{
   if(d.renewDeclineCancel!==undefined){S.pendingRenewalDecline=null;S.noAnim=true;return render()}
   if(d.renewDeclineConfirm!==undefined){if(S.pendingRenewalDecline!==d.renewDeclineConfirm)return;S.pendingRenewalDecline=null;return declineRenewal(d.renewDeclineConfirm)}
   if(d.renewNow!==undefined){
-    if(d.renewNow){const A=expiryAssociation(d.renewNow);if(!A||renewalDeclined(A))return toast('لا يمكن تجديد هذه البطاقة');S.renewBuilding=A.building;S.units=bld(A.building).units.length}
-    else {S.renewBuilding=(S.mgr&&S.mgr.b)||(S.assoc.find(a=>a.manager.civil===meCiv())||{}).building||null;if(S.renewBuilding){const A=assocOf(S.renewBuilding);if(renewalDeclined(A))return toast('سُجّل قرار عدم التجديد');S.units=bld(S.renewBuilding).units.length}}
-    S.modal=null; S.root='main'; S.tab='home'; S.detailTab='fees'; S.stack=[{s:'oa'},{s:'detail',a:'renew'}];
-    if(!S.user) return oaLoginFirst();
-    S.files={}; S.filesV={}; return go({s:'attach',a:'renew'});
+    const A=d.renewNow?expiryAssociation(d.renewNow):S.assoc.find(a=>a.building===S.mgr?.b&&a.manager.civil===meCiv())||S.assoc.find(a=>a.manager.civil===meCiv());
+    if(!S.user)return oaLoginFirst();
+    if(!A)return toast('لا توجد بطاقة مدير جمعية مرتبطة بحسابك');
+    return openRenewalVote(A.cardNo);
   }
+  if(d.renewApply)return openRenewalApply(d.renewApply);
   if(d.register!==undefined) return toast('خدمة إنشاء الحساب قريباً');
   if(d.guest!==undefined){
     if(S.root==='landing') S.core=null;            // visitor from landing: general home
@@ -3204,7 +3265,7 @@ document.addEventListener('click',e=>{
   if(d.start){
     if(!S.user) return oaLoginFirst();
     S.files={};S.filesV={};S.regAsset=null;S.regDev='44444444';
-    if(d.start==='renew'){S.renewBuilding=(S.mgr&&S.mgr.b)||(S.assoc.find(a=>a.manager.civil===meCiv())||{}).building||null;if(S.renewBuilding){if(renewalDeclined(assocOf(S.renewBuilding)))return toast('سُجّل قرار عدم التجديد');S.units=bld(S.renewBuilding).units.length}}
+    if(d.start==='renew'){const A=S.assoc.find(a=>a.building===S.mgr?.b&&a.manager.civil===meCiv())||S.assoc.find(a=>a.manager.civil===meCiv());return A?openRenewalVote(A.cardNo):toast('لا توجد بطاقة مدير جمعية مرتبطة بحسابك')}
     if(SERVICES[d.start].assocMode) startChange(); else prefillMinutes(d.start);
     return go({s:'attach',a:d.start});
   }
@@ -3218,7 +3279,8 @@ document.addEventListener('click',e=>{
   if(d.u){S.units=Math.max(1,S.units+ +d.u);return render()}
   if(d.submit){
     const s=SERVICES[d.submit];
-    if(d.submit==='renew'&&S.renewBuilding&&renewalDeclined(assocOf(S.renewBuilding)))return showErr('سُجّل قرار عدم التجديد لهذه البطاقة');
+    let renewalVote=null;
+    if(d.submit==='renew'){const A=assocOf(S.renewBuilding),v=S.votes.find(x=>x.id===S.filesV.minutes);if(!renewalApplyOK(v,A))return toast('يتطلب التجديد محضر موافقة الملاك على إعادة الترشيح');if(!S.files.bylaws)return toast('الرجاء إرفاق النظام الأساسي');renewalVote=v.id;S.units=bld(A.building).units.length}
     let asset=null;
     if(s.asset){
       if(!S.regAsset) return showErr('الرجاء اختيار المبنى');
@@ -3233,7 +3295,7 @@ document.addEventListener('click',e=>{
       if(!v) return showErr('الرجاء إرفاق محضر تصويت معتمد لتغيير المدير');
       chg={assoc:A.id,vote:v.id,cand:v.cand,b:A.building};
     }
-    S.draft={svc:d.submit, units:s.units?S.units:0, docs:allDocs(s).length, login:S.user.type, evotes:Object.values(S.filesV), asset, chg,renewBuilding:d.submit==='renew'?S.renewBuilding:null};
+    S.draft={svc:d.submit, units:s.units?S.units:0, docs:allDocs(s).length, login:S.user.type, evotes:Object.values(S.filesV), asset, chg,renewalVote,renewBuilding:d.submit==='renew'?S.renewBuilding:null};
     S.payCard=null; return go({s:'pay',a:{mode:'apply'}});
   }
   if(d.payIssue){const r=S.requests.find(x=>x.id===d.payIssue);if(!S.user||!r||r.managerId!==S.user.id||r.status!=='approved')return toast('لا يمكنك دفع رسوم هذا الطلب');S.payCard=null;return go({s:'pay',a:{mode:'issue',rid:d.payIssue}})}
@@ -3286,12 +3348,14 @@ function doPay(a, btn){
   const payer=S.user&&S.user.id;
   if(!payer)return err('يرجى تسجيل الدخول');
   const validChangePayment=()=>{
+    if(a.mode==='apply'&&S.draft?.svc==='renew'){const v=S.votes.find(x=>x.id===S.draft.renewalVote);return renewalApplyOK(v,assocOf(S.draft.renewBuilding))}
     if(a.mode==='apply'&&S.draft?.chg){
       const v=S.votes.find(x=>x.id===S.draft.chg.vote);return eligibleHandover(v);
     }
     if(a.mode==='issue'){
       const r=S.requests.find(x=>x.id===a.rid);
       if(!r||r.status!=='approved'||r.managerId!==payer)return false;
+      if(r.svc==='renew'&&r.renewalVote){const v=S.votes.find(x=>x.id===r.renewalVote);return renewalApplyOK(v,assocOf(r.b),r.id)}
       if(r.chg){const v=S.votes.find(x=>x.id===r.chg.vote);if(v&&v.handover)return !!(activeHandover(v)&&v.handover.approvedAt&&v.cand.uid===meCiv())}
     }
     return true;
@@ -3332,7 +3396,7 @@ function doPay(a, btn){
       S.requests.push({id:rid,svc:D.svc,title:s.short,login:D.login,docs:D.docs,units:D.units,date:today,
         created:Date.now(),status:'review',paidApply:sumOf(feesOf(s,'apply',D.units)),
         issueFees:feesOf(s,'issue',D.units),card:num.slice(-4),managerId:S.user.id,evotes:(D.evotes||[]).map(id=>(S.votes.find(v=>v.id===id)||{}).ref),
-        ...(D.asset?{...D.asset,payAll:true}:{}), ...(D.renewBuilding?{b:D.renewBuilding}:{}), ...(D.chg?{chg:D.chg,b:D.chg.b,photo:S.chgPhoto||null}:{})});
+        ...(D.asset?{...D.asset,payAll:true}:{}), ...(D.renewBuilding?{b:D.renewBuilding,renewalVote:D.renewalVote}:{}), ...(D.chg?{chg:D.chg,b:D.chg.b,photo:S.chgPhoto||null}:{})});
       S.draft=null; S.files={}; S.filesV={};
     } else {
       const r=S.requests.find(x=>x.id===a.rid);
@@ -3676,12 +3740,11 @@ function demoFill(){
     /* vote-only requirements: attach the latest approved e-minutes from the app */
     allDocs(s).filter(x=>x.voteOnly&&!S.files[x.k]).forEach(x=>{
       let v=votesFor(top.a,x.k).slice().sort((a,b)=>new Date(b.closedAt)-new Date(a.closedAt))[0];
-      /* card renewal with no approved minutes yet: run a simulated e-vote of the owners of the association the user manages */
-      if(!v&&top.a==='renew'){const A=S.assoc.find(a=>a.manager.civil===meCiv()); if(A) v=demoApprovedVote(A.building,'renew',`تجديد بطاقة مدير ${A.name}`)}
+      /* Renewal must use the approved re-nomination vote; never manufacture approval from the attachments screen. */
       if(v){S.filesV[x.k]=v.id;S.files[x.k]=`${v.ref} · ${v.title}`;if(top.a==='change')S.chgVote=v.id;n++}});
   }
   /* candidate: an owner nominates himself; ministry staff / manager nominate a citizen from outside the owners */
-  if(!S.modal&&S.cform&&(top.s==='nominate'||top.s==='voteNew')&&!(S.cform.name||'').trim()){
+  if(!S.modal&&S.cform&&(top.s==='nominate'||top.s==='voteNew')&&S.cform.mode!=='renewal'&&!(S.cform.name||'').trim()){
     const self=top.s==='nominate'&&!isStaff()&&roleFor(assocOf(S.cform.b))==='owner';
     S.cform.type=self&&S.user.type==='company'?'شركة':'فرد'; S.cform.uid=self?meCiv():DEMO_EXT.uid; S.cform.name=self?(S.user.name||personName(meCiv())):DEMO_EXT.name; n++;
   }
