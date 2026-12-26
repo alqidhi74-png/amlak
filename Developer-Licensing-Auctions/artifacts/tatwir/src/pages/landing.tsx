@@ -698,13 +698,17 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
             <div className="th-service-grid">
               {platformServices.map((service) => {
                 const Icon = service.icon;
+                const unavailable = !["licenses", "projects"].includes(service.key);
                 return (
                   <button
                     key={service.key}
                     type="button"
                     className={`th-service-card th-service-card--${service.tone}${service.key === "suggest-project" ? " th-service-card-suggest" : ""}`}
                     data-testid={`button-service-${service.key}`}
+                    disabled={unavailable}
+                    style={unavailable ? { filter: "grayscale(1)", opacity: 0.78, cursor: "not-allowed" } : undefined}
                     onClick={() => {
+                      if (unavailable) return;
                       if (service.destination === "projects") {
                         if (authenticated) {
                           setLocation("/projects");
@@ -723,11 +727,11 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
                         setInfoSheet({ title: service.title, body: "راجع الدليل الرسمي للوزارة لمعرفة الشروط والإجراءات. لا تستقبل إعمار مقترحات مشاريع عبر هذا العرض.", officialHref: "https://gov.om/ar" });
                       }
                     }}
-                    aria-label={service.title}
+                    aria-label={unavailable ? `${service.title} — قيد التطوير` : service.title}
                   >
                     <span className="th-service-icon" aria-hidden="true"><Icon size={18} /></span>
-                    <span className="th-service-copy"><strong>{service.title}</strong></span>
-                    <span className="th-service-arrow" aria-hidden="true"><ArrowLeft size={13} /></span>
+                    <span className="th-service-copy"><strong>{service.title}</strong>{unavailable && <span style={{ color: "inherit", lineHeight: 1.3 }}>قيد التطوير</span>}</span>
+                    {!unavailable && <span className="th-service-arrow" aria-hidden="true"><ArrowLeft size={13} /></span>}
                   </button>
                 );
               })}
