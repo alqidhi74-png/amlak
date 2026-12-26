@@ -68,7 +68,7 @@ export function TatwirAssistant({ bottomOffset = 12, showScrollHint = true, cont
       {open && (
         <section className="tatwir-assist-panel" role="dialog" aria-modal="false" aria-labelledby="tatwir-assist-title">
           <header className="tatwir-assist-head">
-            <span className="tatwir-assist-mark" aria-hidden="true"><img src="/images/tatwir-support-agent.png" alt="" /></span>
+            <span className="tatwir-assist-mark" aria-hidden="true"><img src="/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-support-agent.png" alt="" /></span>
             <div><strong id="tatwir-assist-title">مساعد إعمار الذكي</strong><small>مساعدة إرشادية لخدمات الشركة</small></div>
             <button type="button" className="tatwir-assist-close" aria-label="إغلاق المساعد" onClick={() => setOpen(false)}><svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></button>
           </header>
@@ -88,7 +88,7 @@ export function TatwirAssistant({ bottomOffset = 12, showScrollHint = true, cont
       <div className="tatwir-assist-controls">
         {showScrollHint && hasMore && !open && <button type="button" className="tatwir-scroll-more" onClick={() => scrollArea()?.scrollBy({ top: 310, behavior: "smooth" })} aria-label="مرّر لأسفل لمشاهدة بقية المحتوى">المزيد بالأسفل <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 8 5 5 5-5M10 3v10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></button>}
         <button type="button" className="tatwir-assist-launcher" aria-label={open ? "إغلاق المساعد الذكي" : "فتح المساعد الذكي"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
-          <span className="tatwir-assist-launch-icon" aria-hidden="true"><img src="/images/tatwir-support-agent.png" alt="" /></span>
+          <span className="tatwir-assist-launch-icon" aria-hidden="true"><img src="/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-support-agent.png" alt="" /></span>
         </button>
       </div>
       <style>{`
