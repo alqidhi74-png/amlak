@@ -1111,6 +1111,7 @@ const INCAT={t:'اشتراكات الملاك',icon:'coins',c:'#12805c'};
 const money=n=>Math.round(n*1000)/1000;
 const daysSince=iso=>Math.max(1,Math.floor((Date.now()-new Date(iso))/DAY));
 const LATE_DEMO={b1:{'102':2,'203':1,'201':1},b2:{'201':1},b3:{'103':2,'202':1,'301':1}};   // unit → months overdue in the demo
+const SUNSET_UNPAID_UNITS=new Set(['V-01','V-03','V-05']);
 function feeFor(bid,u){const b=bld(bid),s=S.dues.set[bid];return money(s.byShare?s.amount*b.units.length*shareOf(b,u)/100:s.amount)}
 function genDues(){
   S.dues={set:{b1:{amount:45,freq:'monthly',byShare:false},b2:{amount:55,freq:'monthly',byShare:false}},bills:[]};
@@ -1124,9 +1125,10 @@ function billsFor(b){
     const lateN=(LATE_DEMO[b.id]||{})[u.no]||0;
     for(let k=5;k>=0;k--){                                   // 6 months of history
       const d=new Date(now.getFullYear(),now.getMonth()-k,1);
-      const due=k===0?new Date(Date.now()+7*DAY):new Date(d.getFullYear(),d.getMonth(),15);
+      const sunsetLate=b.id==='b4'&&k===0&&SUNSET_UNPAID_UNITS.has(u.no);
+      const due=k===0?(sunsetLate?new Date(Date.now()-5*DAY):new Date(Date.now()+7*DAY)):new Date(d.getFullYear(),d.getMonth(),15);
       let paid=null;
-      if(k===0){ if(!lateN&&ui%3!==2) paid=new Date(Date.now()-2*DAY); }   // some paid this month early
+      if(k===0){ if(b.id==='b4'){if(!sunsetLate)paid=new Date(Date.now()-2*DAY)}else if(!lateN&&ui%3!==2) paid=new Date(Date.now()-2*DAY); }   // some paid this month early
       else if(k>lateN) paid=new Date(due.getTime()-((ui+k)%5+1)*DAY);
       bills.push({id:`${b.id}-${u.no}-${d.getFullYear()}-${d.getMonth()+1}`,b:b.id,no:u.no,period:`${d.getFullYear()}-${d.getMonth()+1}`,
         label:`${AR_M[d.getMonth()]} ${d.getFullYear()}`,amount:feeFor(b.id,u),due:due.toISOString(),paidAt:paid&&paid.toISOString()});
@@ -1158,7 +1160,7 @@ function finFor(b,bi){
       if(d.getMonth()%3===2) out(k,12,'elev','صيانة دورية للمصاعد (ربع سنوية)',150,`فاتورة-مصاعد-${m}.pdf`);
       out(k,25,'other','رسوم بنكية لحساب الضمان',10,null);
       const paid=S.dues.bills.filter(x=>x.b===b.id&&x.period===per&&x.paidAt&&new Date(x.paidAt)<=now);
-      if(paid.length) tx.push({id:b.id+'x'+(n++),date:paid.map(x=>x.paidAt).sort().pop(),type:'in',cat:'subs',desc:`اشتراكات الملاك – ${m}`,amount:money(paid.reduce((s,x)=>s+x.amount,0)),file:null});
+      if(paid.length) tx.push({id:b.id+'x'+(n++),date:paid.map(x=>x.paidAt).sort().pop(),type:'in',cat:'subs',period:per,desc:`اشتراكات الملاك – ${m}`,amount:money(paid.reduce((s,x)=>s+x.amount,0)),file:null});
     }
     out(5,8,'ins','تجديد تأمين المبنى السنوي',300,'وثيقة-التأمين.pdf');
     out(4,18,'maint','إصلاح مضخة المياه',85,'فاتورة-مضخة.pdf');
@@ -1188,6 +1190,35 @@ const finOf=id=>S.fin[id];
 const balanceOf=id=>{const f=finOf(id);return money(f.opening+f.tx.reduce((s,t)=>s+(t.type==='in'?t.amount:-t.amount),0))};
 S.dues=store.get('dues_v2',null); S.fin=store.get('fin_v2',null);
 if(!S.dues||!S.fin) resetDemo();
+/* One-time collection scenario migration for existing local demo sessions.
+   Leave genuine in-app payment transactions and all other periods/buildings alone. */
+function ensureSunsetCollectionScenario(){
+  if(S.dues.sunsetCollectionScenario===1||!S.dues.set.b4||!S.fin.b4)return false;
+  const b=bld('b4');if(!b)return false;
+  const now=new Date(), per=`${now.getFullYear()}-${now.getMonth()+1}`, f=S.fin.b4, label=AR_M[now.getMonth()];
+  const generated=billsFor(b).filter(x=>x.period===per);
+  const existing=new Set(S.dues.bills.filter(x=>x.b==='b4'&&x.period===per).map(x=>x.no));
+  S.dues.bills.push(...generated.filter(x=>!existing.has(x.no)));
+  const cur=S.dues.bills.filter(x=>x.b==='b4'&&x.period===per);
+  const explicitPaid=x=>f.tx.some(t=>t.type==='in'&&t.cat==='subs'&&(
+    (Array.isArray(t.billIds)&&t.billIds.includes(x.id))||
+    (!t.billIds&&String(t.desc||'').startsWith(`اشتراك وحدة ${x.no} – `)&&String(t.desc).includes(x.label))
+  ));
+  cur.forEach(x=>{
+    if(explicitPaid(x))return; // never undo a payment that the owner actually completed in the prototype
+    if(SUNSET_UNPAID_UNITS.has(x.no)){
+      x.paidAt=null;x.due=new Date(now.getTime()-5*DAY).toISOString();
+    }else if(!x.paidAt)x.paidAt=now.toISOString();
+  });
+  // Keep the seeded aggregate ledger entry consistent with the updated bills;
+  // individual payments already in the ledger are excluded from this aggregate.
+  const seeded=cur.filter(x=>x.paidAt&&!explicitPaid(x)), amt=money(seeded.reduce((n,x)=>n+x.amount,0));
+  const isSeed=t=>t.type==='in'&&t.cat==='subs'&&(t.period===per||
+    (String(t.id).startsWith('b4x')&&t.desc===`اشتراكات الملاك – ${label}`));
+  const first=f.tx.find(isSeed);f.tx=f.tx.filter(t=>!isSeed(t));
+  if(amt>0)f.tx.push({id:first?.id||`b4-seed-subs-${per}`,type:'in',cat:'subs',period:per,desc:`اشتراكات الملاك – ${label}`,date:seeded.map(x=>x.paidAt).sort().pop(),amount:amt,file:null});
+  S.dues.sunsetCollectionScenario=1;store.set('dues_v2',S.dues);store.set('fin_v2',S.fin);return true;
+}
 /* a registered association gets demo data (بيانات تجريبية): 6 months of dues, a ledger and maintenance requests */
 function initAssocFin(bid){
   const b=bld(bid); if(!b) return;
@@ -1203,6 +1234,7 @@ function initAssocFin(bid){
     const f={...finFor(b,1),seeded:true}; f.tx=f.tx.concat(manual);
     S.fin[bid]=f; store.set('fin_v2',S.fin);
   }
+  if(bid==='b4')ensureSunsetCollectionScenario();
   {const seen=new Set(), tx=S.fin[bid].tx, uniq=tx.filter(t=>!seen.has(t.id)&&seen.add(t.id));
   if(uniq.length!==tx.length){S.fin[bid].tx=uniq; store.set('fin_v2',S.fin)}}
   if(ASSET_BLDS[bid]&&!S.maint.some(r=>r.b===bid)){
@@ -1321,10 +1353,16 @@ function checkHash(){
   S.root='verify'; S.verifyNo=decodeURIComponent(m[1]).trim().toUpperCase(); S.verifyFrom=S.vfNext||null; S.vfNext=null; S.modal=null; render(); return true;
 }
 window.addEventListener('hashchange',checkHash);
+function canPayUnitDues(bid,no){
+  const b=bld(bid),u=b&&b.units.find(x=>x.no===no);
+  return !!(S.user&&u&&isMine(u)&&unpaidOf(bid,no).length);
+}
 function completeDuesPayment(a){
+  S.dues=store.get('dues_v2',S.dues);S.fin=store.get('fin_v2',S.fin);
+  if(!canPayUnitDues(a.b,a.no)){S.payCard=null;toast('لا توجد مستحقات قائمة لهذه الوحدة أو لا تملك صلاحية السداد');return back()}
   const b=bld(a.b), un=unpaidOf(a.b,a.no), amt=money(un.reduce((s,x)=>s+x.amount,0)), now=new Date().toISOString();
   un.forEach(x=>x.paidAt=now);
-  finOf(a.b).tx.push({id:'p'+Date.now(),date:now,type:'in',cat:'subs',desc:`اشتراك وحدة ${a.no} – ${un.map(x=>x.label).join('، ')}`,amount:amt,file:null});
+  finOf(a.b).tx.push({id:`p${Date.now()}-${a.b}-${a.no}`,date:now,type:'in',cat:'subs',desc:`اشتراك وحدة ${a.no} – ${un.map(x=>x.label).join('، ')}`,amount:amt,file:null,unit:a.no,billIds:un.map(x=>x.id)});
   store.set('dues_v2',S.dues); store.set('fin_v2',S.fin);
   addNotif({to:'owner',ocivs:[b.units.find(u=>u.no===a.no).owner.cid],title:'تم استلام دفعتك',body:`تم دفع ${fmt(amt)} لاشتراكات الوحدة ${a.no} في ${b.name}، وتم إيداعها في حساب الضمان باسم الجمعية.`});
   addNotif({to:'mgr',mb:a.b,title:'دفعة اشتراك جديدة',body:`سدّد مالك الوحدة ${a.no} مبلغ ${fmt(amt)} (${un.map(x=>x.label).join('، ')}) – أُودع في حساب الضمان.`});
@@ -2114,6 +2152,7 @@ const screens = {
       return `<div class="ntf ${n.pay||n.renew?'pay':n.cert||n.cardRid||n.card||n.minutes?'':'info'}"><span class="i">${icon(n.pay?'cc':n.renew?'clock':n.cert?'lic':n.cardRid?'card':n.vote?'vote':'ok')}</span><div style="flex:1">
         <b>${n.title}</b><p>${n.body}</p><small>${n.date}</small>
         ${canPay?`<button class="btn" style="height:40px;font-size:14px;margin-top:8px" data-pay-issue="${r.id}">ادفع الآن</button>`:''}
+        ${n.duesRef?(canPayUnitDues(n.duesRef.b,n.duesRef.no)?`<button class="btn" style="height:40px;font-size:14px;margin-top:8px" data-pay-dues="${n.duesRef.b}:${n.duesRef.no}">${icon('cc')}سداد المستحقات ${fmt(unitDue(n.duesRef.b,n.duesRef.no).amt)}</button>`:'<div class="note" style="margin-top:8px">تم سداد المستحقات.</div>'):''}
         ${n.vote&&S.votes.some(v=>v.id===n.vote&&v.status==='open'&&iOwnIn(v.b))?`<button class="btn" style="height:40px;font-size:14px;margin-top:8px" data-vote="${n.vote}:owner">${icon('vote')}صوّت الآن</button>`:''}
         ${n.nom?`<button class="btn" style="height:40px;font-size:14px;margin-top:8px" data-nom-apply="${n.nom}">${icon('swap')}طلب تغيير المدير</button>`:''}
         ${n.handover||n.chg||n.minutes?`<div class="nbtns">${handoverActions(n)}${n.minutes?`<button class="btn ghost" data-minutes="${n.minutes}">${icon('clip')}عرض المحضر</button>`:''}</div>`:''}
@@ -3107,11 +3146,13 @@ document.addEventListener('click',e=>{
   if(d.freq){S.modal.amount=$('#fee-amt').value;S.modal.byShare=$('#fee-share').checked;S.modal.freq=d.freq;return renderModal()}
   if(d.saveFee!==undefined) return saveFee();
   if(d.remind){
-    const [bid,no]=d.remind.split(':'), b=bld(bid), u=b.units.find(x=>x.no===no), dd=unitDue(bid,no);
-    addNotif({to:'owner',ocivs:[u.owner.cid],title:'تذكير بسداد اشتراك الجمعية',body:`لديك مستحقات متأخرة على الوحدة ${no} في ${b.name} بقيمة ${fmt(dd.amt)}. يمكنك السداد من «المستحقات».`});
+    const [bid,no]=d.remind.split(':'), b=bld(bid), u=b&&b.units.find(x=>x.no===no);
+    if(!u||!mgrSessionOk()||S.mgr.b!==bid)return toast('لا تملك صلاحية إرسال التذكير لهذه الوحدة');
+    const dd=unitDue(bid,no);if(dd.st==='paid'||dd.amt<=0)return toast('لا توجد مستحقات على هذه الوحدة');
+    addNotif({to:'owner',ocivs:[u.owner.cid],duesRef:{b:bid,no},title:'تذكير بسداد اشتراك الجمعية',body:`لديك مستحقات على الوحدة ${no} في ${b.name} بقيمة ${fmt(dd.amt)}. يمكنك سدادها الآن.`});
     return toast(`تم إرسال تذكير إلى مالك الوحدة ${no}`);
   }
-  if(d.payDues){const [b,no]=d.payDues.split(':');S.payCard=null;return go({s:'pay',a:{mode:'dues',b,no}})}
+  if(d.payDues){const [b,no]=d.payDues.split(':');if(!canPayUnitDues(b,no))return toast('لا توجد مستحقات قائمة لهذه الوحدة');S.payCard=null;return go({s:'pay',a:{mode:'dues',b,no}})}
   /* maintenance */
   if(d.mf){S.mFilter=d.mf;S.noAnim=true;return render()}
   if(d.mreq){const [id,view]=d.mreq.split(':');S.mupd=null;return go({s:'maintDetail',a:{id,view}})}
