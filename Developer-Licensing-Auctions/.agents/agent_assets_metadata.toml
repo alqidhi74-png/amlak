@@ -1,0 +1,296 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "KqfgOc31D6Y1iKKrWk4YZ"
+uri = "file://screenshots/01-company.jpg"
+type = "image"
+title = "١ — صفحة الشركة كاملة"
+description = "الصورة كاملة مع شريط التنقل السفلي دون قص."
+logical_id = "76c9b6a3-74be-4374-909e-d83db1409e2c"
+content_hash = "sha256:28270f752b31623653a1ddfc4c771e899f8e0b6ad14ac9bcc723702a2187f7a0"
+size = 34178
+mtime_ms = 1794115703094
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/76c9b6a3-74be-4374-909e-d83db1409e2c/2f2b8f56-fdd5-4254-ab7f-c336184b8aae"
+storage_version_token = "1794115718154762"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "6XAFGoB1HXtjcAvvybtg8"
+uri = "file://screenshots/02-licenses.jpg"
+type = "image"
+title = "٢ — تراخيصي وطلباتي كاملة"
+description = "صورة الصفحة الثانية كاملة للحفظ."
+logical_id = "b424988f-a6bb-476d-9b46-6420182bf7fb"
+content_hash = "sha256:8e08c7504f251cf98f7fa16da43a7e2bf427e27704aa829256aa916a7a1bb4de"
+size = 35520
+mtime_ms = 1794115704495
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/b424988f-a6bb-476d-9b46-6420182bf7fb/c3e713d2-1601-456b-8a23-c88b18888788"
+storage_version_token = "1794115718754344"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "yBNCMgIEeGQos19m26efy"
+uri = "file://screenshots/03-license-details.jpg"
+type = "image"
+title = "٣ — تفاصيل متابعة الطلب كاملة"
+description = "الصورة كاملة مع المستندات والأزرار وشريط التنقل السفلي."
+logical_id = "3f3e83ec-e7e1-4c1f-b0fa-f350ef614de5"
+content_hash = "sha256:b418f0f5c687db1d3e75411309072f43b0cb3de6c9ead24f181a7344f4c28bd7"
+size = 42899
+mtime_ms = 1794115701389
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/3f3e83ec-e7e1-4c1f-b0fa-f350ef614de5/9522ed9f-3168-4169-b124-b97977ebf472"
+storage_version_token = "1794115719391542"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "5ZLRTbXQbuTVDIjCO5wX9"
+uri = "file://generated-artifacts/tatwir-interactive.html"
+type = "html"
+title = "تطوير — مشاريع الشركة وتجديد التراخيص"
+description = "ملف هاتف تفاعلي قابل للتمرير مع محفظة المشاريع، سجل التراخيص، وتنبيهات التجديد."
+logical_id = "2a358432-384f-4108-bccd-e36816203004"
+content_hash = "sha256:d9a14db468e62b08fd765c985697d37c9828de928903e599fe0381c554f0fafe"
+size = 7408436
+mtime_ms = 1794135832401
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/2a358432-384f-4108-bccd-e36816203004/f785ba1f-b100-4eb9-8044-222d190f82ec"
+storage_version_token = "1794135870501775"
+content_type = "text/html"
+
+[[outputs]]
+id = "GIvI09G9WpIsJvZZ8MWfd"
+uri = "file://generated-artifacts/project-license-wizard/01-company.jpg"
+type = "image"
+title = "ترخيص المشروع — المؤسسة"
+description = "لقطة شاشة من خطوة المؤسسة بعد تحسين مسار ترخيص المشروع."
+logical_id = "68f64c47-3941-4e74-86c9-32cc45e69a78"
+content_hash = "sha256:763afce0a2b98816c82098376c3ff9e7e9fb9918e00a0a7a0dbe66e9b654848c"
+size = 59224
+mtime_ms = 1797443656795
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/68f64c47-3941-4e74-86c9-32cc45e69a78/80a13c1c-d83d-4b86-b840-535c4abde7c2"
+storage_version_token = "1797443843747404"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "QDEbO5uYodQDehY1X0f9C"
+uri = "file://generated-artifacts/project-license-wizard/02-delegate.jpg"
+type = "image"
+title = "ترخيص المشروع — المفوض"
+description = "لقطة شاشة من خطوة المفوض بعد تحسين مسار ترخيص المشروع."
+logical_id = "b7311055-cd2b-4dc0-ba34-6e91ded5aeea"
+content_hash = "sha256:e486b8cf5d183bd803326945d74941f6db6cdac28ab476d54799c605942d9f5c"
+size = 57377
+mtime_ms = 1797443657091
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/b7311055-cd2b-4dc0-ba34-6e91ded5aeea/28dec452-7111-4441-9e5b-c7fa29df2b9f"
+storage_version_token = "1797443844308165"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "GXxxRrI-iMaptt9kAcvjB"
+uri = "file://generated-artifacts/project-license-wizard/03-land.jpg"
+type = "image"
+title = "ترخيص المشروع — الأرض"
+description = "لقطة شاشة من خطوة الأرض بعد تحسين مسار ترخيص المشروع."
+logical_id = "87a2aeea-8d84-4d61-a051-0e74e0ef9995"
+content_hash = "sha256:89161b4ea6ef0e2af013f54f23c0e2906339690733281253d5a0f1dc3309ecd6"
+size = 60749
+mtime_ms = 1797443657391
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/87a2aeea-8d84-4d61-a051-0e74e0ef9995/b4f8cb3f-f599-4b1b-ba62-ca414724e7ff"
+storage_version_token = "1797443844852400"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "v7g4zS_zMWeIKtCPA1bc5"
+uri = "file://generated-artifacts/project-license-wizard/04-project.jpg"
+type = "image"
+title = "ترخيص المشروع — المشروع والبنك"
+description = "لقطة شاشة من خطوة المشروع والبنك بعد تحسين مسار ترخيص المشروع."
+logical_id = "c983dee9-c9aa-4158-9dcc-ad35b5a3b41a"
+content_hash = "sha256:60af0abb1c7fa95852f35b2486db8c6effaa8f18f1ff45e1756f7c77c1130821"
+size = 60722
+mtime_ms = 1797443657695
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/c983dee9-c9aa-4158-9dcc-ad35b5a3b41a/3d8f7f65-d132-47cd-8b19-36739bf7a765"
+storage_version_token = "1797443845860482"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "QrY83LSh6Rtfu04Se-Rdu"
+uri = "file://generated-artifacts/project-license-wizard/05-review.jpg"
+type = "image"
+title = "ترخيص المشروع — مراجعة الطلب"
+description = "لقطة شاشة من خطوة مراجعة الطلب بعد تحسين مسار ترخيص المشروع."
+logical_id = "36c77ff1-2457-43e9-9c03-f81130abbfc5"
+content_hash = "sha256:8af95d54daeb6010fc257328c1a3ac1782a4ac33ac83afa8bacfb123d942fe15"
+size = 61686
+mtime_ms = 1797443658275
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/36c77ff1-2457-43e9-9c03-f81130abbfc5/4b18055c-a29a-4177-8e00-e9664d68ffbf"
+storage_version_token = "1797443846398231"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "UBaNx955idcowMxGaYh_R"
+uri = "file://generated-artifacts/account-redesign/account-home.png"
+type = "image"
+title = "شاشة حسابي المختصرة"
+description = "صفحة الحساب التجريبية عند 390×844."
+logical_id = "dc5279af-f016-4704-a0d8-53eefd23455b"
+content_hash = "sha256:218d884c7ade229269a5a392d8ebee08d4169f992a7fd34e7a697c34c282757b"
+size = 139596
+mtime_ms = 1797448595398
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/dc5279af-f016-4704-a0d8-53eefd23455b/5a9e87ea-7c22-4755-bcc8-96b1c0f92db3"
+storage_version_token = "1797448853080534"
+content_type = "image/png"
+
+[[outputs]]
+id = "tenJJH2P2r8A8RjhojfD0"
+uri = "file://generated-artifacts/account-redesign/account-assets.png"
+type = "image"
+title = "قائمة الأصول العقارية"
+description = "صفحة الأصول عند 390×844."
+logical_id = "5a0c6c06-ffd2-4de6-a993-31ae23640f68"
+content_hash = "sha256:c173c05b522917499f2d14bdf4df4fa3958b6ab3c662c9464d43c6fb356f66c2"
+size = 133656
+mtime_ms = 1797448596946
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/5a0c6c06-ffd2-4de6-a993-31ae23640f68/3950703e-09ea-4137-9a87-76bb5ad69cb0"
+storage_version_token = "1797448853661324"
+content_type = "image/png"
+
+[[outputs]]
+id = "Go2S26fc8UQ0h1ei1YE1I"
+uri = "file://generated-artifacts/account-redesign/account-add-asset.png"
+type = "image"
+title = "إضافة أصل عقاري"
+description = "نموذج إضافة الأصل عند 430×932."
+logical_id = "2ef6b305-3fc6-4d52-8a9b-e26deb54fd3e"
+content_hash = "sha256:db09e405c8da3a46bd3ca5d9e068b18b2bb96b1aab42d5296887385e8674aae0"
+size = 134383
+mtime_ms = 1797448598454
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/2ef6b305-3fc6-4d52-8a9b-e26deb54fd3e/bd2158b2-5967-4bdc-9a91-1e7c4dd719ab"
+storage_version_token = "1797448854228598"
+content_type = "image/png"
+
+[[outputs]]
+id = "eIMl2Lsm6J1mxLH-Q0Nsq"
+uri = "file://generated-artifacts/account-redesign/account-subscription.png"
+type = "image"
+title = "الاشتراك والفواتير"
+description = "حالة الحساب التجريبي؛ لا توجد بيانات اشتراك أو فواتير فعلية."
+logical_id = "ba57cbe6-fa43-471c-9a35-77bc00f0028e"
+content_hash = "sha256:7d3e595d6cec9c30a64f2b6a5e061e38996f1e9ea9c8049c671b0aa211ab070d"
+size = 136314
+mtime_ms = 1797448599974
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/ba57cbe6-fa43-471c-9a35-77bc00f0028e/179f1f38-ade7-4464-b53f-8e598ec1be8b"
+storage_version_token = "1797448854801548"
+content_type = "image/png"
+
+[[outputs]]
+id = "v9gwexBD2zo6ZhR3QSlxU"
+uri = "file://generated-artifacts/prototype-notification-qa/01-toast.png"
+type = "image"
+title = "التنبيه العائم داخل التطبيق"
+description = "لقطة توضح التنبيه داخل إطار الهاتف دون تحريك محتوى الصفحة."
+logical_id = "5011286b-2437-444d-8580-873a7afd42cb"
+content_hash = "sha256:23796cda86783299a0bbfaa615166ad7f98da21a9ef793f04b88f3be82802cfb"
+size = 175675
+mtime_ms = 1797449600367
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/5011286b-2437-444d-8580-873a7afd42cb/e94101b7-6b27-40cd-9d67-3176ce3f5156"
+storage_version_token = "1797449868885931"
+content_type = "image/png"
+
+[[outputs]]
+id = "49XavBPdIpdg5eG12TOJo"
+uri = "file://generated-artifacts/prototype-notification-qa/02-bell-center.png"
+type = "image"
+title = "مركز الإشعارات"
+description = "لقطة لمركز الجرس مع ترتيب الأحدث وإبراز الإشعارات غير المقروءة."
+logical_id = "05218c1c-52c0-4a55-9b81-df9bbc77269d"
+content_hash = "sha256:036e4da632c8ef027b2328d4a957f04a188d237070dd7c3159cce77d87ec30d4"
+size = 81201
+mtime_ms = 1797449573303
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/05218c1c-52c0-4a55-9b81-df9bbc77269d/ff2e6c48-9dba-4f6e-964b-ebffffcf558c"
+storage_version_token = "1797449869424588"
+content_type = "image/png"
+
+[[outputs]]
+id = "rGzyV_41KM4CW1bKOsnOl"
+uri = "file://generated-artifacts/prototype-notification-qa/03-request-detail.png"
+type = "image"
+title = "تفاصيل الطلب بعد التعديل"
+description = "لقطة لتفاصيل الطلب بعد إزالة قسم الإشعارات من الصفحة."
+logical_id = "1b6d0f0d-7068-415d-8d2a-f93c77bc5c00"
+content_hash = "sha256:3ad39ba74a6378344c0bdaae42b43254538e44ed80204ed1043b5c8f12ca419c"
+size = 161417
+mtime_ms = 1797449574551
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/1b6d0f0d-7068-415d-8d2a-f93c77bc5c00/7df725dd-152c-47a3-8279-5fb1fb4d93ac"
+storage_version_token = "1797449869995973"
+content_type = "image/png"
+
+[[outputs]]
+id = "-QXmkLC9FrpCSqoONcV-d"
+uri = "file://generated-artifacts/account-qa/account-home.png"
+type = "image"
+title = "حسابي — الصفحة الرئيسية"
+description = "لقطة الصفحة الرئيسية عند عرض الهاتف 430×932."
+logical_id = "ad2c34da-031a-4b7d-bc3e-cf10a54e6f9a"
+content_hash = "sha256:81ae0fbea9d173f5a35b54edc46aad8b9e4bc9cb9b856b371c3d92a9c719c959"
+size = 148637
+mtime_ms = 1797450442350
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/ad2c34da-031a-4b7d-bc3e-cf10a54e6f9a/df814a4f-bb6c-464c-9128-f9dbec69fa35"
+storage_version_token = "1797450577210466"
+content_type = "image/png"
+
+[[outputs]]
+id = "CtBfybbhWr03675z85K3y"
+uri = "file://generated-artifacts/account-qa/company-info.png"
+type = "image"
+title = "بيانات المؤسسة"
+description = "بيانات المؤسسة في بطاقات عند عرض الهاتف 430×932."
+logical_id = "71bfc60a-5ba9-488b-a67d-7d5989c7c145"
+content_hash = "sha256:b1a39ec4c7864d832a78fc5e6b3d61f04a8893fb79bb8166989e0a8a0ddc35a9"
+size = 149452
+mtime_ms = 1797450443858
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/71bfc60a-5ba9-488b-a67d-7d5989c7c145/f221a145-3135-4652-91f0-056b07e6bf88"
+storage_version_token = "1797450577746663"
+content_type = "image/png"
+
+[[outputs]]
+id = "CW8zzJs-l21qDC3A50I0c"
+uri = "file://generated-artifacts/account-qa/delegate.png"
+type = "image"
+title = "بيانات المفوض"
+description = "بيانات المفوض في بطاقات عند عرض الهاتف 430×932."
+logical_id = "214ef944-aaff-44da-add4-efb3245068ce"
+content_hash = "sha256:fb0806c75da285efe93994fdf791823b6603ea2e9a8a1060342dc67f55bc54f5"
+size = 146761
+mtime_ms = 1797450445654
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/214ef944-aaff-44da-add4-efb3245068ce/c5998cef-dce0-4536-b90b-1fcdf8b21854"
+storage_version_token = "1797450578302381"
+content_type = "image/png"
+
+[[outputs]]
+id = "cWqX5MjNLSBwGgF6DA7MH"
+uri = "file://generated-artifacts/account-qa/subscription.png"
+type = "image"
+title = "الاشتراك والفواتير"
+description = "الاشتراك والفاتورة التجريبية وزر التجديد المحلي."
+logical_id = "dca6ce95-b0b4-4a18-b1ed-db98af3163d8"
+content_hash = "sha256:5098a354582d5e0d31e64482a4b5be47d43b31d7053983f54bc64af7a27ea717"
+size = 152673
+mtime_ms = 1797450447382
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/dca6ce95-b0b4-4a18-b1ed-db98af3163d8/1c7c7258-6157-4982-8892-39d5c26205aa"
+storage_version_token = "1797450578866257"
+content_type = "image/png"
+
+[[outputs]]
+id = "DdWo4LPSDZrmA4wpRyJPc"
+uri = "file://generated-artifacts/account-qa/support.png"
+type = "image"
+title = "المساعدة والتواصل"
+description = "صفحة الدعم مع زر الاتصال الهاتفي."
+logical_id = "34bd5ff4-0b23-4f87-86db-f8faa7ceca70"
+content_hash = "sha256:422fd63bcdcc383b712129a68cf7baf065e77c8d4b5b8dd82b939a87b0ae46fe"
+size = 142816
+mtime_ms = 1797450449098
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3ba15c5f-223c-4e68-901a-10db47a5bd4d/34bd5ff4-0b23-4f87-86db-f8faa7ceca70/167ac405-8155-46a3-bf73-487ffd73b164"
+storage_version_token = "1797450579468605"
+content_type = "image/png"

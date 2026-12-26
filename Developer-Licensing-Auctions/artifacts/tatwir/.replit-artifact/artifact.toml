@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "إعمار — بوابة الشركات"
+description = "بوابة إعمار لشركات التطوير العقاري لاستلام طلبات التراخيص وحفظ المرفقات الخاصة ومتابعتها، دون اتصال حكومي."
+version = "1.0.0"
+id = "artifacts/tatwir"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18848
+
+[services.development]
+run = "pnpm --filter @workspace/tatwir run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tatwir", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/tatwir/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18848"
+BASE_PATH = "/"

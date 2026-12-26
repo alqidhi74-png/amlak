@@ -1,0 +1,152 @@
+/* =====================================================================
+   توحيد شكل الخدمات (التطوير العقاري، الوساطة العقارية، البيع على الخارطة)
+   - مقاس وإطار الهاتف نفس صفحة الخدمات الأساسية (app.html): 380 × 780
+   - لون الصفحة الداخلي نفس الوساطة العقارية: #F5F1E8
+   - العناوين والعناصر المهمة بالخط العريض (Bold)
+   هذا الملف يُحمَّل بعد تنسيقات كل صفحة حتى تكون له الأولوية.
+   ===================================================================== */
+:root{
+  --u-frame-w:380px;
+  --u-frame-h:780px;
+  --u-frame-border:9px solid #101828;
+  --u-frame-radius:44px;
+  --u-frame-shadow:0 18px 40px rgba(13,37,64,.3);
+  --u-outside:#F8F5EF;   /* خلفية خارج الهاتف (نفس app.html) */
+  --u-page:#F5F1E8;      /* خلفية داخل الهاتف (نفس الوساطة العقارية) */
+  --u-ink:#132A46;
+}
+
+/* ---------- الوساطة العقارية (amlak-html) ---------- */
+body:has(> #app > .p){
+  margin:0;min-height:100vh;box-sizing:border-box;padding:16px 0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--u-outside)!important;
+}
+#app > .p{
+  width:var(--u-frame-w)!important;height:var(--u-frame-h)!important;
+  border:var(--u-frame-border);border-radius:var(--u-frame-radius);
+  box-shadow:var(--u-frame-shadow);background:var(--u-page)!important;
+}
+#app > .p :is(h1,h2,h3,.t){font-weight:800!important}
+
+/* ---------- البيع على الخارطة ---------- */
+body:has(.stage > .phone){background:var(--u-outside)!important}
+:root:has(.stage > .phone):not([data-theme="dark"]){--bg:var(--u-page);--surface-2:var(--u-page)}
+.stage > .phone{
+  width:var(--u-frame-w)!important;max-width:var(--u-frame-w)!important;
+  height:var(--u-frame-h)!important;flex:none;
+  border:var(--u-frame-border)!important;border-radius:var(--u-frame-radius)!important;
+  box-shadow:var(--u-frame-shadow)!important;background:var(--u-page)!important;
+}
+/* شاشة الدخول كانت زرقاء داكنة: صارت بلون الصفحة الموحد مع نص داكن */
+.stage .auth{background:var(--u-page)!important;color:var(--u-ink)}
+.stage .auth-head h1{color:var(--u-ink)}
+.stage .auth-head .muted{color:#5E6782}
+.stage .auth>.stack .label,.stage .auth>.demo-note,.stage .auth>.stack{color:var(--u-ink)}
+.stage .auth .acct{background:#fff;border-color:#E3E5EC;color:var(--u-ink)}
+.stage .auth-links{border-top-color:#E3E5EC}
+.stage .auth-links .linkbtn{color:var(--u-ink)}
+.stage .auth .demo-note .num{color:var(--u-ink)}
+.stage .langrow .langbtn{background:#fff;border-color:#C49A45;color:#8A6A2E}
+.stage .phone :is(.auth,.splash){background:var(--u-page)!important;color:var(--u-ink)!important}
+.stage .phone .auth-head h1{color:var(--u-ink)!important}
+.stage .phone :is(.auth-head .muted,.splash .wordmark){color:#5E6782!important}
+.stage .phone .auth .linkbtn{color:var(--u-ink)!important}
+.stage .phone .auth .demo-note{color:var(--u-ink)!important;background:#fff!important;border-color:#E3E5EC!important}
+.stage .phone .auth-links{border-top-color:#E3E5EC!important}
+.stage .phone .auth .tq-btn,.stage .phone .auth .tq-btn *{color:#fff!important}
+.stage .phone :is(h1,h2,h3){font-weight:800!important}
+
+/* ---------- التطوير العقاري (تطوير) ---------- */
+body:has(#root){background:var(--u-outside)!important}
+html body .tatwir-phone-shell{
+  width:var(--u-frame-w)!important;height:var(--u-frame-h)!important;flex:none;
+  padding:0!important;border:var(--u-frame-border)!important;border-radius:var(--u-frame-radius)!important;
+  background:#101828!important;box-shadow:var(--u-frame-shadow)!important;
+}
+html body .tatwir-phone-viewport{border-radius:calc(var(--u-frame-radius) - 9px)!important;background:var(--u-page)!important}
+html body .tatwir-phone-speaker{display:none!important}
+.welcome-screen{--welcome-ivory:var(--u-page)!important;--welcome-ivory-card:#FFFFFF!important}
+.th-screen{--ivory:var(--u-page)!important}
+/* كانت العناوين 600 وبعضها 500: صارت Bold */
+#root :is(h1,h2,h3,h4,h5,h6,strong,b){font-weight:700!important}
+#root :is(.vl-copy strong,.vl-card-fee,.dhaman-service h3,.ls-service h3,.th-service-copy strong,.inv-service strong){font-weight:700!important}
+
+/* شاشة الترحيب في تطوير: رفع المحتوى لأعلى حتى تظهر كل الأزرار داخل الهاتف */
+.welcome-screen .welcome-scroll{padding-top:12px!important;padding-bottom:14px!important}
+.welcome-screen .welcome-content{justify-content:center!important;gap:22px!important}
+.welcome-screen .welcome-brand{padding-top:0!important}
+.welcome-screen .welcome-hero{gap:8px!important}
+.welcome-screen .welcome-building-img{max-height:250px!important}
+.welcome-screen .welcome-actions{margin-top:4px}
+/* صفحة الترحيب في تطوير: الشعار يمين، عربي/EN يسار، والرجوع تحت الشعار (نفس صفحة الخدمات) */
+.welcome-screen .welcome-top{position:absolute;top:16px;left:18px;right:18px;z-index:5;display:flex;align-items:center;justify-content:space-between}
+.welcome-screen .welcome-moh{height:40px;width:auto;display:block}
+.welcome-screen .welcome-lang{display:flex;direction:ltr;padding:3px;border-radius:12px;background:rgba(13,37,64,.08);font-size:12px;font-weight:600;color:#0D2540}
+.welcome-screen .welcome-lang span{padding:4px 10px;border-radius:9px}
+.welcome-screen .welcome-lang .on{background:#0D2540;color:#fff}
+#root .welcome-screen .welcome-services-back{position:absolute!important;top:72px!important;inset-inline-start:12px!important;z-index:5;margin:0!important}
+.welcome-screen .welcome-scroll{padding-top:112px!important}
+
+/* ---------- زر الرجوع الموحد في كل الصفحات: شفاف بسهم كحلي (أبيض فوق الخلفيات الداكنة) ---------- */
+:is(#app > .p a.bk,
+    .stage .services-back, .stage .iconbtn[data-act="back"],
+    #root :is(.welcome-services-back,.tw-company-login-back,.ls-header-back,.ls-back,.th-top-back,.th-category-back,.lf-back,.inv-back,.ae-back-button)){
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:none!important;
+  padding:0!important;border:0!important;border-radius:12px!important;box-shadow:none!important;
+  display:inline-grid!important;place-items:center;
+  font-size:0!important;line-height:0!important;color:transparent!important;text-indent:0;opacity:1!important;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230D2540' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/22px 22px no-repeat!important;
+  filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 3px rgba(255,255,255,.6));
+}
+#root :is(.ls-header-back,.th-top-back,.inv-back){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+:is(#app > .p a.bk,
+    .stage .services-back, .stage .iconbtn[data-act="back"],
+    #root :is(.welcome-services-back,.tw-company-login-back,.ls-header-back,.ls-back,.th-top-back,.th-category-back,.lf-back,.inv-back,.ae-back-button)) > *{display:none!important}
+
+/* ---------- شعار الوزارة الموحد (assets/moh-logo.png بخلفية شفافة) ---------- */
+#app > .p .lg img{height:32px!important}
+/* البيع على الخارطة - صفحة الدخول: الشعار يمين، عربي/EN يسار، والرجوع تحت الشعار */
+.stage .auth{padding-top:16px!important}
+.stage .auth-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px}
+.stage .auth-moh{height:40px;width:auto;display:block}
+.stage .langtog{display:flex;direction:ltr;padding:3px;border:0;border-radius:12px;background:rgba(13,37,64,.08);font-size:12px;font-weight:600;color:#0D2540;cursor:pointer}
+.stage .langtog span{padding:4px 10px;border-radius:9px}
+.stage .langtog .on{background:#0D2540;color:#fff}
+.stage .phone:has(.auth-top) .services-back{top:72px!important}
+/* البيع على الخارطة: سهم الرجوع تحت زر الحساب، ويختفي إذا كانت الصفحة فيها زر رجوع خاص بها */
+.stage .services-back{top:72px!important}
+.stage .phone:has(#app .iconbtn[data-act="back"]) .services-back{display:none!important}
+.stage .phone:has(#app .home-hero) .services-back{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))!important}
+/* زر ثقة: العنوان والوصف في سطرين واضحين */
+.stage .tq-btn{height:auto!important;min-height:64px;padding:12px 16px!important;justify-content:flex-start!important;gap:12px!important;text-align:start}
+.stage .tq-txt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.35}
+.stage .tq-txt b{font-size:15px;font-weight:800}
+.stage .tq-txt small{font-size:12px;font-weight:500;opacity:.8}
+.stage .auth .or-line{display:flex!important;align-items:center;gap:10px;color:#5E6782!important;font-size:12.5px;justify-content:center}
+.stage .auth .or-line:before,.stage .auth .or-line:after{content:"";flex:1;height:1px;background:#E3E5EC}
+
+/* ---------- إخفاء شريط التمرير داخل الهاتف (الوساطة العقارية والبيع على الخارطة) — التمرير يبقى يعمل ---------- */
+:is(#app > .p, .stage > .phone), :is(#app > .p, .stage > .phone) *{scrollbar-width:none!important;-ms-overflow-style:none!important}
+:is(#app > .p, .stage > .phone)::-webkit-scrollbar, :is(#app > .p, .stage > .phone) *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* ---------- الجوال: ملء الشاشة بدون إطار (نفس app.html) ---------- */
+@media (max-width:500px){
+  body:has(> #app > .p){padding:0;display:block}
+  #app > .p,.stage > .phone,html body .tatwir-phone-shell{
+    width:100%!important;max-width:none!important;height:100dvh!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+  }
+  html body .tatwir-phone-viewport{border-radius:0!important}
+}
+
+/* off-plan home hero: عربي/EN toggle (account button removed – it is in the bottom bar) */
+.stage .home-hero .langtog{flex:none;margin-top:8px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.stage .home-hero .langtog span{padding:4px 7px;font-size:11.5px}
+.stage .home-hero .hh-top{gap:4px}
+.stage .home-hero .hh-name{gap:5px}.stage .home-hero .hh-name .mark{width:26px;height:26px}
+.stage .langtog{direction:rtl}
+/* off-plan home hero: centre the title text (mark floats beside it) and the greeting */
+.stage .home-hero .hh-name{position:relative}
+.stage .home-hero .hh-name .mark{position:absolute;inset-inline-start:-31px;top:50%;transform:translateY(-50%)}
+.stage .home-hero .hh-text{inset-inline:0!important;margin-inline:16px}

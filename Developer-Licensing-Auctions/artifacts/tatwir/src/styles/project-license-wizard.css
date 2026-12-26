@@ -1,0 +1,58 @@
+/* Official project-license data display; scoped to the wizard's data classes. */
+.project-license-wizard .project-data-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  min-width: 0;
+  direction: rtl;
+}
+
+.project-license-wizard .project-data-field {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid #e6ddca;
+  border-radius: 10px;
+  background: #fffdf8;
+  text-align: start;
+}
+
+.project-license-wizard .project-data-field > span {
+  min-width: 0;
+  color: #778193;
+  font-size: 10px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.project-license-wizard .project-data-field > strong {
+  min-width: 0;
+  color: #172642;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.55;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.project-license-wizard .project-data-field--wide {
+  grid-column: 1 / -1;
+}
+
+.project-license-wizard .project-bank-summary {
+  margin-top: 7px;
+}
+
+@media (max-width: 380px) {
+  .project-license-wizard .project-data-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-license-wizard .project-data-field--wide {
+    grid-column: auto;
+  }
+}

@@ -562,6 +562,8 @@ button{font-family:inherit;cursor:pointer}
 .lg-hero.sm .bk{top:calc(81px + env(safe-area-inset-top,0px))}
 .lg-hero.sm .lg-tx{inset-inline:54px 18px;bottom:auto;top:calc(86px + env(safe-area-inset-top,0px))}.lg-hero.sm .lg-tx h1{font-size:20px;line-height:1.5}
 .lg-hero .bell.inbar{background:rgba(255,255,255,.2)}
+.hacts{display:flex;align-items:center;gap:8px;margin-inline-start:auto}.hacts .bell.inbar{margin-inline-start:0}
+.swbtn{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;flex:none;cursor:pointer}
 /* buttons */
 .view .btn,.cta .btn{border-radius:22px;background:var(--g-navy);box-shadow:var(--sh-tile)}
 .view .btn.ghost,.cta .btn.ghost{background:#fff;color:#132A46;border:1px solid #E3D7BF;box-shadow:none}
@@ -638,6 +640,60 @@ button{font-family:inherit;cursor:pointer}
 .view[class*=" th-"] .unit .i{background:var(--tt);color:var(--ti)}
 .view[class*=" th-"] .lnk2:not(.panel.hero .lnk2){color:var(--ti)}
 .view[class*=" th-"] .fee em{background:var(--tt)}.view[class*=" th-"] .fee em:has(.pill){background:none}
+/* ===== brokerage account layout: identity card with chips, grouped rows, document tiles, status strips ===== */
+.view>:is(.idc,.kv,.docs,.outp,.none){flex:none}
+.idc{background:var(--g-navy);color:#fff;border-radius:22px;padding:16px;box-shadow:var(--sh-tile)}
+.idc .tp{display:flex;align-items:center;gap:12px}.idc .i{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#F0D488;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+.idc b{display:block;font-size:16.5px;line-height:1.5}.idc small{display:block;font-size:12.5px;color:#E7DFD0;line-height:1.6}
+.idc .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.idc .chips span{font-size:12px;font-weight:700;border-radius:999px;padding:4px 12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+.idc .chips .g{color:#F0D488;background:rgba(221,178,87,.18);border-color:rgba(221,178,87,.45)}
+.kv{position:relative;overflow:hidden;background:#fff;border:1px solid #EAE2D3;border-radius:20px;padding:10px 16px 6px;box-shadow:var(--sh-card)}
+.kv:before,.none:before{content:"";position:absolute;top:0;inset-inline:0;height:4px;background:var(--g-gold)}
+.view .kv :is(.fee,.req){border:0;border-radius:0;background:none;padding:12px 0}.view .kv :is(.fee,.req)+:is(.fee,.req){border-top:1px dashed #EEE5D4}
+.view .kv .fee{color:#6B7280}.view .kv .fee em{background:none;padding:0;color:#132A46;font-size:14px;text-align:end}.view .kv.fees .fee em{white-space:nowrap;flex:none}
+.view .kv .req{color:#132A46}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.view .docs .up{position:relative;overflow:hidden;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:15px 12px 12px;border:1px solid #EAE2D3;border-radius:18px;background:#fff;box-shadow:var(--sh-card)}
+.docs .up:before{content:"";position:absolute;top:0;inset-inline:0;height:4px;background:var(--g-gold)}.docs .up.auto:not(.done):before{background:#CFC6B4}.docs .up.done:before{background:linear-gradient(90deg,#2DBE7E,#12805c)}
+.view .docs .up.done{background-color:#fff!important;border-color:#EAE2D3!important}
+.docs .up>.ic{display:none}.docs .up .t{font-size:13px;font-weight:700;color:#132A46;min-width:0}.docs .up .t small{font-size:11.5px;font-weight:500;color:#6B7280;word-break:normal;overflow-wrap:anywhere}
+.docs .up .autotag{color:var(--ok)}
+.docs .up .st2{font-size:11.5px;font-weight:700;color:#8A5200}.docs .up .st2:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-inline-end:5px;vertical-align:1px}
+.docs .up.auto:not(.done) .st2{color:#6B7280}.docs .up.done .st2{color:var(--ok)}
+.docs .up .u{align-self:stretch;justify-content:center;border-radius:12px;padding:7px 10px}
+.docs>:is(.evbtn,.up:only-child),.docs>.up:last-child:nth-child(odd){grid-column:1/-1}.docs>.evbtn{margin:0}
+.view .outp{align-self:center;display:flex;align-items:center;gap:8px;height:44px;padding:0 26px;margin-top:6px;border-radius:22px;border:1px solid #F0C9C9;background:#fff;color:#c0262d;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.outp:hover{background:#FDF3F3}.outp .ic{width:18px;height:18px}
+.view .outp.alt{color:#132A46;border-color:#E3D7BF}.outp.alt:hover{border-color:#B9934C;background:#FBF6EC}
+.none{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:1px solid #EAE2D3;border-radius:20px;padding:26px 18px 22px;box-shadow:var(--sh-card)}
+.none .i{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin-bottom:8px;color:#fff;background:var(--g-gold)}.none .i .ic{width:32px;height:32px}
+.none b{font-size:16px}.none small{font-size:13px;line-height:1.7;color:#6B7280}
+.adoc{position:relative;overflow:hidden;text-align:start;font:inherit;color:#132A46;background:#fff;border:1px solid #EAE2D3;border-radius:18px;padding:14px 12px 10px;box-shadow:var(--sh-card);cursor:pointer;min-width:0}.adoc:hover{border-color:#B9934C}
+.adoc:before{content:"";position:absolute;top:0;inset-inline:0;height:4px;background:linear-gradient(90deg,#2DBE7E,#12805c)}.adoc.no:before{background:var(--g-gold)}
+.adoc b{display:block;font-size:13px}.adoc small{display:block;font-size:11.5px;color:#6B7280;line-height:1.7}.adoc em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ok)}.adoc.no em{color:#8A5200}
+.docs>.adoc:last-child:nth-child(odd){grid-column:1/-1}
+/* notifications: same rows as the brokerage requests list */
+.view .ntf{flex:none;position:relative;overflow:hidden;padding:14px 18px 14px 14px;--s1:#2DBE7E;--s2:#12805c;--ib:#E3F6EE;--ic:#12805c}
+.view .ntf:before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:linear-gradient(180deg,var(--s1),var(--s2))}
+.view .ntf .i{width:42px;height:42px;border-radius:14px;background:var(--ib);color:var(--ic)}
+.view .ntf.info{--s1:#1D4470;--s2:#0D2540;--ib:#E7EDF4;--ic:#1D4470}.view .ntf.pay{--s1:#DDB257;--s2:#B8862F;--ib:#FFF1DB;--ic:#8A5200}
+.view .ntf b{font-size:14.5px;color:#132A46}
+/* login stage 2 (capacity) + in-session switcher + association cards (legal-person manager) */
+.steps3{display:flex;gap:6px;align-self:stretch;margin:2px 0 4px}
+.steps3 span{flex:1;text-align:center;font-size:11.5px;font-weight:700;padding:6px 4px;border-radius:10px;background:#F3EFE7;color:#8C8577}
+.steps3 .ok{background:#E3F6EE;color:#12805c}.steps3 .on{background:#132A46;color:#fff}
+.svc.cap.off{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}
+.svc.cap.off:active{transform:none}
+.capbar{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:10px;border:1px dashed #C9B48A;border-radius:16px;background:#FFFBF2;color:#132A46}
+.capbar .i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#F3E6C8;color:#8A5200;flex:none}
+.capbar>div{flex:1;min-width:0}.capbar small{display:block;font-size:11.5px;color:#6B7280}.capbar b{font-size:13.5px}
+.capbar .pill{margin-inline-start:4px}
+.capbar .lnk2{display:flex;align-items:center;gap:4px;white-space:nowrap;align-self:center}
+.acard{width:100%;border:1px solid #EAE2D3;border-radius:18px;background:#fff;padding:12px 14px;margin-bottom:10px;box-shadow:0 10px 20px -18px rgba(13,37,64,.45)}
+.acard-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.acard-h .i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#E7EDF4;color:#1D4470;flex:none}
+.acard-h b{display:block;font-size:14px;color:#132A46}.acard-h small{font-size:11.5px;color:#6B7280}
+.acard .fee em{text-align:end}
+.pill.legal{background:#E7EDF4;color:#1D4470;margin-inline-start:4px}
 </style>
 </head>
 <body>
@@ -726,7 +782,7 @@ function goRoute(key){
 const DEMO_PEOPLE = {
   '11111111':{name:'سالم بن ناصر الموالي', role:'مالك وحدتين', phone:'+968 9000 4101'},
   '22222222':{name:'أحمد بن علي الرواحي', role:'مالك وحدتين', phone:'+968 9000 4102'},
-  '33333333':{name:'يوسف بن خلفان البادي', role:'مالك وحدات في برج الريحان ومجمع النخيل (بيانات العرض السابقة)', phone:'+968 9000 4103'},
+  '33333333':{name:'يوسف بن خلفان البادي', role:'مالك وحدة في منازل الغروب الريفية · ووحدات في برج الريحان ومجمع النخيل (بيانات العرض السابقة)', phone:'+968 9000 4103'},
   '44444444':{name:'خالد بن سعيد الحوسني', role:'المطور العقاري للمبنى ويمكنه تسجيل جمعية الملاك', phone:'+968 9000 4104'},
   '55555555':{name:'محمد بن حمد العامري', role:'مرشح مستقبلي لإدارة الجمعية', phone:'+968 9000 4105'},
   '99999999':{name:'موظف وزارة الإسكان', role:'موظف الوزارة', phone:'—'}
@@ -734,9 +790,16 @@ const DEMO_PEOPLE = {
 const MINISTRY_STAFF = ['99999999'];
 /* demo companies by commercial registration (never equal to a civil ID); members: civil ID → role */
 const COMPANIES = {
-  '70114300':{name:'شركة المثال للتطوير العقاري', blds:['b3'], members:{'44444444':'owner','55555555':'delegate'}}
+  '70114300':{name:'شركة المثال للتطوير العقاري', blds:['b3'], members:{'44444444':'owner','55555555':'delegate'}},
+  /* من ملف الإكسل (OwnerType = شركة) – مديرة «جمعية ملاك منازل الغروب الريفية» OAR-000430.
+     رقم السجل التجاري غير وارد في الملف: SUNSET_CR رقم تجريبي يُستبدل بالرقم الرسمي. */
+  '12904300':{name:'منتجع برالجصه ش م ع م', blds:['b4'], assocs:['AS-000430'],
+    members:{'33333333':'owner','11111111':'delegate'},
+    grants:{'11111111':{vote:false}}}            // delegate: requests & transactions; votes only with an explicit grant
 };
+const SUNSET_CR = '12904300';
 const CO_ROLE = {owner:'مالك', delegate:'مندوب'};
+const CO_ROLE_D = {owner:'مالك الشركة – صلاحيات كاملة',delegate:'مدير/مندوب الشركة – إدارة الطلبات والمعاملات'};
 const companiesOf = civ=>Object.keys(COMPANIES).filter(cr=>COMPANIES[cr].members[civ]);
 const personName = civ=>(DEMO_PEOPLE[civ]||COMPANIES[civ]||{}).name||'';
 const idLabel = id=>COMPANIES[id]?'السجل التجاري':'الرقم المدني';
@@ -835,18 +898,71 @@ const ASSET_BLDS={
     {no:'203',type:'شقة',floor:'الثاني',area:100,owner:own('حارث بن مسلم الريامي','10765390','+968 9000 4112'),occ:'vacant'},
     {no:'301',type:'شقة',floor:'الثالث',area:125,owner:own('منى بنت ناصر الشحية','12398874','+968 9000 4113'),occ:'owner'},
     {no:'302',type:'شقة',floor:'الثالث',area:115,owner:own('طلال بن حمد البريكي','11504236','+968 9000 4114'),occ:'rented',tenant:ten('نوال بنت خميس السعدية','+968 9000 2405',-30,335)}
-  ]}
+  ]},
+  /* «جمعية ملاك منازل الغروب الريفية» OAR-000430 – من ملف الإكسل: المحافظة مسقط · الولاية مسقط · 27 وحدة · OwnerType شركة
+     (منتجع برالجصه ش م ع م). القطعة والصكوك وأسماء الملاك الأفراد والمستأجرين بيانات تجريبية.
+     الوحدة V-07 للمالك 33333333 (بصفته الشخصية)، والوحدات V-25…V-27 غير المباعة باسم الشركة. */
+  b4:(()=>{
+    const CO=own('منتجع برالجصه ش م ع م',SUNSET_CR,'+968 9000 4300'), YUSUF=own('يوسف بن خلفان البادي','33333333','+968 9000 4103');
+    const N=['علي بن سالم الحجري','عبدالله بن راشد المعولي','شيخة بنت حمد الحارثية','سيف بن ناصر الرحبي','مريم بنت علي البلوشية','خلفان بن سعيد العبري',
+      'هدى بنت سالم الكندية','ناصر بن خميس الهنائي','أحمد بن مبارك السناني','عائشة بنت محمد الشكيلية','بدر بن سليمان الراشدي','حمود بن علي الصقري',
+      'ريا بنت عبدالله الفارسية','سالم بن جمعة المقبالي','وليد بن حمدان النعماني','فاطمة بنت سيف الجابرية','قيس بن ناصر اليحيائي','منذر بن خالد الغيلاني',
+      'لمياء بنت سعيد العامرية','يعقوب بن حمد الوهيبي','جميلة بنت راشد السيابية','مازن بن علي الزدجالي','سعاد بنت مسلم الحوسنية'];
+    const TN=['أسرة كمال حسين','حسن بن عيسى اللواتي','نادية بنت عمر البوسعيدية','مؤسسة الشاطئ للخدمات','زكريا بن محمود المسكري','هند بنت يوسف المعشنية'];
+    const units=Array.from({length:27},(_,i)=>{
+      const no='V-'+String(i+1).padStart(2,'0'), area=[320,280,360,300,410][i%5];
+      const owner=i===6?YUSUF:i>=24?CO:own(N[i<6?i:i-1],'1304'+String(2001+i),'+968 9000 '+(4301+i));
+      const occ=i>=24?'vacant':i===6?'owner':i%4===1?'rented':i%5===3?'vacant':'owner';
+      return {no,type:'منزل',floor:'أرضي وأول',area,owner,occ,...(occ==='rented'?{tenant:ten(TN[i%TN.length],'+968 9000 '+(2501+i),-60-i*9,300-i*7)}:{})};
+    });
+    return {id:'b4',name:'منازل الغروب الريفية',loc:'محافظة مسقط – ولاية مسقط',plot:'قطعة 430 – منتجع برالجصه',survey:'430/1/2025',deedPrefix:'430/1/',
+      wilayat:'مسقط',gov:'مسقط',square:'—',plotNo:'430',eNo:'20250430',dev:SUNSET_CR,units};
+  })()
 };
 const deedRange=B=>`${B.deedPrefix}01 – ${B.deedPrefix}${String(B.units.length).padStart(2,'0')}`;
 /* assets per civil ID (commercial registrations and the buildings they own) */
 const ASSETS={};   // owner 11111111 is now an ordinary unit owner (no building CR); registration eligibility is in regAssets()
 const assetsOf=civ=>ASSETS[civ]||[];
 const bld=id=>BUILDINGS.find(b=>b.id===id);
-/* "my units" = units whose owner civil ID is the logged-in person's civil ID, so several owners work at once in separate windows */
-const meCiv=()=>S.user?(S.user.civil||S.user.id):null;
-/* the person behind the session, also when logged in as a company */
-const loginCiv=()=>S.user&&S.user.person?S.user.person.civil:meCiv();
+/* ================= session: identity ≠ capacity =================
+   1) authentication (Thiqa) → civilId of the actor          2) capacity → actingAs: 'individual' | 'company' | 'ministry'
+   3) authorization inside an association (authz) → owner of a unit / manager with a valid card / delegate of the managing company.
+   S.user = {civilId, actingAs, companyCr, associationId, buildingId,
+             + mirrors kept for the rest of the app and for sessions stored before this model:
+               type ('individual'|'company'), id = civil = principal (civil ID, or CR when acting for a company), cr, name, role, person} */
+const actorCiv=()=>S.user?(S.user.civilId||(S.user.person&&S.user.person.civil)||S.user.civil||S.user.id):null;
+const actingAs=()=>!S.user?null:S.user.actingAs||(S.user.type==='company'?'company':MINISTRY_STAFF.includes(actorCiv())?'ministry':'individual');
+/* principal = whose units, cards and requests the session works with: the person, or the company CR */
+const principalId=()=>!S.user?null:actingAs()==='company'?(S.user.companyCr||S.user.cr):actorCiv();
+const meCiv=principalId;     // legacy name, used across the app
+const loginCiv=actorCiv;     // legacy name: the person behind the session, also when acting for a company
+const coRole=()=>actingAs()==='company'?((COMPANIES[principalId()]||{}).members||{})[actorCiv()]||null:null;
+const isCo=id=>!!COMPANIES[id];
+function makeSession(civilId,as,cr){
+  const base={civilId,actingAs:as,companyCr:as==='company'?cr:null,associationId:null,buildingId:null};
+  if(as==='company'){const co=COMPANIES[cr];
+    return {...base,type:'company',id:cr,civil:cr,cr,name:co.name,role:co.members[civilId],person:{civil:civilId,name:personName(civilId)}}}
+  return {...base,type:'individual',id:civilId,civil:civilId,name:personName(civilId)};
+}
+/* sessions saved before actingAs existed: {type:'individual',id,civil} or {type:'company',id:cr,civil:cr,cr,person:{civil}} */
+function normalizeSession(u){
+  if(!u) return null;
+  const civ=u.civilId||(u.person&&u.person.civil)||(u.type!=='company'?(u.civil||u.id):null);
+  if(!civ) return null;
+  const as=u.actingAs||(u.type==='company'?'company':MINISTRY_STAFF.includes(civ)?'ministry':'individual');   // old 99999999 sessions keep ministry powers
+  const cr=as==='company'?(u.companyCr||u.cr):null;
+  if(as==='company'&&!(COMPANIES[cr]&&COMPANIES[cr].members[civ])) return null;
+  if(as==='ministry'&&!MINISTRY_STAFF.includes(civ)) return null;
+  return {...makeSession(civ,as,cr),associationId:u.associationId||null,buildingId:u.buildingId||null};
+}
+const setCtx=(A,bid)=>{if(S.user){S.user.associationId=A?A.id:null;S.user.buildingId=bid||(A&&A.building)||null}};
+/* explicit voting grant from the company owner to a delegate (demo: stored on this device) */
+const coGrant=(cr,civ)=>{const g=(S.coGrants||{})[cr+'|'+civ]; return g!==undefined?g:!!(((COMPANIES[cr]||{}).grants||{})[civ]||{}).vote};
+/* "my units" = units whose owner ID is the session's principal, so several owners work at once in separate windows */
 const isMine=u=>!!(u&&u.owner&&meCiv()&&u.owner.cid===meCiv());
+/* may this session cast the ballot of a unit? a company's delegate only with an explicit grant */
+const canVoteUnit=u=>isMine(u)&&(actingAs()!=='company'||coRole()==='owner'||coGrant(principalId(),actorCiv()));
+const VOTE_GRANT_MSG='التصويت عن وحدات الشركة صلاحية لمالك الشركة – يحتاج المندوب تفويضاً صريحاً بالتصويت';
 const ownerOf=(u,asMgr)=>!asMgr&&isMine(u)?{...u.owner,me:true}:u.owner;
 const ownersOf=bid=>{const b=bld(bid);return b?[...new Set(b.units.map(u=>u.owner.cid))]:[]};
 const maskId=id=>COMPANIES[id]?id:'****'+String(id).slice(-4);   // a commercial registration is public
@@ -864,8 +980,8 @@ const store = {
 const S = {
   root:'landing',          // landing | login | main
   core:null,               // chosen core service
-  user:null,               // null = guest, else {type:'individual',id:civil,civil,name}
-                           // or {type:'company',id:cr,civil:cr,cr,name,role,person:{civil,name}}
+  user:null,               // null = guest, else makeSession(): {civilId, actingAs, companyCr, associationId, buildingId, …mirrors}
+  coGrants:store.get('coGrants',{}),   // company owner → delegate explicit grants ({'cr|civil': true/false})
   tab:'home', stack:[], query:'',
   requests:store.get('requests',[]), assets:store.get('assets',[]), notifs:store.get('notifs',[]), draft:null,
   cards:store.get('cards',{}), payCard:null,
@@ -880,10 +996,46 @@ function applyAssoc(){
     if(!a.managerCivilId){a.managerCivilId=a.manager.civil;a.cardNo=a.manager.cardNo;a.cardStatus='active'}   // records saved before these fields existed
     let b=bld(a.building);
     if(!b&&ASSET_BLDS[a.building]){b={...ASSET_BLDS[a.building],escrow:a.escrow,assoc:a.id};BUILDINGS.push(b)}
-    if(b) b.mgr={name:a.manager.name,phone:a.manager.phone||'—'};
+    if(b) b.mgr={name:a.manager.name,phone:a.manager.phone||'—',co:mgrIsCo(a.manager)?a.manager.civil:null,agent:a.manager.agent||null};
   });
 }
+/* the association's manager may be a legal person (a company acting through its delegate) */
+const mgrIsCo=m=>!!m&&(m.kind==='company'||isCo(m.civil));
+const LEGAL_PILL='<span class="pill legal">شخصية اعتبارية · شركة</span>';
+const mgrName=m=>m?`${esc(m.name)}${mgrIsCo(m)?' (شركة)':''}`:'—';
+/* «جمعية ملاك منازل الغروب الريفية» OAR-000430 – من ملف الإكسل حرفياً: الإنشاء 45800 = 2025-05-23، الانتهاء 46529 = 2027-05-22،
+   مسقط / مسقط، OwnerType شركة، منتجع برالجصه ش م ع م، 27 وحدة. Seeded once per device (also after «إعادة ضبط بيانات العرض»). */
+const SUNSET={id:'AS-000430',reg:'OAR-000430',b:'b4',name:'جمعية ملاك منازل الغروب الريفية',start:'2025-05-23T08:00:00.000Z',end:'2027-05-22T08:00:00.000Z',card:'OA-20250430'};
+function seedSunset(){
+  const B=ASSET_BLDS[SUNSET.b], co=COMPANIES[SUNSET_CR], agent={civil:'11111111',name:personName('11111111')};
+  if(!S.assoc.some(a=>a.id===SUNSET.id)){
+    S.assoc.push({id:SUNSET.id,name:SUNSET.name,no:'000430',building:SUNSET.b,cr:SUNSET_CR,ownerCivil:SUNSET_CR,developerCivil:SUNSET_CR,
+      manager:{civil:SUNSET_CR,name:co.name,kind:'company',cr:SUNSET_CR,agent,phone:'+968 9000 4300',since:SUNSET.start,cardNo:SUNSET.card},
+      managerCivilId:SUNSET_CR,cardNo:SUNSET.card,cardStatus:'active',start:SUNSET.start,mandatoryUntil:SUNSET.end,status:'active',
+      certNo:SUNSET.reg,region:'مسقط',wilayat:'مسقط',ownerType:'شركة',src:'excel',rid:null,cardRid:'MGC-000430',
+      escrow:'حساب ضمان باسم الجمعية · OM** **** **** 0430'});
+    store.set('assoc_v1',S.assoc);
+  }
+  if(!S.requests.some(r=>r.id==='MGC-000430')){
+    S.requests.push({id:'MGC-000430',auto:true,svc:'card',title:'بطاقة مدير جمعية الملاك',status:'done',login:'company',managerId:SUNSET_CR,mgrName:co.name,
+      agent,b:SUNSET.b,units:B.units.length,cardNo:SUNSET.card,issuedAt:SUNSET.start,assocName:SUNSET.name,assocNo:'000430',
+      date:new Date(SUNSET.start).toLocaleDateString('ar-OM',{year:'numeric',month:'short',day:'numeric'}),created:Date.parse(SUNSET.start),docs:0});
+    store.set('requests',S.requests);
+  }
+}
+seedSunset();
 applyAssoc();
+/* one-time notifications: owners see that their association is managed by a legal person */
+(function seedSunsetNotifs(){
+  if(S.notifs.some(n=>n.seed==='430')) return;
+  const co=COMPANIES[SUNSET_CR].name, ag=personName('11111111');
+  addNotif({seed:'430',to:'owner',ocivs:ownersOf(SUNSET.b),title:`مدير ${SUNSET.name}: ${co} (شركة)`,
+    body:`تُدار ${SUNSET.name} (${SUNSET.reg}) من قِبل ${co} بصفتها شخصية اعتبارية وليست فرداً، ويتولى المعاملات مندوب الشركة ${ag}.`});
+  addNotif({seed:'430',to:'user',uid:'11111111',title:`مندوب ${co} لإدارة ${SUNSET.name}`,
+    body:`أنت مدير/مندوب ${co} لإدارة ${SUNSET.name} (${SUNSET.reg}) نيابة عن الشركة. ادخل بصفة «شركة» لاستخدام بطاقة المدير وإدارة الطلبات والمعاملات.`});
+  addNotif({seed:'430',to:'user',uid:SUNSET_CR,cardRid:'MGC-000430',cert:SUNSET.id,title:`الشركة مديرة ${SUNSET.name}`,
+    body:`${co} هي مديرة ${SUNSET.name} (${SUNSET.reg}) حتى ${new Date(SUNSET.end).toLocaleDateString('ar-OM')}. بطاقة المدير رقم ${SUNSET.card}.`});
+})();
 
 const $ = s=>document.querySelector(s);
 const icon = (id,st='')=>`<svg class="ic" ${st?`style="${st}"`:''}><use href="#${id}"/></svg>`;
@@ -950,7 +1102,7 @@ const LUMP={elev:{n:4,t:'دفعة ربع سنوية'},ins:{n:1,t:'دفعة سن�
 const annualFeeIncome=bid=>{const b=bld(bid);return money(b.units.reduce((s,u)=>s+feeFor(bid,u),0)*({monthly:12,quarterly:4,yearly:1}[S.dues.set[bid].freq]||12))};
 function genFin(){
   const fin={};
-  BUILDINGS.forEach((b,bi)=>fin[b.id]=finFor(b,bi));
+  BUILDINGS.forEach((b,bi)=>fin[b.id]={...finFor(b,bi),seeded:true});
   return fin;
 }
 /* ledger of one building: 6 months of expenses + subscription income from its paid bills */
@@ -1009,10 +1161,12 @@ function initAssocFin(bid){
     store.set('dues_v2',S.dues);
   }
   if(!S.fin[bid]||!S.fin[bid].seeded){
-    const manual=((S.fin[bid]||{}).tx||[]).filter(t=>t.type==='out');
+    const manual=((S.fin[bid]||{}).tx||[]).filter(t=>t.type==='out'&&!String(t.id).startsWith(bid+'x'));
     const f={...finFor(b,1),seeded:true}; f.tx=f.tx.concat(manual);
     S.fin[bid]=f; store.set('fin_v2',S.fin);
   }
+  {const seen=new Set(), tx=S.fin[bid].tx, uniq=tx.filter(t=>!seen.has(t.id)&&seen.add(t.id));
+  if(uniq.length!==tx.length){S.fin[bid].tx=uniq; store.set('fin_v2',S.fin)}}
   if(ASSET_BLDS[bid]&&!S.maint.some(r=>r.b===bid)){
     const u=b.units[3]||b.units[0], ten=(b.units.find(x=>x.tenant)||{}).tenant, own=(b.units.find(x=>x.occ==='owner'&&x!==u)||u).owner, P='MR-'+bid.toUpperCase()+'-';
     S.maint.push(
@@ -1275,7 +1429,20 @@ function sendNomination(r){
   return true;
 }
 /* who may nominate for an association: ministry staff (any), its current manager, or any owner (unit owner or the registrant) */
-const isStaff=()=>!!S.user&&MINISTRY_STAFF.includes(meCiv());
+const isStaff=()=>actingAs()==='ministry'&&MINISTRY_STAFF.includes(actorCiv());   // capacity «موظف وزارة», not just the civil ID
+/* authorization inside one association, on top of identity (actor) + capacity (principal) */
+function authz(A){
+  const p=principalId(), z={ministry:isStaff(),owner:false,manager:false,activeCard:false,delegate:false,coOwner:false,vote:false,manage:false};
+  if(!A||!p) return z;
+  z.owner=ownersOf(A.building).includes(p);                       // unit owner (person, or the company acting through a member)
+  z.manager=A.manager.civil===p;
+  z.activeCard=isActiveManager(A.id,p,A.cardNo);                  // manager with a card that is not revoked
+  z.coOwner=actingAs()==='company'&&coRole()==='owner';
+  z.delegate=actingAs()==='company'&&coRole()==='delegate';
+  z.manage=z.activeCard;                                          // requests & transactions (owner or delegate of the managing company)
+  z.vote=z.owner&&(actingAs()!=='company'||z.coOwner||coGrant(p,actorCiv()));   // delegate votes only with an explicit grant
+  return z;
+}
 const roleFor=A=>!A||!S.user?null:isStaff()?'ministry':A.manager.civil===meCiv()?'mgr':(A.ownerCivil===meCiv()||ownersOf(A.building).includes(meCiv()))?'owner':null;
 const nomAssocs=()=>S.assoc.filter(a=>roleFor(a));
 const assocLabel=a=>`${a.name.replace(/^جمعية ملاك\s*/,'')} ${a.no}`;
@@ -1346,21 +1513,24 @@ function finalizeChange(r){
   [...new Set(ownersOf(A.building).concat(A.ownerCivil))].forEach(u=>addNotif({to:'user',uid:u,title:`تم تعيين ${c.name} مديراً للجمعية`,body:`أصبح ${c.name} مديراً ل${A.name} بعد موافقة الملاك واعتماد الوزارة.`}));
 }
 /* ---- who is the current manager: the association record is the single source of truth ---- */
-function isActiveManager(assocId,civilId,cardNo){
-  const A=S.assoc.find(a=>a.id===assocId); if(!A||!civilId||!cardNo) return false;
-  if(A.cardStatus!=='active'||civilId!==A.managerCivilId||cardNo!==A.cardNo) return false;
+/* pid = principal: a civil ID, or a CR when a company manages the association (its owner/delegate acts for it) */
+function isActiveManager(assocId,pid,cardNo){
+  const A=S.assoc.find(a=>a.id===assocId); if(!A||!pid||!cardNo) return false;
+  if(A.cardStatus!=='active'||pid!==A.managerCivilId||cardNo!==A.cardNo) return false;
   const r=S.requests.find(x=>x.cardNo===cardNo&&x.status==='done');
   return !(r&&r.revoked);                                       // an expired card does not remove the manager
 }
 /* a former manager of a registered association cannot use the demo card to reach a manager dashboard */
 const isFormerMgr=civ=>S.assoc.some(a=>(a.history||[]).some(h=>h.civil===civ))&&!S.assoc.some(a=>a.managerCivilId===civ);
-/* a unit owner without an issued manager card is an owner only: «دخول مدير الجمعية» is closed for them (owner login only) */
+/* a unit owner without an issued manager card is an owner only: «دخول مدير الجمعية» is closed for them (owner login only).
+   civ = principal: 33333333 as an individual is an owner only, while the CR of منتجع برالجصه holds the card. */
 const ownerOnly=civ=>!!civ&&Object.values(ASSET_BLDS).some(B=>B.units.some(u=>u.owner.cid===civ))
   &&!S.requests.some(r=>r.status==='done'&&r.cardNo&&!r.revoked&&r.managerId===civ);
 const OWNER_ONLY_MSG='حسابك مسجل كمالك فقط – استخدم «دخول المالك»';
 /* is this window's manager session still valid? */
 function mgrSessionOk(){
   if(!S.user||!S.mgr||S.mgr.uid!==S.user.id) return false;
+  if(actingAs()==='company'&&!coRole()) return false;            // the person is no longer linked to the company
   const civ=meCiv(), card=S.mgr.card;
   if(card===DEMO_CARD) return !isFormerMgr(civ);
   const r=S.requests.find(x=>x.cardNo===card&&x.status==='done');
@@ -1452,7 +1622,9 @@ function createVote(){
 }
 function castVote(id,no,choice){
   const v=S.votes.find(x=>x.id===id); if(!v||v.status!=='open'||v.ballots[no]) return closeModal();
-  v.ballots[no]={v:choice,at:new Date().toISOString(),me:true};
+  const u=(bld(v.b)||{units:[]}).units.find(x=>x.no===no);
+  if(!canVoteUnit(u)){closeModal();return toast(VOTE_GRANT_MSG)}
+  v.ballots[no]={v:choice,at:new Date().toISOString(),me:true,by:actorCiv(),as:actingAs()};
   addNotif({to:'mgr',mb:v.b,title:'صوت جديد في التصويت',body:`صوّت مالك الوحدة ${no} (${optT(v,choice)}) في «${v.title}» – الموافقة الآن ${tally(v).yes}%.`});
   store.set('votes_v1',S.votes); settleVotes(); S.modal=null; toast('تم تسجيل صوتك'); render();
 }
@@ -1553,6 +1725,7 @@ function myBallots(v){
   return bld(v.b).units.filter(isMine).map(u=>{const x=v.ballots[u.no];
     return `<div class="vrow"><b>وحدة <span dir="ltr">${u.no}</span></b>${x?`<span class="voted">${icon('ok','width:14px;height:14px')}تم تسجيل صوتك: ${optT(v,x.v)}</span>`
       :v.status!=='open'?'<span class="voted" style="color:var(--mut)">لم تصوّت</span>'
+      :!canVoteUnit(u)?`<span class="voted" style="color:var(--mut)">${icon('lock','width:14px;height:14px')}${VOTE_GRANT_MSG}</span>`
       :`<div class="vbtns">${['yes','no','abs'].map(k=>`<button class="${k}" data-vcast="${v.id}:${u.no}:${k}">${optT(v,k)}</button>`).join('')}</div>`}</div>`}).join('');
 }
 S.mFilter='new'; S.mform=null; S.mupd=null; S.vform=null; S.filesV={}; S.chgAssoc=null; S.chgVote=null; S.chgPhoto=null; S.assocQ='';
@@ -1568,15 +1741,54 @@ const unreadN = ()=>myNotifs().filter(n=>!n.read).length;
 /* bell for the owners-association bars: same look as the home bell, opens notifications (back returns here) */
 const BELL = ()=>{const u=unreadN();return `<button class="bell inbar" data-notifs aria-label="الإشعارات">${icon('bell')}${u?`<span>${u}</span>`:''}</button>`};
 /* owners-association screens: the bell is shown in every bar (any logged-in role) */
-const OA_SCR=new Set(['oa','detail','attach','pay','success','mgrLogin','mgrLocked','mgrDash','mgrUnits','ownerLogin','ownerDash','ownerUnits','fin','finAll','collect','myDues','unit','maintList','maintNew','maintDetail','votes','nominate','voteNew','voteRes','minutes','cert','mcard']);
+const OA_SCR=new Set(['oa','ministry','detail','attach','pay','success','mgrLogin','mgrLocked','mgrDash','mgrUnits','ownerLogin','ownerDash','ownerUnits','fin','finAll','collect','myDues','unit','maintList','maintNew','maintDetail','votes','nominate','voteNew','voteRes','minutes','cert','mcard']);
 const inOA=()=>{const t=S.stack[S.stack.length-1];return S.root==='main'&&!!t&&OA_SCR.has(t.s)};
 const BAR = (title,act,right='')=>`<div class="lg-hero in sm"><img src="assets/oa-circle-1.jpg" alt=""><div class="top">${LOGO}${right||(S.user?BELL():'')}</div>${BACK(act)}
   <div class="lg-tx"><h1>${title}</h1></div>${LG_WAVE}</div>`;
 /* section colour = colour of its tile on the manager dashboard */
 const THEME={fin:'navy',finAll:'navy',collect:'gold',mgrUnits:'sage',unit:'sage',maintList:'sand',maintDetail:'sand',maintNew:'sand',votes:'navy',voteNew:'navy',voteRes:'navy',mcard:'gold'};
-const OA_HERO=title=>`<div class="lg-hero in"><img src="assets/oa-circle-1.jpg" alt=""><div class="top">${LOGO}${S.user?BELL():''}</div>${BACK()}
-  <div class="lg-tx"><h1>${title}</h1>${S.user?`<p>مرحباً ${esc(S.user.name||personName(S.user.id)||'بك')}</p>`:''}</div>${LG_WAVE}</div>`;
+const IDC=(ic,t,sub,chips=[])=>`<div class="idc"><div class="tp"><span class="i">${icon(ic)}</span><div><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div></div>${chips.length?`<div class="chips">${chips.join('')}</div>`:''}</div>`;
+/* header actions for every role: switch capacity (simple icon) next to the notifications bell */
+const SWITCH_BTN=()=>S.user?`<button class="swbtn" data-switch aria-label="تبديل الصفة" title="تبديل الصفة">${icon('swap')}</button>`:'';
+const HEAD_ACTS=()=>S.user?`<div class="hacts">${SWITCH_BTN()}${BELL()}</div>`:'';
+const OA_HERO=(title,sub,right)=>`<div class="lg-hero in"><img src="assets/oa-circle-1.jpg" alt=""><div class="top">${LOGO}${right||(S.user?BELL():'')}</div>${BACK()}
+  <div class="lg-tx"><h1>${title}</h1>${sub?`<p>${sub}</p>`:S.user?`<p>مرحباً ${esc(S.user.name||personName(S.user.id)||'بك')}</p>`:''}</div>${LG_WAVE}</div>`;
 const memberActive = ()=>!!(S.user && ((S.mgr&&S.mgr.uid===S.user.id)||(S.owner&&S.owner.uid===S.user.id)));
+const CAP_T={individual:'فرد',company:'شركة',ministry:'موظف وزارة'};
+/* current capacity + in-session switcher (owners-association home and ministry portal) */
+const capChip=()=>{if(!S.user) return ''; const as=actingAs(), co=as==='company';
+  return `<div class="capbar"><span class="i">${icon(co?'bld':as==='ministry'?'shield':'user')}</span><div><small>تدخل بصفة</small>
+    <b>${CAP_T[as]}${co?` · ${esc(S.user.name)} <span class="pill">${CO_ROLE[coRole()]}</span>`:''}</b>${co?`<small>بواسطة ${esc(personName(actorCiv()))}</small>`:''}</div>
+    <button class="lnk2" data-switch>${icon('swap','width:14px;height:14px')}تبديل الصفة</button></div>`};
+/* company session: associations the company manages, its units, and owner → delegate voting grants */
+function coPanel(){
+  const cr=principalId(), co=COMPANIES[cr], role=coRole(); if(!co) return '';
+  const managed=S.assoc.filter(a=>a.manager.civil===cr), owned=myUnits().length, dels=Object.keys(co.members).filter(c=>co.members[c]==='delegate');
+  return `<div class="h">الشركة</div><div class="kv">
+    <div class="fee">الجمعيات التي تديرها الشركة<em>${managed.length?managed.map(a=>`${esc(a.name)} · <span dir="ltr">${regNoOf(a)}</span>`).join('<br>'):'—'}</em></div>
+    <div class="fee">وحدات باسم الشركة<em>${owned?unitsTxt(owned):'لا توجد'}</em></div>
+    <div class="fee">صلاحيات دورك<em>${CO_ROLE_D[role]}</em></div></div>
+    ${role==='owner'&&dels.length?`<div class="h">تفويض المندوبين بالتصويت</div>${dels.map(c=>`<div class="fee">${esc(personName(c))} <span dir="ltr">${maskId(c)}</span><button class="lnk2" data-grant="${cr}|${c}">${coGrant(cr,c)?'إلغاء تفويض التصويت':'منح تفويض التصويت'}</button></div>`).join('')}
+      <div class="note">بدون تفويض صريح يدير المندوب الطلبات والمعاملات فقط، ولا يصوّت عن وحدات الشركة.</div>`
+    :role==='delegate'?`<div class="note">${coGrant(cr,actorCiv())?'لديك تفويض صريح من مالك الشركة بالتصويت عن وحدات الشركة.':VOTE_GRANT_MSG+'.'}</div>`:''}`;
+}
+/* associations linked to the session's principal (a unit there, or its manager) */
+const myAssocs=()=>S.user?S.assoc.filter(a=>a.manager.civil===meCiv()||ownersOf(a.building).includes(meCiv())):[];
+/* association card: the manager is shown as a legal person (company) or an individual */
+function assocCard(A,extra=''){
+  const B=bld(A.building)||ASSET_BLDS[A.building]||{units:[]}, m=A.manager, co=mgrIsCo(m);
+  return `<div class="acard"><div class="acard-h"><span class="i">${icon('users')}</span><div><b>${esc(A.name)}</b><small><span dir="ltr">${regNoOf(A)}</span>${B.loc?` · ${esc(B.loc)}`:''} · ${unitsTxt(B.units.length)}</small></div></div>
+    <div class="fee">مدير الجمعية<em>${esc(m.name)} ${co?LEGAL_PILL:'<span class="pill">فرد</span>'}</em></div>
+    ${co?`<div class="fee">السجل التجاري للشركة المديرة<em dir="ltr">${esc(m.civil)}</em></div>${m.agent?`<div class="fee">مندوب الشركة<em>${esc(m.agent.name)}</em></div>`:''}`:''}
+    ${extra}</div>`;
+}
+/* the session's authorization inside one association */
+function myRoleRow(A){
+  const z=authz(A), t=[];
+  if(z.manager) t.push(z.activeCard?(actingAs()==='company'?`مدير الجمعية (الشركة) · ${z.delegate?'مندوب':'مالك الشركة'}`:'مدير الجمعية'):'مدير الجمعية – البطاقة غير سارية');
+  if(z.owner) t.push(z.vote?'مالك وحدة · يحق لك التصويت':'مالك وحدة (الشركة) · التصويت يحتاج تفويضاً صريحاً');
+  return t.length?`<div class="fee">صفتك في الجمعية<em>${t.join('<br>')}</em></div>`:'';
+}
 
 /* ================= navigation ================= */
 function go(screen){S.stack.push(screen);render();$('#view').scrollTop=0}
@@ -1659,11 +1871,11 @@ const screens = {
   },
   notifs(){
     const list=myNotifs(); if(list.some(n=>!n.read)){list.forEach(n=>n.read=true); store.set('notifs',S.notifs)}
-    if(!list.length) return {head:BAR('الإشعارات'), nonav:S.stack.length>1, html:`<div class="empty">${icon('bell')}لا توجد إشعارات</div>`};
-    return {head:BAR('الإشعارات'), nonav:S.stack.length>1, html:list.slice().reverse().map(n=>{
+    if(!list.length) return {head:OA_HERO('الإشعارات','تابع آخر التحديثات على طلباتك'), nonav:S.stack.length>1, html:`<div class="none"><span class="i">${icon('bell')}</span><b>لا توجد إشعارات</b><small>ستظهر هنا تحديثات طلباتك ومواعيد الدفع والتصويت.</small></div>`};
+    return {head:OA_HERO('الإشعارات','تابع آخر التحديثات على طلباتك'), nonav:S.stack.length>1, html:list.slice().reverse().map(n=>{
       const r=S.requests.find(x=>x.id===n.rid);
       const canPay = n.pay && r && r.status==='approved';
-      return `<div class="ntf ${n.pay||n.renew?'pay':''}"><span class="i">${icon(n.pay?'cc':n.renew?'clock':n.cert?'lic':n.cardRid?'card':'ok')}</span><div style="flex:1">
+      return `<div class="ntf ${n.pay||n.renew?'pay':n.cert||n.cardRid||n.card||n.minutes?'':'info'}"><span class="i">${icon(n.pay?'cc':n.renew?'clock':n.cert?'lic':n.cardRid?'card':n.vote?'vote':'ok')}</span><div style="flex:1">
         <b>${n.title}</b><p>${n.body}</p><small>${n.date}</small>
         ${canPay?`<button class="btn" style="height:40px;font-size:14px;margin-top:8px" data-pay-issue="${r.id}">ادفع الآن</button>`:''}
         ${n.vote&&S.votes.some(v=>v.id===n.vote&&v.status==='open'&&iOwnIn(v.b))?`<button class="btn" style="height:40px;font-size:14px;margin-top:8px" data-vote="${n.vote}:owner">${icon('vote')}صوّت الآن</button>`:''}
@@ -1676,21 +1888,29 @@ const screens = {
   },
   account(){
     const name = !S.user?'زائر':esc(S.user.name||personName(S.user.id)||'حساب فرد');
-    const head = BAR('الحساب',undefined,LANG());
-    const nAs=S.user?assetsOf(S.user.civil||S.user.id).reduce((s,a)=>s+1+a.buildings.length,0)+S.assets.length:0;
-    const assetsBtn = `<button class="item" data-assets>${icon('bld')}الأصول${nAs?`<em>${nAs}</em>`:''}${icon('chev','color:var(--mut)')}</button>`;
-    let html = `<div class="sum"><span class="i">${icon(S.user&&S.user.type==='company'?'bld':'user')}</span><div><p>${name}</p>${(CORE.find(c=>c.k===S.core)||{}).t?`<small>${CORE.find(c=>c.k===S.core).t}</small>`:''}</div></div>`;
+    const co=S.user&&S.user.type==='company', head=OA_HERO('حسابي',S.user?name:'تصفّح كزائر',LANG());
+    const sys=S.user?assetsOf(S.user.civil||S.user.id):[], blds=sys.flatMap(x=>x.buildings), nAs=blds.length+(S.user?S.assets.length:0);
+    const assetsBtn=`<button class="item" data-assets>${icon('bld')}${nAs?'عرض كل الأصول':'الأصول'}${nAs?`<em>${nAs}</em>`:''}${icon('chev','color:var(--mut)')}</button>`;
+    let html;
     if(!S.user){
-      html += assetsBtn + `<button class="btn" style="margin-top:6px" data-to-login>${icon('login')}تسجيل دخول</button>`;
+      html=IDC('user',name,'سجّل الدخول لعرض بياناتك وطلباتك')+assetsBtn+`<button class="btn" style="margin-top:6px" data-to-login>${icon('login')}تسجيل دخول</button>`;
     } else {
-      html += `<div class="fee">${idLabel(meCiv())}<em dir="ltr">${maskId(meCiv())}</em></div>
-      ${S.user.type==='company'?`<div class="fee">الداخل عن الشركة<em>${esc(S.user.person.name)}</em></div>
-      <div class="fee">الصفة<em>${CO_ROLE[S.user.role]}</em></div>`:''}
-      <div class="fee">طريقة الدخول<em>${LOGIN_VIA}</em></div>
+      html=IDC(co?'bld':'user',name,`${idLabel(meCiv())} <span dir="ltr">${maskId(meCiv())}</span>`,
+          [`<span>${co?'حساب شركة':isStaff()?'موظف الوزارة':'حساب فرد'}</span>`,nAs?`<span class="g">الأصول: ${nAs}</span>`:''].filter(Boolean))
+      +`<div class="h">معلومات الحساب</div><div class="kv">
+        <div class="fee">${co?'اسم الشركة':'الاسم'}<em>${name}</em></div>
+        <div class="fee">${idLabel(meCiv())}<em dir="ltr">${maskId(meCiv())}</em></div>
+        <div class="fee">صفة الدخول<em>${CAP_T[actingAs()]}${co?` · ${CO_ROLE[coRole()]} <span dir="ltr">(${coRole()})</span>`:''}</em></div>
+        ${co?`<div class="fee">الداخل عن الشركة<em>${esc(S.user.person.name)} · <span dir="ltr">${maskId(actorCiv())}</span></em></div>`:''}
+        <div class="fee">الخدمة<em>جمعية الملاك</em></div>
+        <div class="fee">طريقة الدخول<em>${LOGIN_VIA}</em></div></div>
+      <div class="h">الأصول</div>
+      ${blds.length?`<div class="docs">${blds.map(id=>{const B=ASSET_BLDS[id],A=assocOf(id);return `<button class="adoc ${A?'':'no'}" data-assets><b>${B.name}</b><small>${B.plot}</small><small>${unitsTxt(B.units.length)}</small><em>● ${A?'جمعية مسجلة':'لا توجد جمعية ملاك'}</em></button>`}).join('')}</div>`:''}
       ${assetsBtn}
       ${isStaff()?`<div class="note">${icon('shield','width:14px;height:14px;vertical-align:-2px')} حساب موظف وزارة الإسكان: يمكنك ترشيح مدير لأي جمعية من «جمعية الملاك ← طلب ترشيح لإدارة المبنى».</div>`:''}
-      ${companiesOf(loginCiv()).length?`<button class="btn ghost" data-switch>${icon('swap')}تبديل الحساب</button>`:''}
-      <button class="btn ghost" data-logout>${icon('logout')}تسجيل الخروج</button>`;
+      ${co?coPanel():''}
+      <button class="outp alt" data-switch>${icon('swap')}تبديل الصفة</button>
+      <button class="outp" data-logout>${icon('logout')}تسجيل الخروج</button>`;
     }
     return {head, html, cls:'acc'};
   },
@@ -1706,7 +1926,7 @@ const screens = {
       head:BAR('إدارة الأصول'),
       html: (sys.length||list) ? (sys.length?`<div class="h">الأصول والسجلات التجارية</div>${sysH}`:'')
           + (list?`${sys.length?'<div class="h">أصول مضافة يدوياً</div>':''}`+S.assets.map(a=>`<div class="asset"><span class="i">${icon('house')}</span><div><b>${esc(a.name)}</b><small>${a.units} وحدة عقارية</small></div></div>`).join(''):'')
-        : `<div class="empty2"><div class="circ">${icon('house')}</div><h3>الرجاء إضافة الأصول</h3></div>`,
+        : `<div class="none"><span class="i">${icon('house')}</span><b>الرجاء إضافة الأصول</b><small>أضف عقاراتك ليسهل استخدامها في الطلبات.</small></div>`,
       fab:`<button class="fab" data-add-asset aria-label="إضافة أصل">${icon('plus')}</button>`
     };
   },
@@ -1714,19 +1934,31 @@ const screens = {
     const tile=(cls,attr,ic,title,sub)=>`<button class="hm-tile ${cls}" ${attr}><span class="wm">${icon(ic)}</span><span class="ico">${icon(ic)}</span><b>${title}${sub?`<small>${sub}</small>`:''}</b><span class="go">${icon('chev')}</span></button>`;
     const svc=(k,cls,sub)=>tile(cls,`data-detail="${k}"`,SERVICES[k].icon,SERVICES[k].title,sub);
     return {cls:'oah',
-      head:OA_HERO('جمعية الملاك'),
-      html:`<button class="oa-mem" data-members><span class="i">${icon('key')}</span><div><b>دخول الأعضاء</b><small>لمدير الجمعية وملاك الوحدات</small></div>${memberActive()?'<span class="pill dn">جلسة نشطة</span>':''}${chev}</button>
+      head:OA_HERO('جمعية الملاك',undefined,HEAD_ACTS()),
+      html:`      ${isStaff()?`<button class="oa-mem" data-ministry><span class="i">${icon('shield')}</span><div><b>بوابة الوزارة</b><small>جميع جمعيات الملاك ومدراؤها والترشيح</small></div>${chev}</button>`:''}
+      <button class="oa-mem" data-members><span class="i">${icon('key')}</span><div><b>دخول الأعضاء</b><small>لمدير الجمعية وملاك الوحدات</small></div>${memberActive()?'<span class="pill dn">جلسة نشطة</span>':''}${chev}</button>
       <div class="oa-h">الخدمات</div>
-      <div class="hm-grid">${svc('reg','t1 wide',SERVICES.reg.desc)}${svc('renew','t2')}${svc('change','t3')}
-      ${tile('t4 wide','data-nominate=""','vote','طلب ترشيح لإدارة المبنى','متاح لموظف الوزارة والملاك ومدير الجمعية · يفتح تصويتاً لملاك المبنى على مرشح واحد')}</div>`};
+      <div class="hm-grid">${svc('reg','t1 wide')}${svc('renew','t2')}${svc('change','t3')}
+      ${tile('t4 wide','data-nominate=""','vote','طلب ترشيح لإدارة المبنى')}</div>`};
+  },
+  /* ministry portal: the landing page of the «موظف وزارة» capacity */
+  ministry(){
+    if(!isStaff()) return {head:BAR('بوابة الوزارة',undefined,HEAD_ACTS()), nonav:true, html:`<div class="note">بوابة الوزارة متاحة بصفة «موظف وزارة» فقط.</div>`};
+    const cst=A=>{const s=cardState(S.requests.find(r=>r.cardNo===A.cardNo&&r.status==='done'));return s.st==='valid'?'سارية':s.st==='soon'?'تنتهي قريباً':s.st==='none'?'—':'منتهية'};
+    return {head:BAR('بوابة الوزارة',undefined,HEAD_ACTS()), nonav:true, html:`
+      <div class="sum"><span class="i">${icon('shield')}</span><div><b>جمعيات الملاك المسجلة</b><small>${S.assoc.length} جمعية · يمكن لموظف الوزارة الترشيح لإدارة أي جمعية</small></div></div>
+      ${S.assoc.map(A=>assocCard(A,`<div class="fee">بطاقة المدير<em><span dir="ltr">${A.cardNo}</span> · ${cst(A)}</em></div>
+        ${inMandatory(A)?`<div class="fee">فترة الإدارة الإلزامية<em>حتى <span dir="ltr">${dmy(mandEnd(A))}</span></em></div>`:''}
+        <button class="btn ghost" style="margin-top:8px" data-nominate="${A.building}">${icon('users')}طلب ترشيح لإدارة المبنى</button>`)).join('')
+        ||`<div class="note">لا توجد جمعيات مسجلة بعد.</div>`}`};
   },
   detail(k){
     const s=SERVICES[k];
-    const fees = s.fees.map(f=>`<div class="fee">${f.t}<em>${fmt(f.v)}</em></div>`).join('')
+    const fees = `<div class="kv fees">${s.fees.map(f=>`<div class="fee">${f.t}<em>${fmt(f.v)}</em></div>`).join('')}</div>`
       + (s.feeNote?`<div class="note">${s.feeNote}</div>`:'');
-    const reqs = s.reqs.map(r=>`<div class="req">${icon('ok')}${r}</div>`).join('')
+    const reqs = `<div class="kv">${s.reqs.map(r=>`<div class="req">${icon('ok')}<span>${r}</span></div>`).join('')}</div>`
       + [].concat(s.reqNote||[]).map(n=>`<div class="note">${n}</div>`).join('');
-    const sum = `<div class="sum"><span class="i">${icon(s.icon)}</span><div><b>${s.title}</b>${s.desc?`<small>${s.desc}</small>`:''}</div></div>`;
+    const sum = IDC(s.icon,s.title,s.desc,[`<span>المتطلبات: ${s.reqs.length}</span>`,`<span class="g">بنود الرسوم: ${s.fees.length}</span>`]);
     const body = s.tabs
       ? sum + `<div class="tabs"><button data-dtab="fees" class="${S.detailTab==='fees'?'on':''}">الرسوم</button><button data-dtab="reqs" class="${S.detailTab==='reqs'?'on':''}">المتطلبات</button></div>` + (S.detailTab==='fees'?fees:reqs)
       : sum + `<div class="h">الرسوم</div>${fees}<div class="h">المتطلبات</div>${reqs}`;
@@ -1736,18 +1968,19 @@ const screens = {
     const s=SERVICES[k];
     const up = d=>{
       if(d.voteOnly){const vid=S.filesV[d.k], v=vid&&S.votes.find(x=>x.id===vid), n=votesFor(k,d.k).length;
-        return `<div class="up auto ${v?'done evd':''}">${icon(v?'vote':'clip')}<span class="t">${d.t}<small>${v?`<em class="evtag">محضر إلكتروني معتمد</em> ${esc(S.files[d.k]||'')}`:`<span style="color:var(--mut)">${n?'اختر محضر التصويت المعتمد من التطبيق':'لا يوجد محضر تصويت معتمد – لا يُقبل رفع ملف'}</span>`}</small></span></div>`
+        return `<div class="up auto ${v?'done evd':''}">${icon(v?'vote':'clip')}<span class="t">${d.t}<small>${v?`<em class="evtag">محضر إلكتروني معتمد</em> ${esc(S.files[d.k]||'')}`:`<span style="color:var(--mut)">${n?'اختر محضر التصويت المعتمد من التطبيق':'لا يوجد محضر تصويت معتمد – لا يُقبل رفع ملف'}</span>`}</small></span><span class="st2">${v?'مرفق':'مطلوب'}</span></div>`
           + (n&&(!v||n>1)?`<button class="evbtn" data-pick-vote="${d.k}">${icon('vote','width:15px;height:15px')}${v?'اختيار محضر آخر من التطبيق':'إرفاق محضر تصويت من التطبيق'}</button>`:'')
           + (!n&&k==='change'&&S.chgAssoc?`<button class="evbtn" data-nominate="${(S.assoc.find(a=>a.id===S.chgAssoc)||{}).building}">${icon('users','width:15px;height:15px')}بدء تصويت ترشيح</button>`:'')}
       if(d.auto){const f=S.files[d.k];
-        return `<div class="up auto ${f?'done':''}">${icon(f?'ok':'clock')}<span class="t">${d.t}<small>${f?`<em class="autotag">مرفق تلقائياً من سجل الملكيات</em> · ${esc(f)}`:'<span style="color:var(--mut)">يُرفق تلقائياً من سجل الملكيات بعد اختيار المبنى</span>'}</small></span></div>`}
+        return `<div class="up auto ${f?'done':''}">${icon(f?'ok':'clock')}<span class="t">${d.t}<small>${f?`<em class="autotag">مرفق تلقائياً من سجل الملكيات</em> · ${esc(f)}`:'<span style="color:var(--mut)">يُرفق تلقائياً من سجل الملكيات بعد اختيار المبنى</span>'}</small></span><span class="st2">${f?'مرفق':'بانتظار اختيار المبنى'}</span></div>`}
       const f=S.files[d.k], ev=S.filesV[d.k], canVote=!!(VMAP[k]||{})[d.k];
       return `<label class="up ${f?'done':''} ${ev?'evd':''}">${icon(ev?'vote':f?'ok':'clip')}
         <span class="t">${d.t}${f?`<small>${ev?'<em class="evtag">محضر إلكتروني معتمد</em> ':''}${esc(f)}</small>`:''}</span>
-        <span class="u">${icon('up','width:15px;height:15px')}${f?'تغيير':'إرفاق'}</span>
+        <span class="st2">${f?'مرفق':'مطلوب'}</span><span class="u">${icon('up','width:15px;height:15px')}${f?'تغيير':'إرفاق'}</span>
         <input type="file" data-file="${d.k}" accept="${d.img?'image/*':'.pdf,image/*'}"></label>`
         + (canVote?`<button class="evbtn" data-pick-vote="${d.k}">${icon('vote','width:15px;height:15px')}${ev?'اختيار محضر آخر من التطبيق':'إرفاق محضر تصويت من التطبيق'}</button>`:'');
     };
+    const DOCS=l=>l.length?`<div class="docs">${l.map(up).join('')}</div>`:'', cnt=l=>{const n=l.filter(d=>S.files[d.k]).length;return `<span class="${n===l.length?'':'g'}">${n===l.length?'✓ ':''}${n} من ${l.length} مستندات مرفقة</span>`};
     const opts = s.asset?regAssets():[], blk = s.asset?myRegBlds().filter(x=>regBlock(x.id)):[], B=s.asset&&ASSET_BLDS[S.regAsset];
     const assetSel = s.asset?`<label class="fld"><span>المبنى</span><select id="asset-sel"><option value="">اختر المبنى</option>
         ${opts.map(o=>`<option value="${o.bid}" ${S.regAsset===o.bid?'selected':''}>${esc(o.label)}</option>`).join('')}
@@ -1759,36 +1992,34 @@ const screens = {
     const devBlk = s.asset?`<div class="h">المطور العقاري</div>
       <label class="fld"><span>الرقم المدني للمطور</span><input type="text" id="devciv" inputmode="numeric" maxlength="10" dir="ltr" value="${esc(S.regDev||'')}"></label>
       <div class="fee">اسم المطور<em id="devname">${personName(S.regDev)||'—'}</em></div>
-      ${s.docs.filter(d=>d.k==='devId').map(up).join('')}
+      ${DOCS(s.docs.filter(d=>d.k==='devId'))}
       <div class="note">يتولى المطور العقاري إدارة الجمعية إلزامياً لمدة سنتين من تاريخ التسجيل.</div>`:'';
     const units = s.asset?(B?`<div class="fee lockv">عدد الوحدات العقارية<em>${unitsTxt(S.units)}${icon('lock')}</em></div><div class="autonote">تم جلبها تلقائياً من سجل الملكيات للمبنى المختار</div>`:'')
       : s.units?`<div class="field">عدد الوحدات العقارية<div class="step"><button data-u="-1">−</button><input id="units" type="number" min="1" value="${S.units}"><button data-u="1">+</button></div></div>`:'';
     if(s.assocMode){
       const el=chgAssocs();
-      if(!el.length) return {head:BAR('إرفاق المتطلبات'), nonav:true, html:`<div class="empty2"><div class="circ">${icon('swap')}</div><h3>هذه الخدمة متاحة لمالك المبنى أو المدير الحالي</h3></div>`};
+      if(!el.length) return {head:BAR('إرفاق المتطلبات'), nonav:true, html:`<div class="none"><span class="i">${icon('swap')}</span><b>هذه الخدمة متاحة لمالك المبنى أو المدير الحالي</b></div>`};
       const c=chgCand(), cdocs=allDocs(s), rdy=!!S.chgAssoc&&!!c&&cdocs.every(d=>S.files[d.k]);
-      const html=`<label class="fld"><span>الجمعية</span><select id="chgassoc-sel"><option value="">اختر الجمعية</option>${el.map(a=>`<option value="${a.id}" ${S.chgAssoc===a.id?'selected':''}>${esc(assocLabel(a))} · المدير الحالي: ${esc(a.manager.name)}</option>`).join('')}</select></label>`
-        + (S.chgAssoc?s.docs.map(up).join('')
+      const html=IDC(s.icon,s.title,'أرفق المستندات ثم ادفع رسوم الطلب',S.chgAssoc?[cnt(cdocs)]:[])+`<label class="fld"><span>الجمعية</span><select id="chgassoc-sel"><option value="">اختر الجمعية</option>${el.map(a=>`<option value="${a.id}" ${S.chgAssoc===a.id?'selected':''}>${esc(assocLabel(a))} · المدير الحالي: ${mgrName(a.manager)}</option>`).join('')}</select></label>`
+        + (S.chgAssoc?'<div class="h">المستندات</div>'+DOCS(s.docs)
           + `<div class="h">${s.mgrLabel}</div>`
           + (c?`<div class="fee lockv">اسم المدير الجديد<em>${esc(c.name)}${icon('lock')}</em></div><div class="fee lockv">${c.type==='شركة'?'السجل التجاري':'الرقم المدني'}<em dir="ltr">${esc(c.uid)}${icon('lock')}</em></div><div class="autonote">من بيانات المرشح في التصويت المعتمد</div>`
               :`<div class="note">تظهر بيانات المدير الجديد بعد إرفاق محضر التصويت المعتمد.</div>`)
-          + cdocs.filter(d=>!s.docs.includes(d)).map(up).join('')
+          + DOCS(cdocs.filter(d=>!s.docs.includes(d)))
           + (c&&!rdy?`<button class="demo-reset" data-sim-docs="${k}"><span class="pill">تجريبي</span>محاكاة إرفاق باقي المتطلبات</button>`:''):'')
         + `<div class="fee tot">رسوم تقديم الطلب (تُدفع الآن)<em>${fmt(sumOf(feesOf(s,'apply')))}</em></div>`
         + `<div class="fee">رسوم إصدار البطاقة (تُدفع بعد الاعتماد)<em>${fmt(sumOf(feesOf(s,'issue')))}</em></div>`
-        + (S.chgAssoc?`<div class="note">${cdocs.filter(d=>S.files[d.k]).length} من ${cdocs.length} مستندات مرفقة</div>`:'')
         + '<div class="err" id="err"></div>';
       return {head:BAR('إرفاق المتطلبات'), html, cta:`<button class="btn" data-submit="${k}" ${rdy?'':'disabled'}>متابعة لدفع رسوم الطلب</button>`, nonav:true};
     }
     const docs = allDocs(s);
     const ready = docs.every(d=>S.files[d.k]) && (!s.asset||!!S.regAsset);
-    const html = assetSel + s.docs.filter(d=>!(s.asset&&d.k==='devId')).map(up).join('') + devBlk
-      + (s.mgr?`<div class="h">${s.mgrLabel}</div>`+MGR.map(up).join(''):'')
+    const html = IDC(s.icon,s.title,'أرفق المستندات ثم ادفع رسوم الطلب',[cnt(docs)]) + (s.asset?'<div class="h">المبنى</div>':'') + assetSel + '<div class="h">المستندات</div>' + DOCS(s.docs.filter(d=>!(s.asset&&d.k==='devId'))) + devBlk
+      + (s.mgr?`<div class="h">${s.mgrLabel}</div>`+DOCS(MGR):'')
       + units
       + (ready?'':`<button class="demo-reset" data-sim-docs="${k}"><span class="pill">تجريبي</span>محاكاة إرفاق باقي المتطلبات</button>`)
       + `<div class="fee tot">رسوم تقديم الطلب (تُدفع الآن)<em>${fmt(sumOf(feesOf(s,'apply')))}</em></div>`
       + (s.payAll?'':`<div class="fee">رسوم الإصدار (تُدفع بعد الاعتماد)<em>${fmt(sumOf(feesOf(s,'issue')))}</em></div>`)
-      + `<div class="note">${docs.filter(d=>S.files[d.k]).length} من ${docs.length} مستندات مرفقة</div>`
       + (s.asset?'<div class="err" id="err"></div>':'');
     return {head:BAR('إرفاق المتطلبات'), html, cta:`<button class="btn" data-submit="${k}" ${ready?'':'disabled'}>متابعة لدفع رسوم الطلب</button>`, nonav:true};
   },
@@ -1861,7 +2092,7 @@ const screens = {
         <button class="demo-reset" style="margin-top:-6px" data-sim2y><span class="pill">تجريبي</span>محاكاة مرور سنتين</button>`
         :A.manager.civil!==A.developerCivil?'':`<div class="note">انتهت فترة الإدارة الإلزامية للمطور في <span dir="ltr">${dmy(mandEnd(A))}</span>، ويمكن للملاك الآن ترشيح مدير جديد عبر التصويت.</div>`):''}
       <div class="hub">
-        <div class="hub-top"><span class="i">${icon('bld')}</span><div><b>${A?A.name:b.name}</b><small>${A?`${b.name} · رقم الجمعية ${A.no}`:b.loc} · بطاقة المدير <span dir="ltr">${S.mgr.card}</span></small></div></div>
+        <div class="hub-top"><span class="i">${icon('bld')}</span><div><b>${A?A.name:b.name}</b><small>${A?`${b.name} · رقم الجمعية ${A.no}`:b.loc} · بطاقة المدير <span dir="ltr">${S.mgr.card}</span></small>${A&&mgrIsCo(A.manager)?`<small>المدير: ${esc(A.manager.name)} (شخصية اعتبارية) · ${actingAs()==='company'?`يدخل عنها ${coRole()==='delegate'?'المندوب':'مالك الشركة'} ${esc(personName(actorCiv()))}`:''}</small>`:''}</div></div>
         ${escrowBadge(b)}
         <div class="hub-row"><span>الرصيد الحالي</span><b>${fmt(balanceOf(b.id))}</b></div>
         <div class="hub-row"><span>نسبة التحصيل هذا الشهر</span><b>${col.pct}%</b></div>
@@ -1878,7 +2109,7 @@ const screens = {
         ${tile('mcard','card','بطاقة المدير','عرض وتنزيل')}
         ${A?tile('cert','lic','شهادة تسجيل الجمعية','عرض وتنزيل وطباعة'):''}
       </div>
-      <button class="btn ghost" data-mgr-out>${icon('logout')}الخروج من لوحة المدير</button>`};
+      <button class="outp" data-mgr-out>${icon('logout')}الخروج من لوحة المدير</button>`};
   },
   mgrUnits(){
     const b=bld(S.mgr.b), cnt=k=>b.units.filter(u=>u.occ===k).length, q=S.unitQuery.trim();
@@ -1910,8 +2141,10 @@ const screens = {
   /* ---- owner hub ---- */
   ownerDash(){
     const mine=myUnits(), nb=new Set(mine.map(x=>x.b.id)).size;
-    if(!mine.length) return {head:BAR('حساب المالك',undefined,BELL()), nonav:true, html:`<div class="empty2"><div class="circ">${icon('house')}</div><h3>لا توجد وحدات مسجلة باسمك</h3></div>
-      <button class="btn ghost" data-owner-out>${icon('logout')}الخروج من حساب المالك</button>`};
+    if(!mine.length) return {head:OA_HERO('حساب المالك'), nonav:true, html:`${IDC(S.user.type==='company'?'bld':'user',esc(S.user.name||personName(meCiv())||'مالك'),`${idLabel(meCiv())} <span dir="ltr">${maskId(meCiv())}</span>`,['<span class="g">لا توجد وحدات</span>'])}
+      <div class="h">الوحدات</div>
+      <div class="none"><span class="i">${icon('house')}</span><b>لا توجد وحدات مسجلة باسمك</b><small>ستظهر وحداتك هنا بعد تسجيلها باسمك في سجل الملكيات.</small></div>
+      <button class="outp" data-owner-out>${icon('logout')}الخروج من حساب المالك</button>`};
     const due=money(mine.reduce((a,{b,u})=>a+(unitDue(b.id,u.no).amt||0),0));
     const now=new Date(), un=mine.flatMap(({b,u})=>unpaidOf(b.id,u.no));
     const lateAmt=money(un.filter(x=>new Date(x.due)<now).reduce((s,x)=>s+x.amount,0)), soonAmt=money(due-lateAmt);
@@ -1927,9 +2160,10 @@ const screens = {
         ${tile('dues','wallet','المستحقات',due?`<span class="warn">${fmt(due)}</span>`:'مسددة بالكامل')}
         ${tile('ofin','coins','مالية الجمعية','شفافية كاملة')}
         ${(()=>{const n=S.maint.filter(r=>isMyMaint(r)&&(r.status==='new'||r.status==='prog')).length;return tile('omaint','wrench','بلاغات الصيانة',n?(n===1?'بلاغ مفتوح':`${n} بلاغات مفتوحة`):'أرسل بلاغاً جديداً')})()}
-        ${(()=>{settleVotes();const n=S.votes.filter(v=>v.status==='open'&&bld(v.b).units.some(u=>isMine(u)&&!v.ballots[u.no])).length;return tile('ovote','vote','التصويت',n?`<span class="warn">${n} بانتظار صوتك</span>`:'لا توجد تصويتات معلقة',n)})()}
+        ${(()=>{settleVotes();const n=S.votes.filter(v=>v.status==='open'&&bld(v.b).units.some(u=>canVoteUnit(u)&&!v.ballots[u.no])).length;return tile('ovote','vote','التصويت',n?`<span class="warn">${n} بانتظار صوتك</span>`:'لا توجد تصويتات معلقة',n)})()}
       </div>
-      <button class="btn ghost" data-owner-out>${icon('logout')}الخروج من حساب المالك</button>`};
+      ${(()=>{const L=myAssocs().filter(a=>ownersOf(a.building).includes(meCiv())); return L.length?`<div class="h">جمعيات وحداتك</div>${L.map(A=>assocCard(A,myRoleRow(A))).join('')}`:''})()}
+      <button class="outp" data-owner-out>${icon('logout')}الخروج من حساب المالك</button>`};
   },
   ownerUnits(){
     const mine=myUnits();
@@ -2038,7 +2272,7 @@ const screens = {
         ${row('بداية العقد',dmy(u.tenant.start),1)}${row('نهاية العقد',dmy(u.tenant.end),1)}
         ${n<=30?`<div class="err" style="display:block">${n<0?'انتهى عقد الإيجار، يرجى تجديده أو تحديث حالة الوحدة.':`ينتهي عقد الإيجار خلال ${n} يوم.`}</div>`:''}`;
     } else html+=`<div class="note">${u.occ==='vacant'?'الوحدة شاغرة حالياً ولا يوجد عقد إيجار.':'الوحدة يسكنها المالك ولا يوجد عقد إيجار.'}</div>`;
-    if(!mgrView) html+=`<div class="h">مدير جمعية الملاك</div>${row('الاسم',b.mgr.name)}${row('الهاتف',b.mgr.phone,1)}`;
+    if(!mgrView) html+=`<div class="h">مدير جمعية الملاك</div>${row('الاسم',esc(b.mgr.name))}${b.mgr.co?row('الصفة',LEGAL_PILL)+row('السجل التجاري',b.mgr.co,1)+(b.mgr.agent?row('مندوب الشركة',esc(b.mgr.agent.name)):''):''}${row('الهاتف',b.mgr.phone,1)}`;
     return {head:BAR('تفاصيل الوحدة'), nonav:true, html};
   },
   /* ---- maintenance ---- */
@@ -2141,7 +2375,7 @@ const screens = {
         <small>${who}. يصوّت ملاك الوحدات فقط حسب نسبة الملكية، ويُعتمد عند ${QUORUM}%. لا يتغير المدير إلا بطلب «تغيير مدير جمعية الملاك».</small></div></div>
       ${staff?`<label class="search" style="margin:0">${icon('search')}<input id="assocq" type="search" placeholder="ابحث باسم الجمعية أو رقمها (مثال: الموالح الجنوبية 1143)" value="${esc(S.assocQ||'')}"></label>`:''}
       <label class="fld"><span>الجمعية</span><select data-bind="cform.b" data-rerender>${(list.some(a=>a.building===F.b)?list:list.concat([A])).map(a=>`<option value="${a.building}" ${F.b===a.building?'selected':''}>${esc(assocLabel(a))}</option>`).join('')}</select></label>
-      <div class="fee">المدير الحالي<em>${esc(A.manager.name)}</em></div>
+      <div class="fee">المدير الحالي<em>${mgrName(A.manager)}${mgrIsCo(A.manager)?' '+LEGAL_PILL:''}</em></div>
       ${blocked?`<div class="warnbar">${icon('lock')}<span>${mandMsg(A)}</span></div>
       <button class="demo-reset" data-sim2y="${F.b}"><span class="pill">تجريبي</span>محاكاة انتهاء فترة إدارة المطور (مرور سنتين)</button>`:`
       <div class="h">المرشح</div>
@@ -2215,7 +2449,7 @@ const screens = {
         <div class="fee">الجمعية<em>${A.name}</em></div>
         <div class="fee">رقم الجمعية<em dir="ltr">${A.no}</em></div>
         <div class="fee">رقم التسجيل<em dir="ltr">${regNoOf(A)}</em></div>
-        <div class="fee">مدير الجمعية<em>${A.manager.name}</em></div>
+        <div class="fee">مدير الجمعية<em>${mgrName(A.manager)}</em></div>
         <button class="btn ghost" data-cert-pdf="${A.id}">${icon('clip')}طباعة / حفظ PDF</button>`,
       cta:`<button class="btn" data-cert-dl="${A.id}">${icon('down')}تنزيل الشهادة (صورة)</button>`};
   },
@@ -2378,11 +2612,18 @@ function renderModal(){
     <button class="btn" data-civil-go>${icon('key')}الدخول عبر ثقة</button>
     <div class="qids-h">دخول سريع <span class="pill">تجريبي</span></div>
     <div class="qids">${Object.entries(DEMO_PEOPLE).map(([c,p])=>`<button data-qcivil="${c}"><span class="ico">${icon(MINISTRY_STAFF.includes(c)?'shield':'user')}</span><span class="tx"><b>${esc(p.name)}</b><small>${esc(p.role)}${companiesOf(c).map(cr=>` · ${CO_ROLE[COMPANIES[cr].members[c]]} ${esc(COMPANIES[cr].name)}`).join('')}</small></span><em dir="ltr">${c}</em></button>`).join('')}</div></div></div>`;
-  else if(M.kind==='acct'){const cur=M.sw&&S.user.id, card=(id,ic,name,sub)=>`<button class="svc ${cur===id?'cur':''} ${COMPANIES[id]?'co':''}" data-acct="${id}"><span class="i">${icon(ic)}</span>
-      <div><b>${name}</b><small>${sub}</small>${cur===id?'<span class="pill dn">الحساب الحالي</span>':''}</div>${chev}</button>`;
-    m.innerHTML=`<div class="dim"><div class="modal auth"><button class="x" data-close aria-label="إغلاق">×</button><div class="ah"><span class="ico">${icon('users')}</span><div><h4>اختر حساب الدخول</h4><p>بصفتك الشخصية أو نيابة عن شركة</p></div></div>
-    ${card(M.civil,'user','فرد',esc(personName(M.civil)))}
-    ${companiesOf(M.civil).map(cr=>card(cr,'bld',esc(COMPANIES[cr].name),`السجل التجاري <span dir="ltr">${cr}</span><br>الصفة: ${CO_ROLE[COMPANIES[cr].members[M.civil]]}`)).join('')}
+  else if(M.kind==='acct'){   /* stage 2 of the login: capacity (الصفة) for the authenticated civil ID */
+    const civ=M.civil, cos=companiesOf(civ), staff=MINISTRY_STAFF.includes(civ), cur=M.sw?capKey():null, nU=personalUnits(civ);
+    const opt=(k,ic,title,sub,dis)=>`<button class="svc cap ${cur===k?'cur':''} ${k.startsWith('co')?'co':''} ${dis?'off':''}" ${dis?'disabled aria-disabled="true"':`data-acct="${k}"`}><span class="i">${icon(ic)}</span>
+      <div><b>${title}</b><small>${sub}</small>${cur===k?'<span class="pill dn">الصفة الحالية</span>':''}</div>${dis?icon('lock','margin-inline-start:auto;color:var(--mut)'):chev}</button>`;
+    m.innerHTML=`<div class="dim"><div class="modal auth"><button class="x" data-close aria-label="إغلاق">×</button><div class="ah"><span class="ico">${icon('users')}</span><div><h4>${M.sw?'تبديل الصفة':'اختر صفة الدخول'}</h4><p>تم التحقق من الرقم المدني <b dir="ltr">${maskId(civ)}</b>${personName(civ)?` – ${esc(personName(civ))}`:''}</p></div></div>
+    <div class="qids-h">فرد</div>
+    ${opt('ind','user',esc(personName(civ)||'حساب فرد'),nU?`لإدارة وحداتك الشخصية (${unitsTxt(nU)})`:'لا توجد وحدات مسجلة باسمك الشخصي')}
+    <div class="qids-h">شركة</div>
+    ${cos.length?cos.map(cr=>{const r=COMPANIES[cr].members[civ];return opt('co:'+cr,'bld',esc(COMPANIES[cr].name),`السجل التجاري <span dir="ltr">${cr}</span><br>الدور: ${CO_ROLE[r]} <span dir="ltr">(${r})</span> · ${CO_ROLE_D[r]}`)}).join('')
+      :opt('co','bld','شركة','لا توجد سجلات تجارية مرتبطة برقمك المدني',true)}
+    ${staff?`<div class="qids-h">موظف وزارة</div>
+    ${opt('min','shield','موظف وزارة الإسكان','الدخول مباشرة إلى بوابة الوزارة')}`:''}
     <button class="lnk" data-acct-back>${M.sw?'إلغاء':'رجوع'}</button></div></div>`}
   else if(M.kind==='thiqa') m.innerHTML=`<div class="dim"><div class="modal auth" style="padding-top:26px">
     <div class="spin ${M.done?'done':''}">${M.done?icon('ok'):''}</div>
@@ -2402,23 +2643,30 @@ function guestBlock(title){openModal({kind:'guest',title})}
 /* owners association always requires a session: send visitors to the login page (they return to the oa screen after login) */
 function oaLoginFirst(){clearInterval(S.thiqaTimer);S.modal=null;S.core='oa';S.root='login';render()}
 function showErr(msg){const e=$('#err');if(e){e.textContent=msg;e.style.display='block'}}
+/* stage 3 of the login: the session (identity + capacity) is set; authorization is then decided per association (authz) */
 function completeLogin(user,msg='تم تسجيل الدخول بنجاح'){
   clearInterval(S.thiqaTimer);
-  if(!user.name&&personName(user.civil)) user.name=personName(user.civil);
+  user=normalizeSession(user)||user;
   S.user=user;S.modal=null;S.root='main';S.tab='home';
-  S.stack = S.core==='oa' ? [{s:'oa'}] : [];   // owners-association users go back to its screen
+  if(user.actingAs==='ministry'){S.core='oa';S.stack=[{s:'oa'},{s:'ministry'}]}   // ministry staff → the ministry portal
+  else S.stack = S.core==='oa' ? [{s:'oa'}] : [];   // owners-association users go back to its screen
   toast(msg);render();
 }
-const loginCivil = (civil,msg)=>completeLogin({type:'individual',id:civil,civil},msg);
-/* a company is an identity of its own: id/civil = its commercial registration, person = who logged in for it */
-const loginCompany = (cr,civil,msg)=>completeLogin({type:'company',id:cr,civil:cr,cr,name:COMPANIES[cr].name,role:COMPANIES[cr].members[civil],person:{civil,name:personName(civil)}},msg);
-/* after Thiqa approval: people linked to a company choose the account, everyone else enters as an individual */
-const afterThiqa = civil=>companiesOf(civil).length?openModal({kind:'acct',civil}):loginCivil(civil);
-function chooseAcct(id){
+const loginAs = (civil,as,cr,msg)=>completeLogin(makeSession(civil,as,cr),msg);
+const loginCivil = (civil,msg)=>loginAs(civil,'individual',null,msg);            // legacy helpers
+const loginCompany = (cr,civil,msg)=>loginAs(civil,'company',cr,msg);
+/* stage 2, after Thiqa approval (stage 1): everyone chooses the capacity – فرد / شركة / موظف وزارة */
+const afterThiqa = civil=>MINISTRY_STAFF.includes(civil)?loginAs(civil,'ministry',null,'تم الدخول إلى بوابة الوزارة'):openModal({kind:'acct',civil});   // ministry staff go straight to their portal
+/* units registered in the person's own name (any building of the property system) */
+const personalUnits=civ=>BUILDINGS.concat(Object.values(ASSET_BLDS).filter(B=>!bld(B.id))).reduce((n,b)=>n+b.units.filter(u=>u.owner.cid===civ).length,0);
+const capKey=()=>!S.user?null:actingAs()==='company'?'co:'+principalId():actingAs()==='ministry'?'min':'ind';
+function chooseAcct(k){
   const M=S.modal; if(!M||M.kind!=='acct') return;
-  if(M.sw){ if(id===S.user.id) return closeModal(); closeMemberSessions(); S.core='oa'; }
-  const msg=M.sw?'تم تبديل الحساب':undefined;
-  return id===M.civil?loginCivil(id,msg):loginCompany(id,M.civil,msg);
+  const civ=M.civil, as=k==='ind'?'individual':k==='min'?'ministry':'company', cr=as==='company'?k.slice(3):null;
+  if(as==='company'&&!(COMPANIES[cr]&&COMPANIES[cr].members[civ])) return toast('لا توجد سجلات تجارية مرتبطة برقمك المدني');
+  if(as==='ministry'&&!MINISTRY_STAFF.includes(civ)) return toast('رقمك المدني غير مسجل ضمن موظفي وزارة الإسكان');
+  if(M.sw){ if(k===capKey()) return closeModal(); closeMemberSessions(); S.core='oa'; }
+  return loginAs(civ,as,cr,M.sw?'تم تبديل الصفة':undefined);
 }
 /* end this user's manager / owner sessions (logout and account switch) */
 function closeMemberSessions(){
@@ -2489,7 +2737,12 @@ document.addEventListener('click',e=>{
   if(d.thiqaCancel!==undefined){clearInterval(S.thiqaTimer);toast('تم إلغاء طلب المصادقة');return openModal({kind:'civil'})}
   if(d.acct) return chooseAcct(d.acct);
   if(d.acctBack!==undefined) return S.modal.sw?closeModal():openModal({kind:'civil'});
-  if(d.switch!==undefined) return openModal({kind:'acct',civil:loginCiv(),sw:true});
+  if(d.switch!==undefined) return S.user?openModal({kind:'acct',civil:actorCiv(),sw:true}):oaLoginFirst();   // in-session capacity switcher
+  if(d.grant){const [cr,c]=d.grant.split('|');
+    if(cr!==principalId()||coRole()!=='owner') return toast('منح تفويض التصويت صلاحية لمالك الشركة');
+    S.coGrants={...S.coGrants,[d.grant]:!coGrant(cr,c)}; store.set('coGrants',S.coGrants);
+    toast(S.coGrants[d.grant]?`تم تفويض ${personName(c)} بالتصويت عن وحدات الشركة`:'تم إلغاء تفويض التصويت'); S.noAnim=true; return render()}
+  if(d.ministry!==undefined) return isStaff()?go({s:'ministry'}):toast('بوابة الوزارة متاحة بصفة «موظف وزارة» فقط');
   if(d.toLogin!==undefined){S.modal=null;S.root='login';return render()}
   if(d.logout!==undefined){try{sessionStorage.removeItem('amlak_session')}catch(e){}
     closeMemberSessions();S.user=null;S.root='landing';S.stack=[];S.tab='home';return render()}
@@ -2549,14 +2802,14 @@ document.addEventListener('click',e=>{
       if(A&&!isActiveManager(A.id,civ,v)) return locked();
       mb=r.b&&bld(r.b)?r.b:'b1';
     }
-    S.mgr={uid:S.user.id,card:v,b:mb}; store.set('mgr',S.mgr);
+    S.mgr={uid:S.user.id,card:v,b:mb}; store.set('mgr',S.mgr); setCtx(assocOf(mb),mb);   // authorization context
     toast('تم الدخول كمدير جمعية الملاك'); S.stack.pop(); return go({s:'mgrDash'});
   }
   if(d.ownerGo!==undefined){S.owner={uid:S.user.id};store.set('owner',S.owner);toast('تم الدخول كمالك');S.stack.pop();return go({s:'ownerDash'})}
-  if(d.mgrOut!==undefined){S.mgr=null;store.set('mgr',null);toast('تم الخروج من لوحة المدير');return back()}
+  if(d.mgrOut!==undefined){S.mgr=null;store.set('mgr',null);setCtx(null,null);toast('تم الخروج من لوحة المدير');return back()}
   if(d.ownerOut!==undefined){S.owner=null;store.set('owner',null);toast('تم الخروج من حساب المالك');return back()}
   if(d.ufilter){S.unitFilter=d.ufilter;S.noAnim=true;return render()}
-  if(d.unit){const [b,no,view]=d.unit.split(':');return go({s:'unit',a:{b,no,view}})}
+  if(d.unit){const [b,no,view]=d.unit.split(':');setCtx(assocOf(b),b);return go({s:'unit',a:{b,no,view}})}
   /* association hubs, finance & subscriptions */
   if(d.hub) return hubGo(d.hub);
   if(d.finP){S.finPeriod=d.finP;S.noAnim=true;return render()}
@@ -3159,7 +3412,7 @@ document.addEventListener('input',e=>{
 /* ================= live sync between windows (same origin) ================= */
 const HOLD=['pay','attach','maintNew','maintDetail','voteNew','nominate'];      // don't redraw under the user's fingers
 function canLiveRender(){const top=S.stack[S.stack.length-1];return S.root==='main'&&!S.modal&&!(top&&HOLD.includes(top.s))}
-const SYNC={notifs:'notifs',requests:'requests',dues_v2:'dues',fin_v2:'fin',maint_v1:'maint',votes_v1:'votes',assoc_v1:'assoc'};
+const SYNC={notifs:'notifs',requests:'requests',dues_v2:'dues',fin_v2:'fin',maint_v1:'maint',votes_v1:'votes',assoc_v1:'assoc',coGrants:'coGrants'};
 window.addEventListener('storage',e=>{
   if(!e.key||!e.key.startsWith('amlak_')) return;
   const k=e.key.slice(6);
@@ -3188,8 +3441,9 @@ function saveSession(){try{sessionStorage.setItem('amlak_session',JSON.stringify
 function restoreSession(){
   let s=null; try{s=JSON.parse(sessionStorage.getItem('amlak_session')||'null')}catch(e){}
   if(!s) return;
-  const co=s.user&&s.user.type==='company'&&COMPANIES[s.user.cr];
-  if(s.user&&s.user.type!=='individual'&&!(co&&s.user.person&&co.members[s.user.person.civil])){s.user=null;s.root='landing';s.stack=[];s.mgr=null;s.owner=null}
+  /* older sessions have no civilId/actingAs: normalizeSession upgrades them; a company link that no longer exists logs out */
+  const nu=normalizeSession(s.user);
+  if(s.user&&!nu){s.user=null;s.root='landing';s.stack=[];s.mgr=null;s.owner=null} else s.user=nu;
   Object.assign(S,{user:s.user,root:s.root||'landing',tab:s.tab||'home',core:s.core||null,mgr:s.mgr!==undefined?s.mgr:S.mgr,owner:s.owner!==undefined?s.owner:S.owner});
   const st=s.stack||[], cut=st.findIndex(x=>['pay','maintNew','voteNew','nominate'].includes(x.s));   // screens that need unsaved form state
   S.stack=cut<0?st:st.slice(0,cut);
