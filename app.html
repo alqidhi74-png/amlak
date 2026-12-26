@@ -1303,7 +1303,8 @@ function simulateExpiry(rid){
 function checkHash(){
   if(location.hash==='#associations'){
     try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}
-    S.root='main';S.tab='home';S.core='oa';S.modal=null;S.stack=[{s:'staffDashboard'}];S.staffDashQuery='';S.staffDashFilter='all';render();return true;
+    if(!isStaff()){S.root=S.user?'main':'landing';S.tab='home';S.stack=S.user?[{s:'oa'}]:[];S.modal=null;S.staffDashQuery='';S.staffDashFilter='all';render();return true}
+    S.root='main';S.tab='home';S.core='oa';S.modal=null;S.stack=[{s:'oa'},{s:'ministry'},{s:'staffDashboard'}];S.staffDashQuery='';S.staffDashFilter='all';render();return true;
   }
   const m=location.hash.match(/^#verify=(.+)$/); if(!m) return false;
   S.root='verify'; S.verifyNo=decodeURIComponent(m[1]).trim().toUpperCase(); S.verifyFrom=S.vfNext||null; S.vfNext=null; S.modal=null; render(); return true;
@@ -1918,7 +1919,7 @@ function clearStaffRegistry(){
 function canReadStaffRegistry(){return isStaff()&&staffRegistryOwner===actorCiv()&&Array.isArray(staffRegistryCleartext)}
 /* Registry uses association names, manager names, cadastral numbers and registration dates. Civil IDs are excluded from the current dashboard dataset. */
 const PUBLIC_ASSOCIATION_REGISTRY=[{"OWNER_ASSOCIATION_NAME_AR":"جمعية الملاك لبرج المعرفة 2","KROOKI_NUMBER":"01-05-007-01-331","MANAGER_NAME":"المعتصم سعيد سيف المعولي","MANAGER_REGISTRATION_START_DATE":"2026-10-26","MANAGER_REGISTRATION_END_DATE":"2028-10-25"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية نور الشرقية","KROOKI_NUMBER":"01-04-007-02-1918","MANAGER_NAME":"عمر يحيى حمد النصري","MANAGER_REGISTRATION_START_DATE":"2025-12-28","MANAGER_REGISTRATION_END_DATE":"2027-12-27"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية برج اليقين","KROOKI_NUMBER":"","MANAGER_NAME":"سعود جمال أحمد المعولي","MANAGER_REGISTRATION_START_DATE":"2026-10-26","MANAGER_REGISTRATION_END_DATE":"2028-10-25"},{"OWNER_ASSOCIATION_NAME_AR":"mazaya black 1","KROOKI_NUMBER":"01-05-009-02-1142","MANAGER_NAME":"معاذ سيف سعيد الندابي","MANAGER_REGISTRATION_START_DATE":"2026-07-20","MANAGER_REGISTRATION_END_DATE":"2028-07-19"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بيت الفيروز","KROOKI_NUMBER":"1-05-099-04-133","MANAGER_NAME":"عبير عبدالرؤوف احمد عائشه","MANAGER_REGISTRATION_START_DATE":"2026-10-27","MANAGER_REGISTRATION_END_DATE":"2028-10-26"},{"OWNER_ASSOCIATION_NAME_AR":"تثمير-38 ","KROOKI_NUMBER":"01-05-003-07-4858","MANAGER_NAME":"عبدالرحيم محمد عبدالرحيم الخروصي","MANAGER_REGISTRATION_START_DATE":"2026-10-22","MANAGER_REGISTRATION_END_DATE":"2028-10-21"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية الموالح الجنوبية-507","KROOKI_NUMBER":"01-05-009-03-507","MANAGER_NAME":"محمد خميس عبدالله المحيرزي","MANAGER_REGISTRATION_START_DATE":"2026-10-20","MANAGER_REGISTRATION_END_DATE":"2028-10-19"},{"OWNER_ASSOCIATION_NAME_AR":"العامرات_2909","KROOKI_NUMBER":"01-03-001-02-2909","MANAGER_NAME":"امجد سيف حمد الاسماعيلي","MANAGER_REGISTRATION_START_DATE":"2026-10-19","MANAGER_REGISTRATION_END_DATE":"2028-10-18"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية مبنى النزهة","KROOKI_NUMBER":"01-05-003-07-3968","MANAGER_NAME":"عبدالرحمن سليمان عامر الراشدي","MANAGER_REGISTRATION_START_DATE":"2026-10-18","MANAGER_REGISTRATION_END_DATE":"2028-10-17"},{"OWNER_ASSOCIATION_NAME_AR":"برج الأميرة 2","KROOKI_NUMBER":"1-35-047-10-295","MANAGER_NAME":"عبدالله عيدروس عبدالله آل حفيظ","MANAGER_REGISTRATION_START_DATE":"2026-05-11","MANAGER_REGISTRATION_END_DATE":"2028-05-10"},{"OWNER_ASSOCIATION_NAME_AR":"بناية الزهراء","KROOKI_NUMBER":"7-44-012-10-371","MANAGER_NAME":"عبدالله عيدروس عبدالله آل حفيظ","MANAGER_REGISTRATION_START_DATE":"2026-09-20","MANAGER_REGISTRATION_END_DATE":"2028-09-19"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بركاء-043","KROOKI_NUMBER":"3-04-210-01-043","MANAGER_NAME":"عبدالله محمد عامر البطاشي","MANAGER_REGISTRATION_START_DATE":"2026-10-13","MANAGER_REGISTRATION_END_DATE":"2028-10-12"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية المحج-1083","KROOKI_NUMBER":"01-03-009-01-1083","MANAGER_NAME":"خالد علي حمد الرواحي","MANAGER_REGISTRATION_START_DATE":"2026-10-14","MANAGER_REGISTRATION_END_DATE":"2028-10-13"},{"OWNER_ASSOCIATION_NAME_AR":"بناية المروة 5","KROOKI_NUMBER":"7-44-012-10-173","MANAGER_NAME":"عبدالله عيدروس عبدالله آل حفيظ","MANAGER_REGISTRATION_START_DATE":"2026-07-01","MANAGER_REGISTRATION_END_DATE":"2028-06-30"},{"OWNER_ASSOCIATION_NAME_AR":"بناية المروة 3","KROOKI_NUMBER":"7-44-012-10-162","MANAGER_NAME":"عبدالله عيدروس عبدالله آل حفيظ","MANAGER_REGISTRATION_START_DATE":"2026-07-01","MANAGER_REGISTRATION_END_DATE":"2028-06-30"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بناية المروة 2","KROOKI_NUMBER":"7-44-007-10-094","MANAGER_NAME":"عبدالله عيدروس عبدالله آل حفيظ","MANAGER_REGISTRATION_START_DATE":"2026-07-01","MANAGER_REGISTRATION_END_DATE":"2028-06-30"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية حي الجبل","KROOKI_NUMBER":"1-05-090-01-300","MANAGER_NAME":"المقداد ماجد خليفه الحارثي","MANAGER_REGISTRATION_START_DATE":"2026-10-20","MANAGER_REGISTRATION_END_DATE":"2028-10-19"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بيت الموالح","KROOKI_NUMBER":"01-05-009-04-825","MANAGER_NAME":"محمد سليمان سعيد المسكري","MANAGER_REGISTRATION_START_DATE":"2026-02-07","MANAGER_REGISTRATION_END_DATE":"2028-02-06"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية البيرين-205","KROOKI_NUMBER":"01-03-002-02-748","MANAGER_NAME":"محمدرضى موسى شعبان اللواتي","MANAGER_REGISTRATION_START_DATE":"2026-10-14","MANAGER_REGISTRATION_END_DATE":"2028-10-13"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية البيرين-204","KROOKI_NUMBER":"01-03-002-02-747","MANAGER_NAME":"محمدرضى موسى شعبان اللواتي","MANAGER_REGISTRATION_START_DATE":"2026-10-14","MANAGER_REGISTRATION_END_DATE":"2028-10-13"}];
-function staffAssociationRows(){return (canReadStaffRegistry()?staffRegistryCleartext:PUBLIC_ASSOCIATION_REGISTRY).map((row,index)=>({...sdDisplayRow(row),__rowIndex:index}))}
+function staffAssociationRows(){if(!isStaff())return [];return (canReadStaffRegistry()?staffRegistryCleartext:PUBLIC_ASSOCIATION_REGISTRY).map((row,index)=>({...sdDisplayRow(row),__rowIndex:index}))}
 const registryBytes=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
 /* Private bearer link uses a URL fragment, which is not sent in an HTTP request.
    Remove it from the browser URL immediately; no key or cleartext is saved. */
@@ -2153,7 +2154,6 @@ const screens = {
     return {cls:'oah',
       head:OA_HERO('جمعية الملاك',undefined,HEAD_ACTS()),
       html:`      ${isStaff()?`<button class="oa-mem" data-ministry><span class="i">${icon('shield')}</span><div><b>بوابة الوزارة</b><small>جميع جمعيات الملاك ومدراؤها والترشيح</small></div>${chev}</button>`:''}
-      ${!isStaff()?`<button class="oa-mem" data-staff-dashboard><span class="i">${icon('bld')}</span><div><b>سجل جمعيات الملاك</b><small>استعراض الجمعيات المسجلة</small></div>${chev}</button>`:''}
       <button class="oa-mem" data-members><span class="i">${icon('key')}</span><div><b>دخول الأعضاء</b><small>لمدير الجمعية وملاك الوحدات</small></div>${memberActive()?'<span class="pill dn">جلسة نشطة</span>':''}${chev}</button>
       <div class="oa-h">الخدمات</div>
       <div class="hm-grid">${svc('reg','t1 wide')}${svc('renew','t2')}${svc('change','t3')}
@@ -2174,6 +2174,7 @@ const screens = {
   },
 
   staffDashboard(){
+    if(!isStaff())return {head:BAR('لوحة بيانات الجمعيات'),nonav:true,html:'<div class="note">هذه الصفحة متاحة لموظف الوزارة فقط.</div>'};
     const privateView=canReadStaffRegistry();
     const rows=staffAssociationRows(), filter=['all','valid','expired'].includes(S.staffDashFilter)?S.staffDashFilter:'all', q=S.staffDashQuery||'';
     const stats=[['all','إجمالي الجمعيات',rows.length],['valid','سارية المفعول',rows.filter(r=>sdStatus(r)==='valid').length],
@@ -2187,6 +2188,7 @@ const screens = {
       ${sdCards(matched)}`};
   },
   staffAssociationDetail(index){
+    if(!isStaff())return {head:BAR('تفاصيل الجمعية'),nonav:true,html:'<div class="note">هذه الصفحة متاحة لموظف الوزارة فقط.</div>'};
     const row=staffAssociationRows()[Number(index)];
     return {head:BAR('تفاصيل الجمعية',undefined,HEAD_ACTS()),nonav:true,cls:'staff-dash',html:row?sdDetailHTML(row,canReadStaffRegistry()):'<div class="note">لم يتم العثور على الجمعية.</div>'};
   },
@@ -2776,6 +2778,10 @@ function loginHTML(){
 
 /* ================= render ================= */
 function render(){
+  if(!isStaff()&&S.stack.some(x=>['ministry','staffDashboard','staffAssociationDetail'].includes(x.s))){
+    S.stack=S.user?[{s:'oa'}]:[];S.tab='home';S.modal=null;S.staffDashQuery='';S.staffDashFilter='all';
+    if(!S.user)S.root='landing';
+  }
   if((staffRegistryCleartext||staffRegistryBusy)&&(!isStaff()||S.root!=='main'||(staffRegistryOwner&&staffRegistryOwner!==actorCiv())))clearStaffRegistry();
   if(isStaff()&&S.root==='main')warmStaffRegistry();
   /* browser-tab title follows the selected service */
@@ -2985,12 +2991,12 @@ document.addEventListener('click',e=>{
     if(cr!==principalId()||coRole()!=='owner') return toast('منح تفويض التصويت صلاحية لمالك الشركة');
     S.coGrants={...S.coGrants,[d.grant]:!coGrant(cr,c)}; store.set('coGrants',S.coGrants);
     toast(S.coGrants[d.grant]?`تم تفويض ${personName(c)} بالتصويت عن وحدات الشركة`:'تم إلغاء تفويض التصويت'); S.noAnim=true; return render()}
-  if(d.staffDashboard!==undefined){S.staffDashFilter='all';S.staffDashQuery='';return go({s:'staffDashboard'})}
-  if(d.sdDetail!==undefined&&S.stack[S.stack.length-1]?.s==='staffDashboard'){
+  if(d.staffDashboard!==undefined){if(!isStaff())return toast('هذه الصفحة متاحة لموظف الوزارة فقط');S.staffDashFilter='all';S.staffDashQuery='';return go({s:'staffDashboard'})}
+  if(d.sdDetail!==undefined&&isStaff()&&S.stack[S.stack.length-1]?.s==='staffDashboard'){
     const index=Number(d.sdDetail);if(Number.isInteger(index)&&index>=0&&index<staffAssociationRows().length){return go({s:'staffAssociationDetail',a:index})}return;
   }
-  if(d.sdLock!==undefined){clearStaffRegistry();S.noAnim=true;return render()}
-  if(d.sdFilter!==undefined){if(S.stack[S.stack.length-1]?.s!=='staffDashboard')return; if(['all','valid','expired'].includes(d.sdFilter)){S.staffDashFilter=d.sdFilter;S.noAnim=true;render()}return}
+  if(d.sdLock!==undefined){if(!isStaff())return;clearStaffRegistry();S.noAnim=true;return render()}
+  if(d.sdFilter!==undefined){if(!isStaff()||S.stack[S.stack.length-1]?.s!=='staffDashboard')return; if(['all','valid','expired'].includes(d.sdFilter)){S.staffDashFilter=d.sdFilter;S.noAnim=true;render()}return}
   if(d.ministry!==undefined){if(!isStaff())return toast('بوابة الوزارة متاحة بصفة «موظف وزارة» فقط');return go({s:'ministry'})}
   if(d.toLogin!==undefined){S.modal=null;S.root='login';return render()}
   if(d.logout!==undefined){clearStaffRegistry();try{sessionStorage.removeItem('amlak_session')}catch(e){}
@@ -3646,7 +3652,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='cuid'){e.target.value=e.target.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');
     const pn=personName(e.target.value), nm=$('[data-bind="cform.name"]');
     if(pn&&S.cform&&!(S.cform.name||'').trim()){S.cform.name=pn; if(nm) nm.value=pn}}
-  if(e.target.id==='staffdashq'&&S.stack[S.stack.length-1]?.s==='staffDashboard'){S.staffDashQuery=e.target.value;const pos=e.target.selectionStart;S.noAnim=true;render();const q=$('#staffdashq');if(q){q.focus();q.setSelectionRange(pos,pos)}}
+  if(e.target.id==='staffdashq'&&isStaff()&&S.stack[S.stack.length-1]?.s==='staffDashboard'){S.staffDashQuery=e.target.value;const pos=e.target.selectionStart;S.noAnim=true;render();const q=$('#staffdashq');if(q){q.focus();q.setSelectionRange(pos,pos)}}
   if(e.target.id==='assocq'){S.assocQ=e.target.value;const pos=e.target.selectionStart;S.noAnim=true;render();const q=$('#assocq');if(q){q.focus();q.setSelectionRange(pos,pos)}}
   if(e.target.dataset&&e.target.dataset.bind&&e.target.type!=='checkbox'&&e.target.tagName!=='SELECT') bindVal(e.target);
   if(e.target.dataset&&e.target.dataset.cs&&S.cform){const [i,f]=e.target.dataset.cs.split(':');if(S.cform.services[i])S.cform.services[i][f]=e.target.value;const er=$('#err');if(er)er.style.display='none'}
