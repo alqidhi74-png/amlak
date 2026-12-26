@@ -52,9 +52,7 @@ function stripBase(path: string): string {
     : path;
 }
 
-if (!isLocalPrototypeHost && !clerkPubKey) {
-  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
-}
+
 
 const navy = "#081b3d";
 const clerkAppearance = {
@@ -224,7 +222,7 @@ function ApplicationRoutes() {
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
 
-  if (isLocalPrototypeHost) {
+  if (isLocalPrototypeHost || !clerkPubKey) {
     return <ApplicationRoutes />;
   }
 
