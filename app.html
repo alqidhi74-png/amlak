@@ -708,6 +708,12 @@ button{font-family:inherit;cursor:pointer}
 .staff-dash .sd-search:focus-within{border-color:#395d7d}.staff-dash .sd-list-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 9px;font-size:13px;font-weight:600}
 .staff-dash .sd-list-head small{font-weight:400;color:var(--mut)}
 .staff-dash .sd-row{background:white;border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:10px}
+.staff-dash .sd-open{display:block;width:100%;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.staff-dash .sd-open:focus-visible{outline:2px solid #395d7d;outline-offset:2px}
+.staff-dash .sd-card-actions{display:flex;align-items:center;gap:5px;flex:none;color:var(--mut)}
+.staff-dash .sd-detail .sd-fields>div{padding:9px 0;border-bottom:1px solid var(--line)}
+.staff-dash .sd-detail .sd-fields>div:nth-last-child(-n+2){border-bottom:0}
+.staff-dash .sd-detail .sd-title{align-items:center;margin-bottom:8px}
 .staff-dash .sd-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
 .staff-dash .sd-title b{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.staff-dash .sd-state{border-radius:8px;padding:4px 7px;font-size:10px;white-space:nowrap;background:#eef0f3;color:#526173}
 .staff-dash .sd-state.valid{background:#e3f6ee;color:#116544}.staff-dash .sd-state.expired{background:#fce8e6;color:#a32929}
@@ -1837,7 +1843,7 @@ function canReadStaffRegistry(){return isStaff()&&staffRegistryOwner===actorCiv(
 /* Public view contains only association names and registration dates from the same workbook.
    Individual names, national IDs and cadastral identifiers remain encrypted. */
 const PUBLIC_ASSOCIATION_REGISTRY=[{"OWNER_ASSOCIATION_NAME_AR":"جمعية الملاك لبرج المعرفة 2","MANAGER_REGISTRATION_START_DATE":"2026-10-26","MANAGER_REGISTRATION_END_DATE":"2028-10-25"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية نور الشرقية","MANAGER_REGISTRATION_START_DATE":"2025-12-28","MANAGER_REGISTRATION_END_DATE":"2027-12-27"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية برج اليقين","MANAGER_REGISTRATION_START_DATE":"2026-10-26","MANAGER_REGISTRATION_END_DATE":"2028-10-25"},{"OWNER_ASSOCIATION_NAME_AR":"mazaya black 1","MANAGER_REGISTRATION_START_DATE":"2026-07-20","MANAGER_REGISTRATION_END_DATE":"2028-07-19"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بيت الفيروز","MANAGER_REGISTRATION_START_DATE":"2026-10-27","MANAGER_REGISTRATION_END_DATE":"2028-10-26"},{"OWNER_ASSOCIATION_NAME_AR":"تثمير-38 ","MANAGER_REGISTRATION_START_DATE":"2026-10-22","MANAGER_REGISTRATION_END_DATE":"2028-10-21"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية الموالح الجنوبية-507","MANAGER_REGISTRATION_START_DATE":"2026-10-20","MANAGER_REGISTRATION_END_DATE":"2028-10-19"},{"OWNER_ASSOCIATION_NAME_AR":"العامرات_2909","MANAGER_REGISTRATION_START_DATE":"2026-10-19","MANAGER_REGISTRATION_END_DATE":"2028-10-18"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية مبنى النزهة","MANAGER_REGISTRATION_START_DATE":"2026-10-18","MANAGER_REGISTRATION_END_DATE":"2028-10-17"},{"OWNER_ASSOCIATION_NAME_AR":"برج الأميرة 2","MANAGER_REGISTRATION_START_DATE":"2026-05-11","MANAGER_REGISTRATION_END_DATE":"2028-05-10"},{"OWNER_ASSOCIATION_NAME_AR":"بناية الزهراء","MANAGER_REGISTRATION_START_DATE":"2026-09-20","MANAGER_REGISTRATION_END_DATE":"2028-09-19"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بركاء-043","MANAGER_REGISTRATION_START_DATE":"2026-10-13","MANAGER_REGISTRATION_END_DATE":"2028-10-12"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية المحج-1083","MANAGER_REGISTRATION_START_DATE":"2026-10-14","MANAGER_REGISTRATION_END_DATE":"2028-10-13"},{"OWNER_ASSOCIATION_NAME_AR":"بناية المروة 5","MANAGER_REGISTRATION_START_DATE":"2026-07-01","MANAGER_REGISTRATION_END_DATE":"2028-06-30"},{"OWNER_ASSOCIATION_NAME_AR":"بناية المروة 3","MANAGER_REGISTRATION_START_DATE":"2026-07-01","MANAGER_REGISTRATION_END_DATE":"2028-06-30"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بناية المروة 2","MANAGER_REGISTRATION_START_DATE":"2026-07-01","MANAGER_REGISTRATION_END_DATE":"2028-06-30"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية حي الجبل","MANAGER_REGISTRATION_START_DATE":"2026-10-20","MANAGER_REGISTRATION_END_DATE":"2028-10-19"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بيت الموالح","MANAGER_REGISTRATION_START_DATE":"2026-02-07","MANAGER_REGISTRATION_END_DATE":"2028-02-06"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية البيرين-205","MANAGER_REGISTRATION_START_DATE":"2026-10-14","MANAGER_REGISTRATION_END_DATE":"2028-10-13"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية البيرين-204","MANAGER_REGISTRATION_START_DATE":"2026-10-14","MANAGER_REGISTRATION_END_DATE":"2028-10-13"}];
-function staffAssociationRows(){return (canReadStaffRegistry()?staffRegistryCleartext:PUBLIC_ASSOCIATION_REGISTRY).map(sdDisplayRow)}
+function staffAssociationRows(){return (canReadStaffRegistry()?staffRegistryCleartext:PUBLIC_ASSOCIATION_REGISTRY).map((row,index)=>({...sdDisplayRow(row),__rowIndex:index}))}
 const registryBytes=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
 /* Private bearer link uses a URL fragment, which is not sent in an HTTP request.
    Remove it from the browser URL immediately; no key or cleartext is saved. */
@@ -1875,6 +1881,7 @@ const sdDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('/
 const SD_DISPLAY_EXPIRED_INDEXES=[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19];
 const sdRowKey=r=>JSON.stringify([r.OWNER_ASSOCIATION_NAME_AR,r.MANAGER_REGISTRATION_START_DATE,r.MANAGER_REGISTRATION_END_DATE]);
 const SD_DISPLAY_EXPIRED=new Set(SD_DISPLAY_EXPIRED_INDEXES.map(i=>PUBLIC_ASSOCIATION_REGISTRY[i]).filter(Boolean).map(sdRowKey));
+const SD_EXAMPLE_YEARS=new Map(SD_DISPLAY_EXPIRED_INDEXES.map((i,n)=>[sdRowKey(PUBLIC_ASSOCIATION_REGISTRY[i]),[2023,2022,2024,2021][n%4]]));
 const sdDemoExpired=row=>row.__displayDates===true||SD_DISPLAY_EXPIRED.has(sdRowKey(row));
 function sdExampleDate(value,year){
   const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(value||'');
@@ -1884,7 +1891,9 @@ function sdExampleDate(value,year){
 }
 function sdDisplayRow(row){
   if(!SD_DISPLAY_EXPIRED.has(sdRowKey(row)))return row;
-  return {...row,__displayDates:true,MANAGER_REGISTRATION_START_DATE:sdExampleDate(row.MANAGER_REGISTRATION_START_DATE,2023),MANAGER_REGISTRATION_END_DATE:sdExampleDate(row.MANAGER_REGISTRATION_END_DATE,2025)};
+  let startYear=SD_EXAMPLE_YEARS.get(sdRowKey(row))||2023;
+  if(sdExampleDate(row.MANAGER_REGISTRATION_END_DATE,startYear+2)>'2026-12-26')startYear--;
+  return {...row,__displayDates:true,MANAGER_REGISTRATION_START_DATE:sdExampleDate(row.MANAGER_REGISTRATION_START_DATE,startYear),MANAGER_REGISTRATION_END_DATE:sdExampleDate(row.MANAGER_REGISTRATION_END_DATE,startYear+2)};
 }
 const sdStatus=row=>{
   const v=row.MANAGER_REGISTRATION_END_DATE;
@@ -1897,21 +1906,32 @@ const sdStatus=row=>{
 };
 const sdStatusLabel={valid:'سارية',expired:'منتهية',unknown:'غير محددة'};
 const sdNorm=v=>String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim().toLowerCase();
-function sdCards(rows,privateView){
-  return rows.map(row=>{
-    const state=sdStatus(row), field=(label,value,wide=false,ltr=false)=>`<div${wide?' class="wide"':''}><dt>${label}</dt><dd${ltr?' dir="ltr"':''}>${esc(value||'—')}</dd></div>`;
-    return `<article class="sd-row"><div class="sd-title"><b>${esc(row.OWNER_ASSOCIATION_NAME_AR||'—')}</b><span class="sd-state ${state}">${sdDemoExpired(row)?'منتهية (عرض)':sdStatusLabel[state]}</span></div><dl class="sd-fields">
-      ${privateView?field('رقم الرسم المساحي',row.KROOKI_NUMBER,true,true)+field('اسم مدير الجمعية',row.MANAGER_NAME,true)+field('الرقم المدني للمدير',row.MANAGER_CIVIL_ID,true,true):''}
-      ${field(sdDemoExpired(row)?'بداية التسجيل (عرض)':'بداية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_START_DATE),false,true)}
-      ${field(sdDemoExpired(row)?'نهاية التسجيل (عرض)':'نهاية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_END_DATE),false,true)}
-    </dl></article>`;
-  }).join('')||'<div class="note">لا توجد سجلات مطابقة.</div>';
-}
 
+const sdField=(label,value,wide=false,ltr=false)=>`<div${wide?' class="wide"':''}><dt>${label}</dt><dd${ltr?' dir="ltr"':''}>${esc(value||'—')}</dd></div>`;
+const sdBadge=row=>`<span class="sd-state ${sdStatus(row)}">${sdDemoExpired(row)?'منتهية (عرض)':sdStatusLabel[sdStatus(row)]}</span>`;
+function sdDateFields(row){
+  return sdField(sdDemoExpired(row)?'بداية التسجيل (عرض)':'بداية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_START_DATE),false,true)
+    +sdField(sdDemoExpired(row)?'نهاية التسجيل (عرض)':'نهاية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_END_DATE),false,true);
+}
+function sdCards(rows){
+  return rows.map(row=>`<button type="button" class="sd-row sd-open" data-sd-detail="${row.__rowIndex}" aria-label="تفاصيل ${esc(row.OWNER_ASSOCIATION_NAME_AR||'الجمعية')}">
+    <div class="sd-title"><b>${esc(row.OWNER_ASSOCIATION_NAME_AR||'—')}</b><span class="sd-card-actions">${sdBadge(row)}${icon('chev','width:16px;height:16px')}</span></div>
+    <dl class="sd-fields">${sdDateFields(row)}</dl></button>`).join('')||'<div class="note">لا توجد سجلات مطابقة.</div>';
+}
+function sdDetailHTML(row,privateView){
+  return `<article class="sd-row sd-detail"><div class="sd-title"><b>${esc(row.OWNER_ASSOCIATION_NAME_AR||'—')}</b>${sdBadge(row)}</div>
+    <dl class="sd-fields">
+      ${sdField('اسم الجمعية',row.OWNER_ASSOCIATION_NAME_AR,true)}
+      ${sdField('اسم مدير الجمعية',privateView?row.MANAGER_NAME:'محمي',true)}
+      ${sdField('الرقم المدني للمدير',privateView?row.MANAGER_CIVIL_ID:'محمي',true,privateView)}
+      ${sdField('رقم الرسم المساحي (الكروكي)',privateView?row.KROOKI_NUMBER:'محمي',true,privateView)}
+      ${sdDateFields(row)}
+    </dl></article>`;
+}
 /* Lock on page exit so cached history cannot restore the decoded data. */
-window.addEventListener('pagehide',()=>{clearStaffRegistry();if(S.stack[S.stack.length-1]?.s==='staffDashboard'){const v=$('#view');if(v)v.replaceChildren()}});
+window.addEventListener('pagehide',()=>{clearStaffRegistry();if(['staffDashboard','staffAssociationDetail'].includes(S.stack[S.stack.length-1]?.s)){const v=$('#view');if(v)v.replaceChildren()}});
 window.addEventListener('hashchange',()=>{if(consumeStaffAccessLink())render()});
-window.addEventListener('pageshow',e=>{if(e.persisted&&S.root==='main'&&isStaff())render()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&S.root==='main'&&(isStaff()||['staffDashboard','staffAssociationDetail'].includes(S.stack[S.stack.length-1]?.s)))render()});
 /* ================= navigation ================= */
 function go(screen){S.stack.push(screen);render();$('#view').scrollTop=0}
 function back(){
@@ -2088,7 +2108,11 @@ const screens = {
       ${privateView?`<div class="sd-source"><button class="lnk2" data-sd-lock>${icon('lock','width:14px;height:14px')}قفل السجل الخاص</button></div>`:staffRegistryBusy?'<div class="note" role="status">جارٍ جلب السجل الخاص…</div>':''}
       <label class="sd-search">${icon('search')}<input id="staffdashq" type="search" aria-label="بحث في سجل الجمعيات" placeholder="${privateView?'الجمعية، الرسم المساحي، المدير أو الرقم المدني':'ابحث باسم الجمعية أو التاريخ'}" value="${esc(q)}" autocomplete="off"></label>
       <div class="sd-list-head"><span>سجل جمعيات الملاك</span><small>${matched.length} من ${rows.length}</small></div>
-      ${sdCards(matched,privateView)}`};
+      ${sdCards(matched)}`};
+  },
+  staffAssociationDetail(index){
+    const row=staffAssociationRows()[Number(index)];
+    return {head:BAR('تفاصيل الجمعية',undefined,HEAD_ACTS()),nonav:true,cls:'staff-dash',html:row?sdDetailHTML(row,canReadStaffRegistry()):'<div class="note">لم يتم العثور على الجمعية.</div>'};
   },
   detail(k){
     const s=SERVICES[k];
@@ -2883,6 +2907,9 @@ document.addEventListener('click',e=>{
     S.coGrants={...S.coGrants,[d.grant]:!coGrant(cr,c)}; store.set('coGrants',S.coGrants);
     toast(S.coGrants[d.grant]?`تم تفويض ${personName(c)} بالتصويت عن وحدات الشركة`:'تم إلغاء تفويض التصويت'); S.noAnim=true; return render()}
   if(d.staffDashboard!==undefined){S.staffDashFilter='all';S.staffDashQuery='';return go({s:'staffDashboard'})}
+  if(d.sdDetail!==undefined&&S.stack[S.stack.length-1]?.s==='staffDashboard'){
+    const index=Number(d.sdDetail);if(Number.isInteger(index)&&index>=0&&index<staffAssociationRows().length)return go({s:'staffAssociationDetail',a:index});return;
+  }
   if(d.sdLock!==undefined){clearStaffRegistry();S.noAnim=true;return render()}
   if(d.sdFilter!==undefined){if(S.stack[S.stack.length-1]?.s!=='staffDashboard')return; if(['all','valid','expired'].includes(d.sdFilter)){S.staffDashFilter=d.sdFilter;S.noAnim=true;render()}return}
   if(d.ministry!==undefined){if(!isStaff())return toast('بوابة الوزارة متاحة بصفة «موظف وزارة» فقط');return go({s:'ministry'})}
