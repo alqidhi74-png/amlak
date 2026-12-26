@@ -7,7 +7,6 @@ import {
   Building2,
   Bell,
   BriefcaseBusiness,
-  ChevronRight,
   ClipboardList,
   Gavel,
   Home,
@@ -541,7 +540,12 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
   }
 
   function handleHeaderBack() {
-    if (guestTab === "contact") {
+    if (guestTab === "home" && guestCategory === "home") {
+      if (authenticated) window.location.assign("/app.html?skipSplash=1");
+      else setLocation("/");
+      return;
+    }
+    if (guestTab !== "home") {
       setGuestTab("home");
     } else if (guestCategory === "licenses" && selectedLicenseServiceId) {
       setSelectedLicenseServiceId(null);
@@ -574,16 +578,13 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
             {guestTab === "contact" ? (
               <strong className="th-contact-page-title">تواصل معنا</strong>
             ) : (
-              <Link href="/" className="th-brand" aria-label="إعمار للتطوير والاستثمار العقاري" onClick={() => { setGuestCategory("home"); setSelectedLicenseServiceId(null); }}>
-                <strong>إعمار</strong>
-                <span>للتطوير والاستثمار العقاري</span>
+              <Link href="/" className="th-brand" aria-label="التطوير العقاري" onClick={() => { setGuestCategory("home"); setSelectedLicenseServiceId(null); }}>
+                <img src="/assets/moh-logo-white.png" alt="وزارة الإسكان والتخطيط العمراني" style={{ width: 152, maxWidth: "100%", height: 38, objectFit: "contain", display: "block" }} />
               </Link>
             )}
-            {(guestTab === "contact" || guestCategory !== "home") && (
-              <button type="button" className="th-top-back" aria-label="العودة" onClick={handleHeaderBack} data-testid="button-header-back">
-                <ChevronRight size={20} aria-hidden="true" />
-              </button>
-            )}
+            <button type="button" className="th-top-back" aria-label="العودة" onClick={handleHeaderBack} data-testid="button-header-back">
+              <ArrowRight size={20} aria-hidden="true" />
+            </button>
             <div className="th-top-actions">
               {authenticated ? (
                 <PrototypeNotificationBell variant="landing" onOpen={() => setNotifOpen(true)} />

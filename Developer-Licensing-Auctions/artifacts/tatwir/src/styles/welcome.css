@@ -295,3 +295,21 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Shared-services welcome identity */
+.welcome-screen{--welcome-ivory:#f3f0e6}
+.welcome-content{justify-content:flex-start;gap:clamp(12px,2.2vh,20px)}
+.welcome-brand{display:flex;align-items:stretch;justify-content:flex-start;gap:5px;padding-top:0;text-align:right}
+.welcome-header-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.welcome-ministry-logo{display:block;width:164px;max-width:59%;height:44px;object-fit:contain;object-position:right center}
+.welcome-language{display:inline-flex;align-items:center;gap:2px;padding:3px;background:#e9e5dc;border-radius:9px;flex:none}
+.welcome-language button{border:0;border-radius:7px;background:transparent;color:#26384a;padding:5px 8px;font:600 11px/1.25 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.welcome-language button[aria-pressed=true]{background:#0d2540;color:#fff}
+.welcome-back{align-self:flex-start;width:34px;height:34px;display:grid;place-items:center;color:#0d2540;text-decoration:none;border-radius:7px}
+.welcome-back:focus-visible,.welcome-language button:focus-visible{outline:2px solid #c99a38;outline-offset:2px}
+.welcome-hero{margin-top:auto}
+.welcome-building-img{max-height:clamp(150px,35vh,290px)}
+.welcome-actions{margin-bottom:clamp(15px,6vh,46px);gap:10px}
+.welcome-choice-ivory{background-color:#fff}
+.welcome-screen[dir=ltr] .welcome-choice{text-align:left}
+@media(max-height:700px){.welcome-header-row{min-height:34px}.welcome-ministry-logo{height:36px}.welcome-building-img{max-height:clamp(135px,30vh,225px)}.welcome-actions{margin-bottom:12px;gap:8px}}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ChevronRight, ClipboardList, Home, Phone, User } from "lucide-react";
+import { ArrowRight, ClipboardList, Home, Phone, User } from "lucide-react";
 import { useAuthSession } from "@/lib/auth";
 import { usePrototypeSession } from "@/lib/prototype-session";
 import { NotificationBell, NotificationCenter } from "./company-home/_shared/LicenseFlowUI";
@@ -12,7 +12,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 export function PhoneStage({ children }: { children: ReactNode }) {
   return (
     <div className="tw-stage">
-      <div className="tatwir-phone-shell" aria-label="بوابة إعمار">
+      <div className="tatwir-phone-shell" aria-label="بوابة التطوير العقاري">
         <span className="tatwir-phone-speaker" aria-hidden="true" />
         <div className="tatwir-phone-viewport">
           {children}
@@ -26,7 +26,7 @@ export function PhoneStage({ children }: { children: ReactNode }) {
 function StatusBar() {
   return (
     <div className="ls-status" aria-hidden="true">
-      <span>إعمار</span>
+      <span>٩:٤١</span>
       <div className="ls-status-icons">
         <svg viewBox="0 0 16 16" fill="none"><path d="M2 12V9m4 3V6m4 6V3m4 9V1.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
         <svg viewBox="0 0 22 14" fill="none"><rect x="1" y="2" width="17" height="10" rx="2" stroke="currentColor" strokeWidth="1.4" /><path d="M20 5v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><rect x="3" y="4" width="11" height="6" rx="1" fill="currentColor" /></svg>
@@ -36,7 +36,7 @@ function StatusBar() {
 }
 
 export function BrandMark() {
-  return <span className="ls-brandname">إعمار</span>;
+  return <img src="/assets/moh-logo-white.png" alt="وزارة الإسكان والتخطيط العمراني" style={{ width: 152, maxWidth: "100%", height: 38, objectFit: "contain", display: "block" }} />;
 }
 
 export function Screen({
@@ -62,12 +62,11 @@ export function Screen({
           <div className="ls-headrow">
             {headerBack ? (
               <Link href={headerBack} className="ls-header-back" aria-label="العودة" data-testid="button-header-back">
-                <ChevronRight aria-hidden="true" />
+                <ArrowRight aria-hidden="true" style={{ transform: "none" }} />
               </Link>
             ) : <span className="ls-header-placeholder" aria-hidden="true" />}
-            <Link href="/" className="ls-brand" aria-label="إعمار للتطوير والاستثمار العقاري" data-testid="link-brand">
+            <Link href="/" className="ls-brand" aria-label="التطوير العقاري" data-testid="link-brand">
               <BrandMark />
-              <span className="ls-sub">للتطوير والاستثمار العقاري</span>
             </Link>
             {isSignedIn
               ? (isPrototypeOnly
