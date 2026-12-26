@@ -1,4 +1,4 @@
-import { Building2, LogIn, UserRoundPlus } from "lucide-react";
+import { ArrowRight, Building2, LogIn, UserRoundPlus } from "lucide-react";
 import { Link } from "wouter";
 import { PhoneStage } from "@/components/shell";
 import welcomeBuildingImg from "@/assets/images/welcome-building.png";
@@ -10,7 +10,8 @@ export default function Welcome() {
       <main className="welcome-screen" dir="rtl" lang="ar" data-testid="page-welcome">
         <div className="welcome-scroll">
           <div className="welcome-content">
-            <header className="welcome-brand" data-testid="text-welcome-brand">
+            <header className="welcome-brand" data-testid="text-welcome-brand" style={{ position: "relative" }}>
+              <a href="/app.html" aria-label="الرجوع إلى الخدمات الرئيسية" title="رجوع" style={{ position: "absolute", insetInlineStart: 0, top: 0, width: 40, height: 40, display: "grid", placeItems: "center", color: "#0D2540", textDecoration: "none", borderRadius: 8 }}><ArrowRight size={22} aria-hidden="true" /></a>
               <strong className="welcome-brand-name">إعمار</strong>
               <span className="welcome-brand-sub">للتطوير والاستثمار العقاري</span>
             </header>
