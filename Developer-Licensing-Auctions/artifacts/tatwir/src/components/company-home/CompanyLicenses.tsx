@@ -8,19 +8,19 @@ import { NotificationBell, NotificationCenter, PhoneNoticeBanner } from "./_shar
 
 type ServiceKey = "licenses" | "auctions" | null;
 const licenseServicePhotos = [
-  "/images/company-license-residential.jpg",
-  "/images/company-license-villas.jpg",
-  "/images/company-license-city.jpg",
+  "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/company-license-residential.jpg",
+  "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/company-license-villas.jpg",
+  "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/company-license-city.jpg",
 ];
 const investmentServicePhotos = [
-  "/images/company-investment-coast.jpg",
-  "/images/company-investment-mountains.jpg",
-  "/images/company-investment-urban.jpg",
+  "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/company-investment-coast.jpg",
+  "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/company-investment-mountains.jpg",
+  "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/company-investment-urban.jpg",
 ];
 const headerPhotos = [
-  "/images/tatwir-business-district.jpg",
-  "/images/tatwir-muscat-residences.jpg",
-  "/images/tatwir-oman-project.jpg",
+  "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-business-district.jpg",
+  "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-muscat-residences.jpg",
+  "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-oman-project.jpg",
 ];
 
 export function CompanyLicenses() {
