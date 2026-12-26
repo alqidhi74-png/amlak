@@ -1837,7 +1837,7 @@ function canReadStaffRegistry(){return isStaff()&&staffRegistryOwner===actorCiv(
 /* Public view contains only association names and registration dates from the same workbook.
    Individual names, national IDs and cadastral identifiers remain encrypted. */
 const PUBLIC_ASSOCIATION_REGISTRY=[{"OWNER_ASSOCIATION_NAME_AR":"جمعية الملاك لبرج المعرفة 2","MANAGER_REGISTRATION_START_DATE":"2026-10-26","MANAGER_REGISTRATION_END_DATE":"2028-10-25"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية نور الشرقية","MANAGER_REGISTRATION_START_DATE":"2025-12-28","MANAGER_REGISTRATION_END_DATE":"2027-12-27"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية برج اليقين","MANAGER_REGISTRATION_START_DATE":"2026-10-26","MANAGER_REGISTRATION_END_DATE":"2028-10-25"},{"OWNER_ASSOCIATION_NAME_AR":"mazaya black 1","MANAGER_REGISTRATION_START_DATE":"2026-07-20","MANAGER_REGISTRATION_END_DATE":"2028-07-19"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بيت الفيروز","MANAGER_REGISTRATION_START_DATE":"2026-10-27","MANAGER_REGISTRATION_END_DATE":"2028-10-26"},{"OWNER_ASSOCIATION_NAME_AR":"تثمير-38 ","MANAGER_REGISTRATION_START_DATE":"2026-10-22","MANAGER_REGISTRATION_END_DATE":"2028-10-21"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية الموالح الجنوبية-507","MANAGER_REGISTRATION_START_DATE":"2026-10-20","MANAGER_REGISTRATION_END_DATE":"2028-10-19"},{"OWNER_ASSOCIATION_NAME_AR":"العامرات_2909","MANAGER_REGISTRATION_START_DATE":"2026-10-19","MANAGER_REGISTRATION_END_DATE":"2028-10-18"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية مبنى النزهة","MANAGER_REGISTRATION_START_DATE":"2026-10-18","MANAGER_REGISTRATION_END_DATE":"2028-10-17"},{"OWNER_ASSOCIATION_NAME_AR":"برج الأميرة 2","MANAGER_REGISTRATION_START_DATE":"2026-05-11","MANAGER_REGISTRATION_END_DATE":"2028-05-10"},{"OWNER_ASSOCIATION_NAME_AR":"بناية الزهراء","MANAGER_REGISTRATION_START_DATE":"2026-09-20","MANAGER_REGISTRATION_END_DATE":"2028-09-19"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بركاء-043","MANAGER_REGISTRATION_START_DATE":"2026-10-13","MANAGER_REGISTRATION_END_DATE":"2028-10-12"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية المحج-1083","MANAGER_REGISTRATION_START_DATE":"2026-10-14","MANAGER_REGISTRATION_END_DATE":"2028-10-13"},{"OWNER_ASSOCIATION_NAME_AR":"بناية المروة 5","MANAGER_REGISTRATION_START_DATE":"2026-07-01","MANAGER_REGISTRATION_END_DATE":"2028-06-30"},{"OWNER_ASSOCIATION_NAME_AR":"بناية المروة 3","MANAGER_REGISTRATION_START_DATE":"2026-07-01","MANAGER_REGISTRATION_END_DATE":"2028-06-30"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بناية المروة 2","MANAGER_REGISTRATION_START_DATE":"2026-07-01","MANAGER_REGISTRATION_END_DATE":"2028-06-30"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية حي الجبل","MANAGER_REGISTRATION_START_DATE":"2026-10-20","MANAGER_REGISTRATION_END_DATE":"2028-10-19"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية بيت الموالح","MANAGER_REGISTRATION_START_DATE":"2026-02-07","MANAGER_REGISTRATION_END_DATE":"2028-02-06"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية البيرين-205","MANAGER_REGISTRATION_START_DATE":"2026-10-14","MANAGER_REGISTRATION_END_DATE":"2028-10-13"},{"OWNER_ASSOCIATION_NAME_AR":"جمعية البيرين-204","MANAGER_REGISTRATION_START_DATE":"2026-10-14","MANAGER_REGISTRATION_END_DATE":"2028-10-13"}];
-function staffAssociationRows(){return canReadStaffRegistry()?staffRegistryCleartext:PUBLIC_ASSOCIATION_REGISTRY}
+function staffAssociationRows(){return (canReadStaffRegistry()?staffRegistryCleartext:PUBLIC_ASSOCIATION_REGISTRY).map(sdDisplayRow)}
 const registryBytes=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
 /* Private bearer link uses a URL fragment, which is not sent in an HTTP request.
    Remove it from the browser URL immediately; no key or cleartext is saved. */
@@ -1869,15 +1869,24 @@ async function warmStaffRegistry(){
   }
 }
 const sdDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('/'):'—';
-/* Explicit prototype-only status override: the worksheet stored the end date
-   of these fifteen rows as numeric Excel serials. Dates remain unchanged.
-   This is not an official or date-derived determination of expiry. */
+/* Prototype-only historical example dates for the fifteen selected rows.
+   The source records (including the encrypted full registry) are not mutated.
+   The simulated dates are visibly distinguished from original dates. */
 const SD_DISPLAY_EXPIRED_INDEXES=[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19];
 const sdRowKey=r=>JSON.stringify([r.OWNER_ASSOCIATION_NAME_AR,r.MANAGER_REGISTRATION_START_DATE,r.MANAGER_REGISTRATION_END_DATE]);
 const SD_DISPLAY_EXPIRED=new Set(SD_DISPLAY_EXPIRED_INDEXES.map(i=>PUBLIC_ASSOCIATION_REGISTRY[i]).filter(Boolean).map(sdRowKey));
-const sdDemoExpired=row=>SD_DISPLAY_EXPIRED.has(sdRowKey(row));
+const sdDemoExpired=row=>row.__displayDates===true||SD_DISPLAY_EXPIRED.has(sdRowKey(row));
+function sdExampleDate(value,year){
+  const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(value||'');
+  if(!m)return '';
+  const month=Number(m[1]),day=Math.min(Number(m[2]),new Date(Date.UTC(year,month,0)).getUTCDate());
+  return year+'-'+m[1]+'-'+String(day).padStart(2,'0');
+}
+function sdDisplayRow(row){
+  if(!SD_DISPLAY_EXPIRED.has(sdRowKey(row)))return row;
+  return {...row,__displayDates:true,MANAGER_REGISTRATION_START_DATE:sdExampleDate(row.MANAGER_REGISTRATION_START_DATE,2023),MANAGER_REGISTRATION_END_DATE:sdExampleDate(row.MANAGER_REGISTRATION_END_DATE,2025)};
+}
 const sdStatus=row=>{
-  if(sdDemoExpired(row))return 'expired';
   const v=row.MANAGER_REGISTRATION_END_DATE;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return 'unknown';
   const d=new Date(v+'T00:00:00'),now=new Date();
@@ -1893,8 +1902,8 @@ function sdCards(rows,privateView){
     const state=sdStatus(row), field=(label,value,wide=false,ltr=false)=>`<div${wide?' class="wide"':''}><dt>${label}</dt><dd${ltr?' dir="ltr"':''}>${esc(value||'—')}</dd></div>`;
     return `<article class="sd-row"><div class="sd-title"><b>${esc(row.OWNER_ASSOCIATION_NAME_AR||'—')}</b><span class="sd-state ${state}">${sdDemoExpired(row)?'منتهية (عرض)':sdStatusLabel[state]}</span></div><dl class="sd-fields">
       ${privateView?field('رقم الرسم المساحي',row.KROOKI_NUMBER,true,true)+field('اسم مدير الجمعية',row.MANAGER_NAME,true)+field('الرقم المدني للمدير',row.MANAGER_CIVIL_ID,true,true):''}
-      ${field('بداية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_START_DATE),false,true)}
-      ${field('نهاية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_END_DATE),false,true)}
+      ${field(sdDemoExpired(row)?'بداية التسجيل (عرض)':'بداية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_START_DATE),false,true)}
+      ${field(sdDemoExpired(row)?'نهاية التسجيل (عرض)':'نهاية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_END_DATE),false,true)}
     </dl></article>`;
   }).join('')||'<div class="note">لا توجد سجلات مطابقة.</div>';
 }
@@ -2073,7 +2082,7 @@ const screens = {
     const rows=staffAssociationRows(), filter=['all','valid','expired'].includes(S.staffDashFilter)?S.staffDashFilter:'all', q=S.staffDashQuery||'';
     const stats=[['all','إجمالي الجمعيات',rows.length],['valid','سارية المفعول',rows.filter(r=>sdStatus(r)==='valid').length],
       ['expired','منتهية (عرض)',rows.filter(r=>sdStatus(r)==='expired').length]];
-    const matched=rows.filter(r=>(filter==='all'||sdStatus(r)===filter)&&(!sdNorm(q)||Object.values(r).concat(sdDate(r.MANAGER_REGISTRATION_START_DATE),sdDate(r.MANAGER_REGISTRATION_END_DATE)).some(v=>sdNorm(v).includes(sdNorm(q)))));
+    const matched=rows.filter(r=>(filter==='all'||sdStatus(r)===filter)&&(!sdNorm(q)||STAFF_REGISTRY_KEYS.map(k=>r[k]).concat(sdDate(r.MANAGER_REGISTRATION_START_DATE),sdDate(r.MANAGER_REGISTRATION_END_DATE)).some(v=>sdNorm(v).includes(sdNorm(q)))));
     return {head:BAR('لوحة بيانات الجمعيات',undefined,HEAD_ACTS()), nonav:true, cls:'staff-dash', html:`
       <div class="sd-stats">${stats.map(([id,label,count])=>`<button class="sd-stat ${filter===id?'on':''}" data-sd-filter="${id}" aria-pressed="${filter===id}"><b>${count}</b><small>${label}</small></button>`).join('')}</div>
       ${privateView?`<div class="sd-source"><button class="lnk2" data-sd-lock>${icon('lock','width:14px;height:14px')}قفل السجل الخاص</button></div>`:staffRegistryBusy?'<div class="note" role="status">جارٍ جلب السجل الخاص…</div>':''}
