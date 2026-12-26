@@ -24,6 +24,7 @@
 ## Where things live
 
 - `artifacts/tatwir/` — real web app; see `OPERATIONS.md` for company-account provisioning and checks
+- `artifacts/mockup-sandbox/` — approved interactive mockups; preserve them and existing HTML exports
 - `artifacts/api-server/src/routes/tatwir.ts` — protected intake API
 - `lib/api-spec/openapi.yaml` — API source of truth; regenerate clients after changes
 - `lib/db/src/schema/tatwir.ts` — development schema, applied to main development database after merge
@@ -51,7 +52,7 @@ The local property-display permit (`local-display`) is a separate service from t
 
 ## User preferences
 
-Keep the approved navy/gold إعمار identity and phone-sized presentation with internal scrolling, including on desktop.
+Keep the approved navy/gold إعمار identity and phone-sized presentation with internal scrolling, including on desktop. Do not replace the interactive design artifact or HTML prototype.
 
 ## Gotchas
 

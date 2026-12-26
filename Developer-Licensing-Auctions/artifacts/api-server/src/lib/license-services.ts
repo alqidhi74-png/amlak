@@ -231,47 +231,11 @@ const serviceDefinitions: ServiceDefinition[] = [
   },
 ];
 
-export const serviceApplicationOrder = [
-  "practice",
-  "project",
-  "advertising",
-  "local-display",
-  "escrow-license",
-  "international-display",
-  "international-no-sale",
-  "banks-financing-registration",
-  "companies-institutions-registration",
-] as const;
-
-const orderedServiceDefinitions = serviceApplicationOrder.map((id) => {
-  const service = serviceDefinitions.find((item) => item.id === id);
-  if (!service) throw new Error(`Missing service definition: ${id}`);
-  return service;
-});
-
-export const services = orderedServiceDefinitions.map(s => ({
+export const services = serviceDefinitions.map(s => ({
   ...s,
   platformTerms,
   termsVersion: s.termsVersion ?? `intake-2026-12-14-${s.id}-5`,
 }));
-
-export function getPreviousServices(serviceId: string) {
-  const index = serviceApplicationOrder.indexOf(serviceId as (typeof serviceApplicationOrder)[number]);
-  if (index <= 0) return [];
-  return serviceApplicationOrder.slice(0, index).flatMap((previousId) => {
-    const service = services.find((item) => item.id === previousId);
-    return service ? [service] : [];
-  });
-}
-
-export function getPreviousService(serviceId: string) {
-  return getPreviousServices(serviceId).at(-1);
-}
-
-export function getMissingPreviousServices(serviceId: string, submittedServiceIds: Iterable<string>) {
-  const submitted = new Set(submittedServiceIds);
-  return getPreviousServices(serviceId).filter((service) => !submitted.has(service.id));
-}
 
 export const getService = (id: string) => services.find(s => s.id === id);
 export const termsSnapshot = (s: typeof services[number]) => JSON.stringify({

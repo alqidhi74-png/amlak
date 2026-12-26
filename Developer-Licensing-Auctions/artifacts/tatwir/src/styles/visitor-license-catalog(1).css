@@ -1,0 +1,378 @@
+.vl-catalog {
+  --vl-navy: #0D2540;
+  --vl-gold: #C99A38;
+  --vl-line: #e5dbc7;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  color: #26364c;
+}
+.vl-heading-row {
+  display: flex;
+  align-items: center;
+  margin: 0 0 5px;
+}
+.vl-heading-row h1 {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  width: 100%;
+  color: var(--vl-navy);
+  text-align: right;
+  font: 600 18px/1.4 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-filters button:focus-visible, .vl-service-card:focus-visible, .vl-apply:focus-visible {
+  outline: 2px solid #b88c3e;
+  outline-offset: 2px;
+}
+.vl-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0 0 10px;
+}
+.vl-filters button {
+  min-height: 34px;
+  padding: 4px 7px;
+  border: 1px solid #e4dac8;
+  border-radius: 7px;
+  color: #59677a;
+  background: #fffdf8;
+  font: 500 10px 'IBM Plex Sans Arabic', sans-serif;
+  cursor: pointer;
+}
+.vl-filters button.active {
+  border-color: #C99A38;
+  color: #fff;
+  background: #C99A38;
+  font-weight: 500;
+}
+.vl-list {
+  display: grid;
+  gap: 7px;
+  padding-bottom: calc(42px + env(safe-area-inset-bottom));
+}
+.vl-service-card {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid #e5dbc7;
+  border-radius: 12px;
+  color: #0D2540;
+  background: #fffdf8;
+  box-shadow: 0 2px 5px rgba(13, 37, 64, .07);
+  text-align: right;
+  cursor: pointer;
+  transition: border-color .18s;
+}
+.vl-service-card:hover { border-color: #c9aa69; }
+.vl-photo-wrap {
+  position: relative;
+  display: block;
+  width: 78px;
+  height: 72px;
+  min-height: 0;
+  align-self: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 3px;
+  border: 1px solid #e5dbc7;
+  border-radius: 9px;
+  background: #f7edd9;
+}
+.vl-icon-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .65);
+  border-radius: 7px;
+  background: rgba(255, 253, 248, .94);
+}
+.vl-icon-badge .vl-icon { width: 18px; height: 18px; }
+.vl-service-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 6px;
+  object-fit: contain;
+}
+.vl-icon-wrap {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 10px;
+  background: #F7EDD9;
+}
+.vl-service-card .vl-icon-wrap { width: 40px; height: 40px; }
+.vl-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.vl-copy {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px 0;
+}
+.vl-copy strong {
+  display: block;
+  color: #162b49;
+  font: 600 12px/1.35 "IBM Plex Sans Arabic", sans-serif;
+  overflow-wrap: break-word;
+}
+.vl-card-kind-row {
+  display: flex;
+  min-height: 13px;
+  align-items: center;
+  gap: 6px;
+}
+.vl-card-kind {
+  color: #697587;
+  font: 400 9px/1.3 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-card-fee {
+  display: block;
+  color: #a77d30;
+  font: 700 14px/1.25 "IBM Plex Sans Arabic", sans-serif;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.vl-card-prerequisite {
+  display: inline-flex;
+  padding: 1px 5px;
+  border: 1px solid #ebcbc5;
+  border-radius: 999px;
+  color: #9b4539;
+  background: #fff5f2;
+  font: 500 8px/1.25 "IBM Plex Sans Arabic", sans-serif;
+  white-space: nowrap;
+}
+.vl-type {
+  display: inline-flex;
+  padding: 2px 6px;
+  border: 1px solid #e6d6b3;
+  border-radius: 6px;
+  color: #765d2d;
+  background: #fbf5e8;
+  font: normal 8px 'IBM Plex Sans Arabic', sans-serif;
+}
+.vl-open-details {
+  display: block;
+  margin-top: 2px;
+  padding: 4px 8px;
+  border: 1px solid #d7ba7a;
+  border-radius: 7px;
+  color: #8d6826;
+  background: #fbf5e8;
+  font: 500 10px/1.3 "IBM Plex Sans Arabic", sans-serif;
+  text-align: center;
+}
+.vl-detail-scroll { padding: 0 0 12px; }
+.vl-detail-heading h1 { text-align: center; }
+.vl-detail-service-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  min-height: 118px;
+  overflow: hidden;
+  border: 1px solid var(--vl-line);
+  border-radius: 11px;
+  color: var(--vl-navy);
+  background: #fffdf8;
+  box-shadow: 0 2px 5px rgba(13, 37, 64, .07);
+  direction: ltr;
+}
+.vl-detail-service-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 12px;
+  direction: rtl;
+  text-align: right;
+}
+.vl-detail-service-copy strong {
+  color: var(--vl-navy);
+  font: 600 14px/1.45 "IBM Plex Sans Arabic", sans-serif;
+  overflow-wrap: anywhere;
+}
+.vl-detail-service-copy span {
+  color: #697587;
+  font: 400 10px/1.4 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-detail-service-copy b {
+  color: #a77d30;
+  font: 700 15px/1.4 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-detail-photo-wrap {
+  position: relative;
+  min-height: 118px;
+  overflow: hidden;
+  background: #f7edd9;
+}
+.vl-detail-photo-wrap > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 118px;
+  object-fit: cover;
+}
+.vl-detail-icon {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, .94);
+}
+.vl-detail-icon img { width: 22px; height: 22px; object-fit: contain; }
+.vl-detail-meta {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+}
+.vl-detail-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  direction: rtl;
+}
+.vl-detail-meta-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #e4dac8;
+  border-radius: 50%;
+  color: #8d6826;
+  background: #fbf5e8;
+}
+.vl-detail-meta-row > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  text-align: right;
+}
+.vl-detail-meta-row strong {
+  color: var(--vl-navy);
+  font: 600 12px/1.4 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-detail-meta-row > div > span {
+  color: #667386;
+  font: 400 11px/1.45 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-info-block {
+  margin-top: 9px;
+  padding: 11px 12px;
+  border: 1px solid var(--vl-line);
+  border-radius: 11px;
+  background: rgba(255, 253, 248, .92);
+}
+.vl-info-block h2 { margin: 0 0 6px; color: var(--vl-navy); font: 700 13px 'Noto Naskh Arabic', serif; }
+.vl-info-block p, .vl-info-block ul { margin: 0; color: #5e6b7e; font-size: 11px; line-height: 1.75; }
+.vl-info-block ul { padding-right: 16px; }
+.vl-info-block li + li { margin-top: 3px; }
+.vl-empty-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px dashed #d8c9a9;
+  border-radius: 11px;
+  color: #7d7056;
+  background: #fbf7ed;
+}
+.vl-empty-info svg { flex: none; color: #a58243; }
+.vl-empty-info p { margin: 0; font-size: 10px; line-height: 1.7; }
+.vl-prerequisite-lock,
+.vl-prerequisite-state {
+  margin-top: 11px;
+  padding: 12px;
+  border: 1px solid #e6cf9d;
+  border-radius: 11px;
+  color: #553d25;
+  background: #fbf5e8;
+}
+.vl-prerequisite-lock h2 {
+  margin: 0 0 5px;
+  color: #8e3c33;
+  font: 700 13px/1.5 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-prerequisite-lock p,
+.vl-prerequisite-state p {
+  margin: 0;
+  font: 400 11px/1.7 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-prerequisite-lock ul {
+  display: grid;
+  gap: 3px;
+  margin: 7px 0 0;
+  padding: 0 16px 0 0;
+  font: 500 10px/1.7 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-prerequisite-state {
+  color: #586779;
+  font: 400 11px/1.7 "IBM Plex Sans Arabic", sans-serif;
+}
+.vl-prerequisite-state.is-error {
+  border-color: #e4b2ab;
+  color: #7d3028;
+  background: #fff5f2;
+}
+.vl-prerequisite-state button {
+  margin-top: 8px;
+  border: 0;
+  padding: 0;
+  color: #25456f;
+  background: transparent;
+  font: 700 11px/1.6 "IBM Plex Sans Arabic", sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.vl-apply {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 11px;
+  border: 1px solid #d5b45f;
+  border-radius: 10px;
+  color: #102746;
+  background: linear-gradient(110deg, #f2d891, #d5ad58);
+  font: 700 11px 'IBM Plex Sans Arabic', sans-serif;
+  cursor: pointer;
+}
+@media (max-width: 375px) {
+  .vl-service-card { grid-template-columns: 70px minmax(0, 1fr); gap: 7px; }
+  .vl-photo-wrap { width: 70px; height: 66px; }
+  .vl-copy strong { font-size: 11px; }
+  .vl-card-fee { font-size: 13px; }
+}

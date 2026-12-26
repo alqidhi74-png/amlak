@@ -1,0 +1,313 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /tatwir/company:
+    get:
+      operationId: getCompany
+      responses:
+        "200":
+          description: Assigned company or no membership
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyContext" }
+  /tatwir/subscription:
+    get:
+      operationId: getSubscription
+      responses:
+        "200":
+          description: Company annual subscription and invoices
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubscriptionContext" }
+  /tatwir/subscription/simulate-payment:
+    post:
+      operationId: simulateSubscriptionPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriptionPaymentInput" }
+      responses:
+        "201":
+          description: Simulated annual payment and invoice; no money is collected
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubscriptionPaymentResult" }
+  /tatwir/services:
+    get:
+      operationId: listServices
+      responses:
+        "200":
+          description: Reference service catalogue
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/LicenseService" }
+  /tatwir/applications:
+    get:
+      operationId: listApplications
+      responses:
+        "200":
+          description: Company applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/LicenseRecord" }
+    post:
+      operationId: submitApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationInput" }
+      responses:
+        "201":
+          description: Received inside Tatwir, not government submission
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LicenseRecord" }
+        "409":
+          description: One or more preceding services has no submitted application
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string }
+  /tatwir/applications/{id}:
+    get:
+      operationId: getApplication
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Company application and consent receipt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LicenseRecord" }
+  /tatwir/applications/{id}/simulate-payment:
+    post:
+      operationId: simulateApplicationPayment
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationPaymentConfirmation" }
+      responses:
+        "200":
+          description: Internal simulated payment recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LicenseRecord" }
+  /tatwir/uploads:
+    post:
+      operationId: requestDocumentUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentInput" }
+      responses:
+        "201":
+          description: Private temporary upload
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadTicket" }
+  /tatwir/uploads/{id}/complete:
+    post:
+      operationId: completeDocumentUpload
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Server validated immutable document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+  /tatwir/documents/{id}:
+    get:
+      operationId: downloadDocument
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Private attachment download
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    CompanyContext:
+      type: object
+      required: [company]
+      properties:
+        company:
+          oneOf:
+            - { $ref: "#/components/schemas/Company" }
+            - { type: "null" }
+    Company:
+      type: object
+      required: [id, name, verified]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        verified: { type: boolean }
+    SubscriptionContext:
+      type: object
+      required: [subscription, invoices]
+      properties:
+        subscription:
+          oneOf:
+            - { $ref: "#/components/schemas/Subscription" }
+            - { type: "null" }
+        invoices:
+          type: array
+          items: { $ref: "#/components/schemas/SubscriptionInvoice" }
+    Subscription:
+      type: object
+      required: [id, plan, status, active, startsAt, expiresAt, renewalCount]
+      properties:
+        id: { type: string, format: uuid }
+        plan: { type: string, enum: [institution-annual] }
+        status: { type: string, enum: [active, expired] }
+        active: { type: boolean }
+        startsAt: { type: string, format: date-time, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        renewalCount: { type: integer, minimum: 0 }
+    SubscriptionInvoice:
+      type: object
+      required: [id, invoiceNumber, amountOmr, status, paymentMode, periodStart, periodEnd, issuedAt, paidAt, isRenewal]
+      properties:
+        id: { type: string, format: uuid }
+        invoiceNumber: { type: string }
+        amountOmr: { type: number, enum: [100] }
+        status: { type: string, enum: [simulated_paid] }
+        paymentMode: { type: string, enum: [simulation] }
+        periodStart: { type: string, format: date-time }
+        periodEnd: { type: string, format: date-time }
+        issuedAt: { type: string, format: date-time }
+        paidAt: { type: string, format: date-time }
+        isRenewal: { type: boolean }
+    SubscriptionPaymentInput:
+      type: object
+      required: [idempotencyKey]
+      properties:
+        idempotencyKey: { type: string, format: uuid }
+    SubscriptionPaymentResult:
+      type: object
+      required: [subscription, invoice]
+      properties:
+        subscription: { $ref: "#/components/schemas/Subscription" }
+        invoice: { $ref: "#/components/schemas/SubscriptionInvoice" }
+    LicenseService:
+      type: object
+      required: [id, title, kind, description, eligibility, requirements, terms, source, termsVersion, platformTerms, feeAmountBaisa]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        kind: { type: string }
+        description: { type: string }
+        eligibility: { type: string }
+        requirements: { type: array, items: { type: string } }
+        terms: { type: array, items: { type: string } }
+        platformTerms: { type: string }
+        source: { type: string }
+        termsVersion: { type: string }
+        feeAmountBaisa: { type: integer, minimum: 0 }
+        processingDuration: { type: string }
+        attachmentNote: { type: string }
+    DocumentInput:
+      type: object
+      required: [serviceId, requirement, name, size, contentType]
+      properties:
+        serviceId: { type: string }
+        requirement: { type: string }
+        name: { type: string, minLength: 1, maxLength: 180 }
+        size: { type: integer, minimum: 1, maximum: 10485760 }
+        contentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+    UploadTicket:
+      type: object
+      required: [id, uploadURL]
+      properties:
+        id: { type: string }
+        uploadURL: { type: string }
+    Document:
+      type: object
+      required: [id, requirement, name, size, contentType]
+      properties:
+        id: { type: string }
+        requirement: { type: string }
+        name: { type: string }
+        size: { type: integer }
+        contentType: { type: string }
+    ApplicationInput:
+      type: object
+      required: [serviceId, project, documentIds, accepted, simulationAccepted, termsVersion, idempotencyKey]
+      properties:
+        serviceId: { type: string }
+        project: { type: string, minLength: 2, maxLength: 200 }
+        documentIds: { type: array, minItems: 0, maxItems: 20, items: { type: string, format: uuid } }
+        accepted: { type: boolean }
+        simulationAccepted: { type: boolean }
+        termsVersion: { type: string }
+        idempotencyKey: { type: string, format: uuid }
+    ApplicationPaymentConfirmation:
+      type: object
+      required: [accepted]
+      properties:
+        accepted: { type: boolean }
+    LicenseRecord:
+      type: object
+      required: [id, reference, serviceId, title, project, status, submittedAt, acceptedAt, termsVersion, termsSnapshot, feeAmountBaisa, paymentStatus, paymentMode, paymentRecordedAt, documents]
+      properties:
+        id: { type: string }
+        reference: { type: string }
+        serviceId: { type: string }
+        title: { type: string }
+        project: { type: string }
+        status: { type: string }
+        submittedAt: { type: string }
+        acceptedAt: { type: string }
+        termsVersion: { type: string }
+        termsSnapshot: { type: string }
+        feeAmountBaisa: { type: integer, minimum: 0 }
+        paymentStatus: { type: string, enum: [unknown, pending, not_required, simulated] }
+        paymentMode: { type: string, enum: [unknown, none, simulation] }
+        paymentRecordedAt: { type: ["string", "null"], format: date-time }
+        documents: { type: array, items: { $ref: "#/components/schemas/Document" } }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
