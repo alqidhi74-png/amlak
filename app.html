@@ -1922,9 +1922,7 @@ function sdDetailHTML(row,privateView){
   return `<article class="sd-row sd-detail"><div class="sd-title"><b>${esc(row.OWNER_ASSOCIATION_NAME_AR||'—')}</b>${sdBadge(row)}</div>
     <dl class="sd-fields">
       ${sdField('اسم الجمعية',row.OWNER_ASSOCIATION_NAME_AR,true)}
-      ${sdField('اسم مدير الجمعية',privateView?row.MANAGER_NAME:'محمي',true)}
-      ${sdField('الرقم المدني للمدير',privateView?row.MANAGER_CIVIL_ID:'محمي',true,privateView)}
-      ${sdField('رقم الرسم المساحي (الكروكي)',privateView?row.KROOKI_NUMBER:'محمي',true,privateView)}
+      ${privateView?sdField('اسم مدير الجمعية',row.MANAGER_NAME,true)+sdField('الرقم المدني للمدير',row.MANAGER_CIVIL_ID,true,true)+sdField('رقم الرسم المساحي (الكروكي)',row.KROOKI_NUMBER,true,true):''}
       ${sdDateFields(row)}
     </dl></article>`;
 }
