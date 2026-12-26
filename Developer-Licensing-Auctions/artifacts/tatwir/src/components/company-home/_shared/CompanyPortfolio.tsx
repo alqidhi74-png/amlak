@@ -8,8 +8,8 @@ import {
 } from "./company-portfolio-data";
 
 const projectPhotos: Record<string, string> = {
-  "project-oasis": "/images/tatwir-oman-project.jpg",
-  "project-waterfront": "/images/tatwir-business-district.jpg",
+  "project-oasis": "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-oman-project.jpg",
+  "project-waterfront": "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public/images/tatwir-business-district.jpg",
 };
 const daysLabel = (days: number) => days === 1 ? "يوم واحد" : days === 2 ? "يومان" : `${new Intl.NumberFormat("ar-OM").format(days)} يومًا`;
 const expiryLabel = (expiresAt: string) => {
