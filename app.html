@@ -279,6 +279,9 @@ button{font-family:inherit;cursor:pointer}
 .abld b{font-size:13.5px}.asset.crs{align-items:flex-start}.asset.crs>div{flex:1}
 .nbtns{display:flex;gap:8px;margin-top:8px}.nbtns .btn{height:40px;font-size:13px;padding:0 8px;white-space:nowrap}
 .ntf .nbtns{flex-direction:column}.ntf .nbtns .btn{font-size:14px}
+.oa-inline-confirm{display:flex;flex-direction:column;gap:8px;background:#f6f3eb;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;width:100%}
+.oa-inline-confirm p{font-size:12px;color:var(--ink);line-height:1.65;margin:0}
+.oa-inline-confirm .btn{height:auto;min-height:40px;font-size:13px;white-space:normal;padding:7px 9px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--tint);color:var(--b2);font-weight:700;font-size:13px;border-radius:12px;padding:6px 12px;align-self:flex-start;border:1px solid var(--line)}
 .field{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:500}
 .field input[type=text]{flex:1;border:0;outline:0;font:inherit;color:var(--ink);background:none;min-width:0}
@@ -1257,6 +1260,11 @@ function renewalActionHTML(cardNo){
   if(!A||!r||r.revoked)return '';
   if(renewalDeclined(A))return '<div class="note" style="margin-top:8px">تم إشعار الوزارة بعدم رغبتك في التجديد.</div>';
   if(!['soon','expired'].includes(cardState(r).st))return '';
+  if(S.pendingRenewalDecline===cardNo)return `<div class="oa-inline-confirm" role="group" aria-label="تأكيد عدم التجديد">
+    <p>هل تؤكد عدم رغبتك في الاستمرار؟ سيتم إشعار موظف الوزارة.</p>
+    <button class="btn" data-renew-decline-confirm="${esc(cardNo)}">تأكيد عدم التجديد</button>
+    <button class="btn ghost" data-renew-decline-cancel>إلغاء</button>
+  </div>`;
   return `<div class="nbtns" style="flex-direction:column"><button class="btn" data-renew-now="${esc(cardNo)}">${icon('card')}تجديد البطاقة</button><button class="btn ghost" data-renew-decline="${esc(cardNo)}">لا أرغب في الاستمرار كمدير</button></div>`;
 }
 function notifyMinistryRenewal(A,expired=false){
@@ -1587,7 +1595,14 @@ function handoverActions(n){
   const A=activeHandover(v);
   if(v.handover.previousManager===meCiv()){
     if(v.handover.approvedAt)return '<div class="note" style="margin-top:8px">تمت موافقتك على تسليم الإدارة.</div>';
-    if(A&&!pendingChangeRequest(v))return `<button class="btn" data-handover-approve="${v.id}">${icon('ok')}الموافقة على تغيير المدير</button>`;
+    if(A&&!pendingChangeRequest(v)){
+      if(S.pendingHandoverConfirm===v.id)return `<div class="oa-inline-confirm" role="group" aria-label="تأكيد الموافقة">
+        <p>هل توافق على تسليم الإدارة للمرشح الفائز؟ سيتولى المرشح استكمال الطلب والرسوم.</p>
+        <button class="btn" data-handover-confirm="${v.id}">${icon('ok')}تأكيد الموافقة</button>
+        <button class="btn ghost" data-handover-cancel>إلغاء</button>
+      </div>`;
+      return `<button class="btn" data-handover-approve="${v.id}">${icon('ok')}الموافقة على تغيير المدير</button>`;
+    }
   }
   if(v.cand.uid===meCiv()&&A){
     if(pendingChangeRequest(v))return '<div class="note" style="margin-top:8px">تم تقديم طلب تغيير المدير. تابع الطلبات.</div>';
@@ -2010,6 +2025,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&S.root==='main'&&(isStaff
 /* ================= navigation ================= */
 function go(screen){S.stack.push(screen);render();$('#view').scrollTop=0}
 function back(){
+  S.pendingHandoverConfirm=null;S.pendingRenewalDecline=null;
   if(S.stack.length){const p=S.stack.pop();                   // 1) pop the pushed screen
     if(!S.stack.length&&S.tab==='home'){ if(p.s==='oa'||(p.s==='staffDashboard'&&!S.user)){S.root='landing';return render()} S.stack=[{s:'oa'}] }   // home tab always shows the owners-association services page; back from it → services selection
     return render()}
@@ -2891,7 +2907,7 @@ function oaLoginFirst(){clearInterval(S.thiqaTimer);S.modal=null;S.core='oa';S.r
 function showErr(msg){const e=$('#err');if(e){e.textContent=msg;e.style.display='block'}}
 /* stage 3 of the login: the session (identity + capacity) is set; authorization is then decided per association (authz) */
 function completeLogin(user,msg='تم تسجيل الدخول بنجاح'){
-  clearInterval(S.thiqaTimer);
+  S.pendingHandoverConfirm=null;S.pendingRenewalDecline=null;clearInterval(S.thiqaTimer);
   user=normalizeSession(user)||user;
   S.user=user;S.modal=null;S.root='main';S.tab='home';
   if(user.actingAs==='ministry'){S.core='oa';S.stack=[{s:'oa'},{s:'ministry'}]}   // ministry staff → the ministry portal
@@ -2961,7 +2977,9 @@ document.addEventListener('click',e=>{
     S.root=S.verifyFrom||'landing'; S.verifyFrom=null; return render();
   }
   if(d.simExp) return simulateExpiry(d.simExp);
-  if(d.renewDecline!==undefined){if(!confirm('هل تؤكد عدم رغبتك في الاستمرار كمدير؟ سيتم إشعار موظف الوزارة.'))return;return declineRenewal(d.renewDecline)}
+  if(d.renewDecline!==undefined){if(!expiryAssociation(d.renewDecline))return;S.pendingRenewalDecline=d.renewDecline;S.noAnim=true;return render()}
+  if(d.renewDeclineCancel!==undefined){S.pendingRenewalDecline=null;S.noAnim=true;return render()}
+  if(d.renewDeclineConfirm!==undefined){if(S.pendingRenewalDecline!==d.renewDeclineConfirm)return;S.pendingRenewalDecline=null;return declineRenewal(d.renewDeclineConfirm)}
   if(d.renewNow!==undefined){
     if(d.renewNow){const A=expiryAssociation(d.renewNow);if(!A||renewalDeclined(A))return toast('لا يمكن تجديد هذه البطاقة');S.renewBuilding=A.building;S.units=bld(A.building).units.length}
     else {S.renewBuilding=(S.mgr&&S.mgr.b)||(S.assoc.find(a=>a.manager.civil===meCiv())||{}).building||null;if(S.renewBuilding){const A=assocOf(S.renewBuilding);if(renewalDeclined(A))return toast('سُجّل قرار عدم التجديد');S.units=bld(S.renewBuilding).units.length}}
@@ -2999,7 +3017,7 @@ document.addEventListener('click',e=>{
   if(d.sdFilter!==undefined){if(!isStaff()||S.stack[S.stack.length-1]?.s!=='staffDashboard')return; if(['all','valid','expired'].includes(d.sdFilter)){S.staffDashFilter=d.sdFilter;S.noAnim=true;render()}return}
   if(d.ministry!==undefined){if(!isStaff())return toast('بوابة الوزارة متاحة بصفة «موظف وزارة» فقط');return go({s:'ministry'})}
   if(d.toLogin!==undefined){S.modal=null;S.root='login';return render()}
-  if(d.logout!==undefined){clearStaffRegistry();try{sessionStorage.removeItem('amlak_session')}catch(e){}
+  if(d.logout!==undefined){S.pendingHandoverConfirm=null;S.pendingRenewalDecline=null;clearStaffRegistry();try{sessionStorage.removeItem('amlak_session')}catch(e){}
     closeMemberSessions();S.user=null;S.root='landing';S.stack=[];S.tab='home';return render()}
   if(d.close!==undefined){clearInterval(S.thiqaTimer);return closeModal()}
 
@@ -3114,7 +3132,9 @@ document.addEventListener('click',e=>{
   if(d.csAdd!==undefined){S.cform.services.push({name:'',fee:''});S.noAnim=true;return render()}
   if(d.csDel){S.cform.services.splice(+d.csDel,1);S.noAnim=true;return render()}
   if(d.nomSubmit!==undefined) return submitNomination();
-  if(d.handoverApprove!==undefined){if(!confirm('هل توافق على تسليم الإدارة للمرشح الفائز؟ سيتولى المرشح استكمال الطلب والرسوم.'))return;return approveHandover(d.handoverApprove)}
+  if(d.handoverApprove!==undefined){const v=S.votes.find(x=>x.id===d.handoverApprove);if(!activeHandover(v)||v.handover.previousManager!==meCiv()||v.handover.approvedAt)return;S.pendingHandoverConfirm=v.id;S.noAnim=true;return render()}
+  if(d.handoverCancel!==undefined){S.pendingHandoverConfirm=null;S.noAnim=true;return render()}
+  if(d.handoverConfirm!==undefined){if(S.pendingHandoverConfirm!==d.handoverConfirm)return;S.pendingHandoverConfirm=null;return approveHandover(d.handoverConfirm)}
   if(d.chgApply||d.nomApply){ if(!S.user) return oaLoginFirst();
     const v=S.votes.find(x=>x.id===(d.chgApply||d.nomApply)), A=v&&assocOf(v.b);
     if(!eligibleHandover(v))return toast('استكمال الطلب متاح للمرشح الفائز بعد موافقة المدير الحالي');
