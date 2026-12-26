@@ -20,6 +20,7 @@ async function readResponse(response: Response) {
 }
 
 export async function fetchAuthSession(): Promise<AuthSession> {
+  if (basePath === "/Developer-Licensing-Auctions/artifacts/tatwir/dist/public") return { user: null };
   const response = await fetch(`${basePath}/api/auth/session`, { credentials: "same-origin" });
   if (response.status === 401) return { user: null };
   return readResponse(response);
@@ -31,6 +32,7 @@ export function useAuthSession() {
     queryFn: fetchAuthSession,
     staleTime: 60_000,
     retry: false,
+    retryOnMount: false,
   });
 }
 
