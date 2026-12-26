@@ -1,0 +1,170 @@
+/* Amlak unified service theme — same visual tokens as app.html and amlak-html/brand.css.
+   Loaded after the existing Tatwir styles; presentation only. */
+#root {
+  --amlak-page: #F5F1E8;
+  --amlak-outside: #F8F5EF;
+  --amlak-ink: #132A46;
+  --amlak-muted: #526173;
+  --amlak-line: #EAE2D3;
+  --amlak-accent: #B9934C;
+  --amlak-navy: linear-gradient(150deg,#1D4470,#0D2540);
+  --amlak-gold: linear-gradient(150deg,#DDB257,#B8862F);
+  --amlak-sage: linear-gradient(150deg,#A3AF9B,#76846F);
+  --amlak-tile-shadow: 0 12px 22px -14px rgba(13,37,64,.7);
+  --amlak-card-shadow: 0 10px 20px -16px rgba(13,37,64,.45);
+  font-family: "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+html body:has(#root) { background:#F8F5EF; }
+#root .tw-stage { padding:16px; background:var(--amlak-outside); }
+#root .tatwir-phone-shell {
+  width:min(380px,100%); height:min(780px,calc(100dvh - 32px)); padding:0;
+  border:9px solid #101828; border-radius:44px; background:#101828;
+  box-shadow:0 18px 40px rgba(13,37,64,.3);
+}
+#root .tatwir-phone-viewport { border-radius:35px; background:var(--amlak-page); }
+#root .tatwir-phone-speaker { display:none; }
+#root .tatwir-phone-viewport, #root .tatwir-phone-viewport * { scrollbar-width:none; }
+#root .tatwir-phone-viewport *::-webkit-scrollbar { width:0; height:0; display:none; }
+@media(max-width:500px) {
+  #root .tw-stage { padding:0; }
+  #root .tatwir-phone-shell { width:100%; height:100dvh; border:0; border-radius:0; box-shadow:none; }
+  #root .tatwir-phone-viewport { border-radius:0; }
+}
+#root :is(.ls-screen,.th-screen,.welcome-screen) {
+  --navy:#0D2540; --navy2:#1D4470; --gold:#C99A38; --gold2:#F0D488;
+  --ink:var(--amlak-ink); --ivory:var(--amlak-page);
+  --welcome-ivory:var(--amlak-page); --welcome-ivory-card:#fff;
+  background:var(--amlak-page); color:var(--amlak-ink);
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+#root :is(.ls-main,.th-scroll,.th-project-detail-scroll) { background:var(--amlak-page); }
+#root :is(.ls-main,.th-scroll) { padding-inline:18px; }
+#root :is(.ls-screen,.welcome-screen) :is(h1,h2,h3,h4,h5,h6,button,input,select,textarea) {
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif !important;
+}
+#root :is(.ls-screen,.welcome-screen) :is(h1,h2,h3,h4,h5,h6,strong,b) { font-weight:700 !important; }
+#root .ls-status { display:none; }
+#root :is(.ls-header,.th-topbar,.th-project-detail-header) { background:var(--amlak-navy); border:0; box-shadow:none; }
+#root .ls-header { height:128px; padding:14px 16px 0; }
+#root .ls-header-photo { opacity:1; object-position:center 48%; }
+#root .ls-header-scrim {
+  background:linear-gradient(180deg,rgba(19,42,70,.94) 0,rgba(19,42,70,.77) 48px,rgba(19,42,70,.15) 80px),
+             linear-gradient(180deg,transparent 35%,rgba(245,241,232,.76) 78%,#F5F1E8 100%);
+}
+#root .ls-header:after, #root .ls-ribbon { display:none; }
+#root .ls-headrow { height:48px; }
+#root .ls-screen--compact-application .ls-header { height:88px; padding-top:8px; }
+#root .ls-screen--compact-application .ls-header-scrim { background:linear-gradient(180deg,rgba(19,42,70,.94),rgba(19,42,70,.77) 46px,#F5F1E8); }
+#root .th-topbar { height:70px; padding:8px 16px 10px; }
+#root .th-topbar-row { height:52px; }
+#root :is(.ls-header-back,.th-top-back) { width:40px; height:40px; border-radius:12px; color:white; background:transparent; box-shadow:none; }
+#root :is(.ls-header-back,.th-top-back) svg { width:22px; height:22px; }
+#root .th-project-detail-header>button { border:0; border-radius:12px; color:white; background:transparent; }
+#root .th-bottom-nav { background:#132A46; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); min-height:72px; box-shadow:none; }
+#root .th-bottom-nav :is(button,a) { min-height:48px; border-radius:16px; font:600 11px/1.4 "IBM Plex Sans Arabic",sans-serif; color:#fff; }
+#root .th-bottom-nav :is(button,a) svg { width:22px; height:22px; }
+#root .th-bottom-nav :is(button,a).active { color:#F0D488; background:rgba(185,147,76,.16); }
+
+/* Home: same tiles, icons, project cards and section-heading treatment as the other services. */
+#root .th-scroll { padding-top:16px; }
+#root .th-section-head { margin-bottom:10px; }
+#root .th-screen .th-section-head h2, #root .ls-section-head h2 {
+  display:flex; align-items:center; gap:8px; font:700 17px/1.5 "IBM Plex Sans Arabic",sans-serif !important;
+  color:var(--amlak-ink);
+}
+#root :is(.th-section-head,.ls-section-head) h2::before {
+  content:""; display:block; width:5px; height:19px; border-radius:3px; background:var(--amlak-accent); flex:none;
+}
+#root .th-service-grid { gap:12px; }
+#root .th-screen .th-service-card {
+  position:relative; isolation:isolate; overflow:hidden; height:auto; min-height:106px;
+  padding:12px 13px; border:0; border-radius:22px; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:9px;
+  color:white; box-shadow:var(--amlak-tile-shadow);
+}
+#root .th-screen .th-service-card::after {
+  content:""; position:absolute; z-index:-1; inset-inline-end:-18px; bottom:-26px; width:96px; height:96px;
+  border:14px solid rgba(255,255,255,.12); border-radius:50%; pointer-events:none;
+}
+#root .th-screen .th-service-card--navy { background:var(--amlak-navy); }
+#root .th-screen .th-service-card--gold { background:var(--amlak-gold); color:#132A46; }
+#root .th-screen .th-service-card--sage { background:var(--amlak-sage); color:#132A46; }
+#root .th-screen .th-service-card .th-service-icon {
+  width:38px; height:38px; border-radius:13px; background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.25); color:inherit; box-shadow:none; flex:none;
+}
+#root .th-screen .th-service-card .th-service-icon svg { width:21px; height:21px; stroke-width:1.9; }
+#root .th-screen .th-service-card * { font-family:"IBM Plex Sans Arabic",sans-serif !important; }
+#root .th-screen .th-service-card .th-service-copy { flex:0; width:100%; min-width:0; gap:4px; }
+#root .th-screen .th-service-card .th-service-copy strong { font-size:14px !important; font-weight:700 !important; line-height:1.45; color:inherit; padding-inline-end:24px; }
+#root .th-screen .th-service-card .th-service-arrow { position:absolute; inset-inline-end:12px; bottom:12px; width:22px; height:22px; border:0; color:inherit; opacity:1; background:rgba(255,255,255,.22); }
+#root .th-screen .th-service-card:disabled {
+  filter:none !important; opacity:1 !important; background:#E8E2D7; color:#526173; box-shadow:none;
+  border:1px solid #D9D0BE; cursor:not-allowed;
+}
+#root .th-screen .th-service-card:disabled::after { display:none; }
+#root .th-screen .th-service-card:disabled .th-service-icon { color:#526173; background:#F5F1E8; border-color:#D9D0BE; }
+#root .th-screen .th-service-card:disabled .th-service-copy strong { color:#526173; padding-inline-end:0; }
+#root .th-screen .th-service-card:disabled .th-service-copy>span { font-size:11px; color:#526173 !important; }
+#root .th-screen .th-service-card:not(:disabled):hover { transform:translateY(-2px); filter:brightness(1.04); }
+#root .th-project-card { border:0; border-radius:22px; background:var(--amlak-navy); box-shadow:var(--amlak-tile-shadow); }
+#root .th-project-media { border-radius:22px; overflow:hidden; }
+#root .th-project-overlay strong { font:700 15px/1.5 "IBM Plex Sans Arabic",sans-serif !important; }
+#root .th-project-overlay span { font-size:11px; }
+
+/* White cards on the ivory canvas: licenses, applications, projects, account and registration. */
+#root .ls-screen :is(.ls-card,.ls-service,.ls-request,.ls-muted-card,.vl-service-card,.vl-detail-service-card,.vl-info-block,
+  .th-category-item,.th-contact-card,.th-project-info-card,.th-project-location-card,.th-project-unit-card,
+  .reg-form-card,.reg-details-card,.reg-summary-card,.reg-invoice-card,.reg-plan-card,.reg-account-choice,.reg-size-card,
+  .pm-project-card,.pm-form-panel,.am-asset-card,.am-form-panel,.ae-identity,.ae-settings-list,.ae-detail-panel,
+  .ae-asset-row,.ae-invoice-row,.ae-support-panel,.req-card,.att-panel,.sub-service-card,.sub-detail-card) {
+  border-color:var(--amlak-line); border-radius:20px; box-shadow:var(--amlak-card-shadow);
+}
+#root .ls-screen :is(.ls-card,.ls-service,.ls-request,.ls-muted-card,.vl-service-card,.vl-detail-service-card,.vl-info-block,
+  .th-category-item,.th-contact-card,.th-project-info-card,.th-project-location-card,.th-project-unit-card,
+  .reg-form-card,.reg-details-card,.reg-summary-card,.reg-invoice-card,.pm-project-card,.pm-form-panel,
+  .am-asset-card,.am-form-panel,.ae-settings-list,.ae-detail-panel,.ae-subscription-summary,.ae-asset-row,.ae-invoice-row,.ae-support-panel,.req-card,.att-panel) { background:#fff; }
+#root .ls-screen :is(.ls-hero) { background:var(--amlak-navy); border-radius:22px; box-shadow:var(--amlak-tile-shadow); }
+#root :is(.vl-copy strong,.ls-service h3,.th-category-item strong,.req-card-titles strong) { font:700 14px/1.5 "IBM Plex Sans Arabic",sans-serif !important; }
+#root .vl-card-fee { color:#8A6A2E; font-size:13px; }
+#root .vl-service-card :is(.vl-icon-wrap,.vl-icon-badge) { border-radius:14px; }
+#root :is(.vl-filters,.ls-service-filters,.req-filters) { gap:6px; }
+#root :is(.vl-filters button,.ls-service-filters button,.req-filter-pill) { border-radius:999px; min-height:36px; font-size:12px; }
+#root :is(.vl-filters button.active,.ls-service-filters button.active,.req-filter-pill.active,.req-filter-pill[aria-pressed=true]) { background:var(--amlak-navy); color:white; border-color:transparent; }
+
+/* Actions and form controls share the brokerage/owners association shape and colour. */
+#root .ls-screen :is(.ls-primary,.vl-apply,.pm-primary,.pm-start-button,.am-primary,.ae-action-button,.tw-company-login-submit,.inv-primary):not(:disabled) {
+  border:1px solid transparent; border-radius:22px; background:var(--amlak-navy); color:#fff;
+  box-shadow:var(--amlak-tile-shadow); min-height:48px; font-size:14px; font-weight:700;
+}
+#root .ls-screen :is(.ls-primary,.vl-apply,.pm-primary,.pm-start-button,.am-primary,.ae-action-button,.tw-company-login-submit,.inv-primary):disabled {
+  border-radius:22px; background:#E8E2D7; color:#526173; border-color:#D9D0BE; box-shadow:none; cursor:not-allowed; opacity:1;
+}
+#root .ls-screen :is(.th-secondary-btn,.pm-secondary,.am-secondary,.ae-secondary-action,.inv-secondary) {
+  border-radius:22px; background:#fff; color:var(--amlak-ink); border-color:#E3D7BF; min-height:44px;
+}
+#root .ls-screen :is(.ls-input,.tw-company-login-input,.th-contact-input,.pm-field input,.pm-field select,.pm-field textarea,.am-field input,.am-field select,.am-field textarea,.project-data-field input,.project-data-field select,.project-data-field textarea,.att-project-input) {
+  border-radius:14px; border-color:var(--amlak-line); background-color:#fff; color:var(--amlak-ink);
+}
+#root .ls-screen :is(.ls-input,.tw-company-login-input,.th-contact-input,.pm-field input,.pm-field select,.pm-field textarea,.am-field input,.am-field select,.am-field textarea):focus {
+  border-color:var(--amlak-accent); box-shadow:0 0 0 3px rgba(185,147,76,.15);
+}
+#root .ls-screen input[type=checkbox], #root .ls-screen input[type=radio] { accent-color:#B9934C; }
+#root .ls-screen :is(.th-sheet,.reg-modal,.ae-signout-dialog) { border-radius:22px 22px 0 0; background:var(--amlak-page); }
+
+/* Keep the approved welcome layout, with the same typography and button identity. */
+#root .welcome-screen { --welcome-navy:#0D2540; --welcome-gold:#C99A38; --welcome-ivory:#F5F1E8; }
+#root .welcome-choice { border-radius:16px; min-height:58px; border-color:#EAE2D3; box-shadow:var(--amlak-card-shadow); }
+#root .welcome-choice-primary { background:var(--amlak-navy); border-color:transparent; color:white; box-shadow:var(--amlak-tile-shadow); }
+#root .welcome-choice-ivory { background:#fff; }
+#root .welcome-choice-icon { border-radius:13px; }
+#root .welcome-choice-copy strong { font-size:14px; }
+#root .welcome-choice-copy small { font-size:11px; }
+@media(max-height:700px) { #root .welcome-choice { min-height:52px; } #root .ls-header { height:104px; } #root .ls-screen--compact-application .ls-header { height:78px; } }
+@media(max-width:340px) { #root .th-service-grid { gap:8px; } #root .th-screen .th-service-card { padding:10px; min-height:100px; } #root .th-screen .th-service-card .th-service-copy strong { font-size:13px !important; } }
+
+/* Preserve the meaning of chosen states instead of replacing them with generic white cards. */
+#root .ls-screen :is(.reg-plan-card.is-selected,.reg-account-choice.is-selected,.reg-size-card.is-selected,.reg-payment-method.is-active) {
+  border-color:#B9934C; background:#FBF6EC; box-shadow:0 0 0 2px rgba(185,147,76,.15);
+}
+#root .ls-screen .ae-settings-list { background:#fff; border-radius:20px; }
+#root .ls-screen .ae-setting-link { border-radius:0; box-shadow:none; }
