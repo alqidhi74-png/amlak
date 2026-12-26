@@ -700,9 +700,9 @@ button{font-family:inherit;cursor:pointer}
 .staff-dash-link{width:100%;display:flex;align-items:center;gap:10px;text-align:start;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:15px;padding:12px;margin:10px 0 14px}
 .staff-dash-link>span:first-child .ic{width:21px;height:21px;color:#1b446b}
 .staff-dash-link b,.staff-dash-link small{display:block}.staff-dash-link b{font-size:14px}.staff-dash-link small{font-size:11px;color:var(--mut);margin-top:2px}
-.staff-dash .sd-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}.staff-dash .sd-stat:first-child{grid-column:1/-1}
-.staff-dash .sd-stat{min-width:0;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);text-align:start;padding:10px 12px}
-.staff-dash .sd-stat.on{border-color:#0d2540;background:#0d2540;color:white}.staff-dash .sd-stat b{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums}.staff-dash .sd-stat small{font-size:12px}
+.staff-dash .sd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.staff-dash .sd-stat{min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-align:center;padding:10px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.staff-dash .sd-stat.on{border-color:#0d2540;background:#0d2540;color:white}.staff-dash .sd-stat b{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums}.staff-dash .sd-stat small{font-size:11px;line-height:1.35;white-space:normal}
 .staff-dash .sd-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;background:white;padding:10px;margin-bottom:12px;color:var(--mut)}
 .staff-dash .sd-search input{min-width:0;width:100%;border:0;outline:0;font:inherit;font-size:13px;color:var(--ink);background:transparent}
 .staff-dash .sd-search:focus-within{border-color:#395d7d}.staff-dash .sd-list-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 9px;font-size:13px;font-weight:600}
@@ -1869,7 +1869,15 @@ async function warmStaffRegistry(){
   }
 }
 const sdDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('/'):'—';
+/* Explicit prototype-only status override: the worksheet stored the end date
+   of these fifteen rows as numeric Excel serials. Dates remain unchanged.
+   This is not an official or date-derived determination of expiry. */
+const SD_DISPLAY_EXPIRED_INDEXES=[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19];
+const sdRowKey=r=>JSON.stringify([r.OWNER_ASSOCIATION_NAME_AR,r.MANAGER_REGISTRATION_START_DATE,r.MANAGER_REGISTRATION_END_DATE]);
+const SD_DISPLAY_EXPIRED=new Set(SD_DISPLAY_EXPIRED_INDEXES.map(i=>PUBLIC_ASSOCIATION_REGISTRY[i]).filter(Boolean).map(sdRowKey));
+const sdDemoExpired=row=>SD_DISPLAY_EXPIRED.has(sdRowKey(row));
 const sdStatus=row=>{
+  if(sdDemoExpired(row))return 'expired';
   const v=row.MANAGER_REGISTRATION_END_DATE;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return 'unknown';
   const d=new Date(v+'T00:00:00'),now=new Date();
@@ -1883,7 +1891,7 @@ const sdNorm=v=>String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.index
 function sdCards(rows,privateView){
   return rows.map(row=>{
     const state=sdStatus(row), field=(label,value,wide=false,ltr=false)=>`<div${wide?' class="wide"':''}><dt>${label}</dt><dd${ltr?' dir="ltr"':''}>${esc(value||'—')}</dd></div>`;
-    return `<article class="sd-row"><div class="sd-title"><b>${esc(row.OWNER_ASSOCIATION_NAME_AR||'—')}</b><span class="sd-state ${state}">${sdStatusLabel[state]}</span></div><dl class="sd-fields">
+    return `<article class="sd-row"><div class="sd-title"><b>${esc(row.OWNER_ASSOCIATION_NAME_AR||'—')}</b><span class="sd-state ${state}">${sdDemoExpired(row)?'منتهية (عرض)':sdStatusLabel[state]}</span></div><dl class="sd-fields">
       ${privateView?field('رقم الرسم المساحي',row.KROOKI_NUMBER,true,true)+field('اسم مدير الجمعية',row.MANAGER_NAME,true)+field('الرقم المدني للمدير',row.MANAGER_CIVIL_ID,true,true):''}
       ${field('بداية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_START_DATE),false,true)}
       ${field('نهاية تسجيل المدير',sdDate(row.MANAGER_REGISTRATION_END_DATE),false,true)}
@@ -2064,12 +2072,11 @@ const screens = {
     const privateView=canReadStaffRegistry();
     const rows=staffAssociationRows(), filter=['all','valid','expired'].includes(S.staffDashFilter)?S.staffDashFilter:'all', q=S.staffDashQuery||'';
     const stats=[['all','إجمالي الجمعيات',rows.length],['valid','سارية المفعول',rows.filter(r=>sdStatus(r)==='valid').length],
-      ['expired','منتهية',rows.filter(r=>sdStatus(r)==='expired').length]];
+      ['expired','منتهية (عرض)',rows.filter(r=>sdStatus(r)==='expired').length]];
     const matched=rows.filter(r=>(filter==='all'||sdStatus(r)===filter)&&(!sdNorm(q)||Object.values(r).concat(sdDate(r.MANAGER_REGISTRATION_START_DATE),sdDate(r.MANAGER_REGISTRATION_END_DATE)).some(v=>sdNorm(v).includes(sdNorm(q)))));
     return {head:BAR('لوحة بيانات الجمعيات',undefined,HEAD_ACTS()), nonav:true, cls:'staff-dash', html:`
       <div class="sd-stats">${stats.map(([id,label,count])=>`<button class="sd-stat ${filter===id?'on':''}" data-sd-filter="${id}" aria-pressed="${filter===id}"><b>${count}</b><small>${label}</small></button>`).join('')}</div>
-      <div class="sd-source sd-source-line"><span>سجل الجمعيات المستخرج من Excel</span>${privateView?`<button class="lnk2" data-sd-lock>${icon('lock','width:14px;height:14px')}قفل السجل الخاص</button>`:''}</div>
-      ${privateView?'':`<div class="note" style="margin-bottom:12px">${staffRegistryBusy?'جارٍ جلب السجل الخاص…':'بيانات عامة فعلية؛ الحقول الشخصية وبيانات الرسم المساحي غير معروضة في النسخة العامة.'}</div>`}
+      ${privateView?`<div class="sd-source"><button class="lnk2" data-sd-lock>${icon('lock','width:14px;height:14px')}قفل السجل الخاص</button></div>`:staffRegistryBusy?'<div class="note" role="status">جارٍ جلب السجل الخاص…</div>':''}
       <label class="sd-search">${icon('search')}<input id="staffdashq" type="search" aria-label="بحث في سجل الجمعيات" placeholder="${privateView?'الجمعية، الرسم المساحي، المدير أو الرقم المدني':'ابحث باسم الجمعية أو التاريخ'}" value="${esc(q)}" autocomplete="off"></label>
       <div class="sd-list-head"><span>سجل جمعيات الملاك</span><small>${matched.length} من ${rows.length}</small></div>
       ${sdCards(matched,privateView)}`};
