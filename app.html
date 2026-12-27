@@ -1978,8 +1978,9 @@ const BAR = (title,act,right='')=>`<div class="lg-hero in sm"><img src="assets/o
 /* section colour = colour of its tile on the manager dashboard */
 const THEME={fin:'navy',finAll:'navy',collect:'gold',mgrUnits:'sage',unit:'sage',maintList:'sand',maintDetail:'sand',maintNew:'sand',votes:'navy',voteNew:'navy',voteRes:'navy',mcard:'gold'};
 const IDC=(ic,t,sub,chips=[])=>`<div class="idc"><div class="tp"><span class="i">${icon(ic)}</span><div><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div></div>${chips.length?`<div class="chips">${chips.join('')}</div>`:''}</div>`;
-/* header actions for every role: switch capacity (simple icon) next to the notifications bell */
-const SWITCH_BTN=()=>S.user?`<button class="swbtn" data-switch aria-label="تبديل الصفة" title="تبديل الصفة">${icon('swap')}</button>`:'';
+/* Ministry staff enter directly in their fixed capacity; other users may switch. */
+const canSwitchCapacity=()=>!!S.user&&!MINISTRY_STAFF.includes(actorCiv());
+const SWITCH_BTN=()=>canSwitchCapacity()?`<button class="swbtn" data-switch aria-label="تبديل الصفة" title="تبديل الصفة">${icon('swap')}</button>`:'';
 const HEAD_ACTS=()=>S.user?`<div class="hacts">${SWITCH_BTN()}${BELL()}</div>`:'';
 const OA_HERO=(title,sub,right)=>`<div class="lg-hero in"><img src="assets/oa-circle-1.jpg" alt=""><div class="top">${LOGO}${right||(S.user?BELL():'')}</div>${BACK()}
   <div class="lg-tx"><h1>${title}</h1>${sub?`<p>${sub}</p>`:S.user?`<p>مرحباً ${esc(S.user.name||personName(S.user.id)||'بك')}</p>`:''}</div>${LG_WAVE}</div>`;
@@ -1989,7 +1990,7 @@ const CAP_T={individual:'فرد',company:'شركة',ministry:'موظف وزار�
 const capChip=()=>{if(!S.user) return ''; const as=actingAs(), co=as==='company';
   return `<div class="capbar"><span class="i">${icon(co?'bld':as==='ministry'?'shield':'user')}</span><div><small>تدخل بصفة</small>
     <b>${CAP_T[as]}${co?` · ${esc(S.user.name)} <span class="pill">${CO_ROLE[coRole()]}</span>`:''}</b>${co?`<small>بواسطة ${esc(personName(actorCiv()))}</small>`:''}</div>
-    <button class="lnk2" data-switch>${icon('swap','width:14px;height:14px')}تبديل الصفة</button></div>`};
+    ${canSwitchCapacity()?`<button class="lnk2" data-switch>${icon('swap','width:14px;height:14px')}تبديل الصفة</button>`:''}</div>`};
 /* company session: associations the company manages, its units, and owner → delegate voting grants */
 function coPanel(){
   const cr=principalId(), co=COMPANIES[cr], role=coRole(); if(!co) return '';
@@ -2246,7 +2247,7 @@ const screens = {
       ${assetsBtn}
       ${isStaff()?`<div class="note">${icon('shield','width:14px;height:14px;vertical-align:-2px')} حساب موظف وزارة الإسكان: يمكنك ترشيح مدير لأي جمعية من «جمعية الملاك ← طلب ترشيح لإدارة المبنى».</div>`:''}
       ${co?coPanel():''}
-      <button class="outp alt" data-switch>${icon('swap')}تبديل الصفة</button>
+      ${canSwitchCapacity()?`<button class="outp alt" data-switch>${icon('swap')}تبديل الصفة</button>`:''}
       <button class="outp" data-logout>${icon('logout')}تسجيل الخروج</button>`;
     }
     return {head, html, cls:'acc'};
@@ -3027,6 +3028,8 @@ const personalUnits=civ=>BUILDINGS.concat(Object.values(ASSET_BLDS).filter(B=>!b
 const capKey=()=>!S.user?null:actingAs()==='company'?'co:'+principalId():actingAs()==='ministry'?'min':'ind';
 function chooseAcct(k){
   const M=S.modal; if(!M||M.kind!=='acct') return;
+  if(M.sw&&!canSwitchCapacity()) return closeModal();
+  if(MINISTRY_STAFF.includes(M.civil)) return loginAs(M.civil,'ministry',null,'تم الدخول إلى بوابة الوزارة');
   const civ=M.civil, as=k==='ind'?'individual':k==='min'?'ministry':'company', cr=as==='company'?k.slice(3):null;
   if(as==='company'&&!(COMPANIES[cr]&&COMPANIES[cr].members[civ])) return toast('لا توجد سجلات تجارية مرتبطة برقمك المدني');
   if(as==='ministry'&&!MINISTRY_STAFF.includes(civ)) return toast('رقمك المدني غير مسجل ضمن موظفي وزارة الإسكان');
@@ -3107,7 +3110,7 @@ document.addEventListener('click',e=>{
   if(d.thiqaCancel!==undefined){clearInterval(S.thiqaTimer);toast('تم إلغاء طلب المصادقة');return openModal({kind:'civil'})}
   if(d.acct) return chooseAcct(d.acct);
   if(d.acctBack!==undefined) return S.modal.sw?closeModal():openModal({kind:'civil'});
-  if(d.switch!==undefined) return S.user?openModal({kind:'acct',civil:actorCiv(),sw:true}):oaLoginFirst();   // in-session capacity switcher
+  if(d.switch!==undefined) return !S.user?oaLoginFirst():canSwitchCapacity()?openModal({kind:'acct',civil:actorCiv(),sw:true}):undefined;   // in-session capacity switcher
   if(d.grant){const [cr,c]=d.grant.split('|');
     if(cr!==principalId()||coRole()!=='owner') return toast('منح تفويض التصويت صلاحية لمالك الشركة');
     S.coGrants={...S.coGrants,[d.grant]:!coGrant(cr,c)}; store.set('coGrants',S.coGrants);
