@@ -93,7 +93,7 @@ export function LicenseTrackingPanel({ request, onBack }: { request: LicenseRequ
       ["الحالة", complete ? "اكتمل إصدار الترخيص" : licenseStages[request.stage].title],
       ["القسم الحالي", complete ? "اكتمل" : activeStage.department], ["تاريخ التقديم", dateLabel(request.createdAt)],
     ];
-    const html = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ملخص الطلب ${escape(request.reference)}</title><body style="font:16px Arial,sans-serif;color:#142746;padding:32px"><h1>ملخص طلب الترخيص</h1>${rows.map(([label, value]) => `<p><strong>${escape(label)}:</strong> ${escape(value)}</p>`).join("")}<p>إعمار — تفاصيل متابعة الطلب</p></body></html>`;
+    const html = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ملخص الطلب ${escape(request.reference)}</title><body style="font:16px Arial,sans-serif;color:#142746;padding:32px"><h1>ملخص طلب الترخيص</h1>${rows.map(([label, value]) => `<p><strong>${escape(label)}:</strong> ${escape(value)}</p>`).join("")}<p>تفاصيل متابعة الطلب</p></body></html>`;
     const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${request.reference}-summary.html`; anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);

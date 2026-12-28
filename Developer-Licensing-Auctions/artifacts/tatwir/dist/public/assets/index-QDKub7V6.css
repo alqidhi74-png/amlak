@@ -238,3 +238,7 @@ html body:has(#root) { background:#F8F5EF; }
 #root .dev-demofill:disabled{opacity:.75;cursor:wait}
 #root .dev-demofill:focus-visible{outline:2px solid #0D2540;outline-offset:2px}
 #root .dev-demofill-status{pointer-events:none;background:#0D2540;color:#fff;border-radius:12px;padding:7px 11px;box-shadow:0 6px 16px rgba(13,37,64,.2);font-size:12px;font-weight:600}
+
+/* Two guest tabs; keep the signed-in three-tab navigation unchanged. */
+#root .th-bottom-nav--guest{grid-template-columns:repeat(2,minmax(0,1fr))}
+#root .th-sheet-head--untitled{justify-content:flex-end}

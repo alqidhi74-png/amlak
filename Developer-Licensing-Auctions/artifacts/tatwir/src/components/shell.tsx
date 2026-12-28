@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ArrowRight, ClipboardList, Home, Phone, User } from "lucide-react";
+import { ArrowRight, ClipboardList, Home, User } from "lucide-react";
 import { useAuthSession } from "@/lib/auth";
 import { usePrototypeSession } from "@/lib/prototype-session";
 import { NotificationBell, NotificationCenter } from "./company-home/_shared/LicenseFlowUI";
@@ -106,20 +106,15 @@ function TabBar() {
   const accountHref = isSignedIn ? "/account" : "/sign-in";
   const isHome = location === "/" || location.startsWith("/explore") || location.startsWith("/company-home") || location.startsWith("/services");
   const isRequests = location.startsWith("/licenses") || location.startsWith("/applications");
-  const isContact = location.startsWith("/contact");
   const isAccount = location.startsWith("/account") || location.startsWith("/sign-in") || location.startsWith("/register");
   return (
-    <nav className="th-bottom-nav" aria-label="التنقل الرئيسي">
+    <nav className={`th-bottom-nav${isSignedIn ? "" : " th-bottom-nav--guest"}`} aria-label="التنقل الرئيسي">
       <Link href={homeHref} className={isHome ? "active" : ""} data-testid="tab-home">
         <Home size={18} aria-hidden="true" /><span>الرئيسية</span>
       </Link>
-      {isSignedIn ? (
+      {isSignedIn && (
         <Link href="/licenses" className={isRequests ? "active" : ""} data-testid="tab-requests">
           <ClipboardList size={18} aria-hidden="true" /><span>الطلبات</span>
-        </Link>
-      ) : (
-        <Link href="/contact" className={isContact ? "active" : ""} data-testid="tab-contact">
-          <Phone size={18} aria-hidden="true" /><span>تواصل معنا</span>
         </Link>
       )}
       <Link href={accountHref} className={isAccount ? "active" : ""} data-testid="tab-account">

@@ -58,7 +58,6 @@ function wrapPrintableDocument(title: string, bodyHtml: string): string {
     body{margin:0;padding:24px;background:#f7f2e8;color:#14233c;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;line-height:1.7}
     .doc{max-width:680px;margin:0 auto;background:#fffdf8;border:2px solid #c9a85f;border-radius:16px;padding:26px;box-shadow:0 12px 30px rgba(8,27,61,.12)}
     .head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e7dcc5;padding-bottom:14px;margin-bottom:16px}
-    .brand{font-size:24px;font-weight:700;color:#0b2044}
     .sub{font-size:12px;color:#866b37}
     .badge{background:#eef4e9;color:#2c5e3b;border:1px solid #b4c8ad;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}
     h1{margin:0 0 12px;color:#0b2044;font-size:20px}
@@ -90,7 +89,6 @@ export function buildPracticeCertificateHtml(req: DeveloperPrototypeRequest, cer
     `
       <header class="head">
         <div>
-          <div class="brand">إعمار</div>
           <div class="sub">بوابة التطوير العقاري — وثيقة محاكاة</div>
         </div>
         <span class="badge">تمت الموافقة</span>
@@ -131,7 +129,6 @@ export function buildEscrowBankLetterHtml(req: DeveloperPrototypeRequest, letter
     `
       <header class="head">
         <div>
-          <div class="brand">إعمار</div>
           <div class="sub">خطاب توجيهي تجريبي لفتح حساب الضمان</div>
         </div>
         <span class="badge">موافقة مبدئية + سداد تجريبي</span>
@@ -169,7 +166,6 @@ export function buildProjectLicenseHtml(req: DeveloperPrototypeRequest): string 
     `
       <header class="head">
         <div>
-          <div class="brand">إعمار</div>
           <div class="sub">ترخيص مشروع تطوير عقاري — وثيقة محاكاة</div>
         </div>
         <span class="badge">اعتماد نهائي</span>

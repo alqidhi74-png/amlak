@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   ArrowRight,
   ArrowLeft,
-  AtSign,
   Building2,
   Bell,
   BriefcaseBusiness,
@@ -327,57 +326,6 @@ function ProjectDetailOverlay({
   );
 }
 
-export function ContactPage() {
-  const [submitMessage, setSubmitMessage] = useState("");
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitMessage("لم يُرسل النموذج إلكترونيًا بعد. يرجى الاتصال بنا على +968 80000099.");
-  }
-
-  return (
-    <section className="th-contact-page" dir="rtl" aria-label="تواصل معنا">
-      <div className="th-contact-group">
-        <h2>اتصل بنا</h2>
-        <a className="th-contact-card" href="tel:+96880000099">
-          <Phone size={19} aria-hidden="true" />
-          <span dir="ltr">+968 80000099</span>
-        </a>
-      </div>
-
-      <div className="th-contact-group">
-        <h2>تابعنا</h2>
-        <a className="th-contact-card" href="https://x.com/housingoman" target="_blank" rel="noreferrer">
-          <AtSign size={19} aria-hidden="true" />
-          <span dir="ltr">@housingoman</span>
-        </a>
-      </div>
-
-      <form className="th-contact-form" onSubmit={handleSubmit}>
-        <h2>زودنا بمعلوماتك:</h2>
-        <label>
-          <span>الاسم بالكامل*</span>
-          <input className="th-contact-input" name="fullName" autoComplete="name" placeholder="أدخل الاسم الكامل" required />
-        </label>
-        <label>
-          <span>البريد الإلكتروني*</span>
-          <input className="th-contact-input" name="email" type="email" autoComplete="email" placeholder="أدخل البريد الإلكتروني" required />
-        </label>
-        <label>
-          <span>الهاتف*</span>
-          <input className="th-contact-input" name="phone" type="tel" autoComplete="tel" placeholder="أدخل رقم الهاتف" required />
-        </label>
-        <label>
-          <span>استفسارك*</span>
-          <textarea className="th-contact-input th-contact-message" name="message" required />
-        </label>
-        <button className="ls-primary th-contact-submit" type="submit">إرسال</button>
-        {submitMessage && <p className="th-contact-submit-note" role="status">{submitMessage}</p>}
-      </form>
-    </section>
-  );
-}
-
 export default function Landing({ authenticated = false }: { authenticated?: boolean } = {}) {
   const [, setLocation] = useLocation();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -582,9 +530,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
 
         <header className="th-topbar">
           <div className="th-topbar-row">
-            {guestTab === "contact" ? (
-              <strong className="th-contact-page-title">تواصل معنا</strong>
-            ) : guestCategory === "projects" ? (
+            {guestCategory === "projects" ? (
               <h1 className="th-project-list-title">المشاريع</h1>
             ) : (
               <Link href="/" className="th-brand" aria-label="التطوير العقاري" onClick={() => { setGuestCategory("home"); setSelectedLicenseServiceId(null); }}>
@@ -616,8 +562,6 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
         </header>
 
         <div ref={scrollRef} className="th-scroll">
-          {guestTab === "contact" ? <ContactPage /> : (
-            <>
           {guestCategory !== "home" ? (
             guestCategory === "projects" ? (
               <section className="th-licensed-list" aria-label="المشاريع المرخصة للبيع على الخارطة" data-testid="view-category-projects">
@@ -763,8 +707,6 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
 
               </>
           )}
-            </>
-          )}
         </div>
 
         {selectedProject && (
@@ -800,7 +742,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
               <User size={18} aria-hidden="true" /><span>حسابي</span>
             </button>
           </nav>
-        ) : <nav className="th-bottom-nav" aria-label="التنقل الرئيسي">
+        ) : <nav className="th-bottom-nav th-bottom-nav--guest" aria-label="التنقل الرئيسي">
           <button
             type="button"
             className={guestTab === "home" ? "active" : ""}
@@ -817,20 +759,6 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
           </button>
           <button
             type="button"
-            className={guestTab === "contact" ? "active" : ""}
-            data-testid="button-nav-contact"
-            onClick={() => {
-              setGuestTab("contact");
-              setGuestCategory("home");
-              setSelectedLicenseServiceId(null);
-              setSelectedProject(null);
-              scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
-            }}
-          >
-            <Phone size={18} aria-hidden="true" /><span>تواصل معنا</span>
-          </button>
-          <button
-            type="button"
             className={guestTab === "account" ? "active" : ""}
             data-testid="button-nav-account"
             onClick={() => {
@@ -838,7 +766,7 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
               setGuestCategory("home");
               setSelectedLicenseServiceId(null);
               setInfoSheet({
-                title: "حسابك في إعمار",
+                title: "",
                 body: "سجّل الدخول أو أنشئ حساباً للوصول إلى ملفك وخدمات المنصة.",
                 showLogin: true,
                 showRegister: true,
@@ -850,10 +778,10 @@ export default function Landing({ authenticated = false }: { authenticated?: boo
         </nav>}
 
         {infoSheet && (
-          <div className="th-sheet-backdrop" role="dialog" aria-modal="true" aria-label={infoSheet.title} data-testid="sheet-visitor">
+          <div className="th-sheet-backdrop" role="dialog" aria-modal="true" aria-label={infoSheet.title || infoSheet.body} data-testid="sheet-visitor">
             <div className="th-sheet">
-              <div className="th-sheet-head">
-                <strong>{infoSheet.title}</strong>
+              <div className={`th-sheet-head${infoSheet.title ? "" : " th-sheet-head--untitled"}`}>
+                {infoSheet.title && <strong>{infoSheet.title}</strong>}
                 <button type="button" aria-label="إغلاق" data-testid="button-close-sheet" onClick={() => setInfoSheet(null)}>
                   <X size={16} />
                 </button>

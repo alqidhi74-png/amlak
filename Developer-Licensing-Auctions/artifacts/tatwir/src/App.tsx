@@ -8,7 +8,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-import Landing, { ContactPage } from "@/pages/landing";
+import Landing from "@/pages/landing";
 import WelcomePage from "@/pages/welcome";
 import Register from "@/pages/register";
 import SignInPage from "@/pages/sign-in";
@@ -28,7 +28,6 @@ import {
   AccountSupportPage,
 } from "@/pages/account-subpages";
 import Projects from "@/pages/projects";
-import { Screen } from "@/components/shell";
 import { useAuthSession } from "@/lib/auth";
 import { usePrototypeSession } from "@/lib/prototype-session";
 import { reconcilePendingReviews } from "@/lib/developer-prototype-store";
@@ -113,11 +112,7 @@ function SignUpPage() {
 }
 
 function ContactRoute() {
-  return (
-    <Screen caption="تواصل معنا" back="/">
-      <ContactPage />
-    </Screen>
-  );
+  return <Redirect to="/guest" />;
 }
 
 function WelcomeRoute() {
